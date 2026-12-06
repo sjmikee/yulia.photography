@@ -9,9 +9,12 @@ const pathname = Astro.url.pathname.replace(/\/+$/, '');
 const sections = [
   { href: '/clients/dashboard', label: 'מה על הפרק', icon: 'tabler:calendar-event' },
   { href: '/clients/overview', label: 'תמונת מצב עסקית', icon: 'tabler:chart-bar' },
+  { href: '/clients/marketing', label: 'שיווק וניתוח', icon: 'tabler:chart-line' },
   { href: '/clients', label: 'לקוחות', icon: 'tabler:users' },
 ];
-const activeSection = sections.find((section) => section.href === pathname)?.href ?? '/clients';
+const activeSection = pathname.startsWith('/clients/marketing/')
+  ? '/clients/marketing'
+  : (sections.find((section) => section.href === pathname)?.href ?? '/clients');
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 

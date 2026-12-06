@@ -1,0 +1,363 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '~/layouts/ClientLayout.astro';
+import Report from './Report.astro';
+import { pages, channels, sources, type Page } from '~/lib/marketing/model';
+import { archive, kinds, kindLabels, type Kind } from '~/lib/marketing/reports';
+import { inquiries } from '~/lib/marketing/crm';
+import { demoMode } from '~/lib/marketing/env';
+import { executions } from '~/lib/marketing/scheduler';
+import './marketing.css';
+
+const { page } = Astro.props as { page: Page };
+const current = pages.find((p) => p.id === page)!;
+const params = Astro.url.searchParams;
+const activePreset = params.get('preset') || '28d';
+const snapshots = page === 'reports' ? await archive().catch(() => null) : [];
+const scheduled = page === 'reports' && !demoMode() ? await executions().catch(() => []) : [];
+const clockLabels: Record<string, string> = {
+  complete: 'הושלם',
+  running: 'בעבודה',
+  failed: 'נכשל',
+  disabled: 'דוא״ל כבוי',
+  pending: 'ממתין לשליחה',
+  sent: 'נשלח',
+  needs_review: 'נדרשת בדיקת דוא״ל',
+};
+const selected = page === 'reports' ? (params.get('snapshot') ?? undefined) : undefined;
+const records = page === 'attribution' && !demoMode() ? await inquiries().catch(() => null) : [];
+const dates = [
+  ['today', 'היום'],
+  ['yesterday', 'אתמול'],
+  ['7d', '7 ימים אחרונים'],
+  ['28d', '28 ימים אחרונים'],
+  ['30d', '30 ימים אחרונים'],
+  ['90d', '90 ימים אחרונים'],
+  ['month', 'החודש'],
+  ['previous-month', 'חודש קודם'],
+  ['custom', 'טווח מותאם'],
+];
+---
+
+<Layout title="שיווק וניתוח" subtitle="תנועה, חיפוש ונתוני העסק במקום אחד">
+  <div class="marketing-workbench">
+    <nav class="marketing-page-tabs" aria-label="מסכי שיווק וניתוח">
+      {
+        pages.map((p) => (
+          <a href={'/clients/marketing/' + p.id} aria-current={p.id === page ? 'page' : undefined}>
+            <Icon name={'tabler:' + p.icon} width="19" height="19" aria-hidden="true" />
+            {p.label}
+          </a>
+        ))
+      }
+    </nav>
+    <section class="marketing-hero">
+      <div>
+        <p class="marketing-eyebrow">לוח בקרה · {current.label}</p>
+        <h2>{current.label}</h2>
+        <p>{current.description}</p>
+      </div>
+      {page === 'live' && <span class="marketing-live-label">מתרענן כל דקה</span>}
+    </section>
+    {
+      page !== 'live' && !selected && (
+        <form class="marketing-filters" method="GET" data-marketing-filters>
+          <label>
+            תקופה
+            <select name="preset" data-preset>
+              {dates.map(([id, text]) => (
+                <option value={id} selected={activePreset === id}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label data-custom hidden={activePreset !== 'custom'}>
+            מתאריך
+            <input
+              type="date"
+              name="start"
+              value={params.get('start') ?? ''}
+              required={activePreset === 'custom'}
+              disabled={activePreset !== 'custom'}
+            />
+          </label>
+          <label data-custom hidden={activePreset !== 'custom'}>
+            עד תאריך
+            <input
+              type="date"
+              name="end"
+              value={params.get('end') ?? ''}
+              required={activePreset === 'custom'}
+              disabled={activePreset !== 'custom'}
+            />
+          </label>
+          <label>
+            השוואה
+            <select name="compare">
+              <option value="previous" selected={!params.get('compare') || params.get('compare') === 'previous'}>
+                תקופה קודמת
+              </option>
+              <option value="year" selected={params.get('compare') === 'year'}>
+                תקופה מקבילה אשתקד
+              </option>
+              <option value="none" selected={params.get('compare') === 'none'}>
+                ללא השוואה
+              </option>
+            </select>
+          </label>
+          <button type="submit" class="marketing-button">
+            הצגת נתונים
+          </button>
+        </form>
+      )
+    }
+    {
+      page === 'seo' && (
+        <details class="marketing-panel marketing-control">
+          <summary>בדיקת כתובת ב-Google</summary>
+          <p class="marketing-muted">מוצג מצב האינדוקס הידוע ל-Google, לא בדיקה חיה. הבדיקה מוגבלת לנכס שהוגדר.</p>
+          <>
+            <form class="marketing-filters" data-inspect>
+              <label>
+                כתובת הדף
+                <input
+                  name="inspect_url"
+                  type="url"
+                  maxlength="2048"
+                  placeholder="https://yulia.photography/…"
+                  dir="ltr"
+                  required
+                />
+              </label>
+              <button class="marketing-button">בדיקת כתובת</button>
+            </form>
+            <p data-inspect-result role="status" aria-live="polite" />
+          </>
+        </details>
+      )
+    }
+    {
+      page === 'attribution' && !demoMode() && (
+        <section class="marketing-panel marketing-control">
+          <h3>רישום פנייה</h3>
+          <p class="marketing-muted">
+            רשמי איפה התחילה השיחה ואיך הלקוח שמע עלייך. אם עדיין אין סשן, השאירי אותו ריק וקשרי אותו לאחר מכן.
+          </p>
+          {params.get('saved') === '1' && (
+            <p role="status" class="marketing-message">
+              הפנייה נשמרה.
+            </p>
+          )}
+          {records === null ? (
+            <p role="status">רישום פניות זמין רק לאחר החלת ההגירה במסד הנתונים.</p>
+          ) : (
+            <>
+              <form class="marketing-filters" method="POST" action="/api/marketing/inquiry">
+                <label>
+                  מקור הפנייה
+                  <select name="source">
+                    {Object.entries(sources).map(([id, label]) => (
+                      <option value={id} selected={id === 'unknown'}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  ערוץ שיחה
+                  <select name="channel">
+                    {Object.entries(channels).map(([id, label]) => (
+                      <option value={id}>{label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  מספר לקוח (אופציונלי)
+                  <input name="client" inputmode="numeric" pattern="[1-9][0-9]{0,9}" />
+                </label>
+                <label>
+                  מספר סשן (אופציונלי)
+                  <input name="session" inputmode="numeric" pattern="[1-9][0-9]{0,9}" />
+                </label>
+                <button class="marketing-button">רישום פנייה</button>
+              </form>
+              {records.length > 0 && (
+                <details class="marketing-control">
+                  <summary>עריכת פניות אחרונות</summary>
+                  {records.map((r) => (
+                    <form class="marketing-filters" method="POST" action="/api/marketing/inquiry">
+                      <input type="hidden" name="id" value={r.id} />
+                      <span class="marketing-muted" dir="ltr">
+                        #{r.id} · {r.day}
+                      </span>
+                      <label>
+                        מקור
+                        <select name="source">
+                          {Object.entries(sources).map(([id, label]) => (
+                            <option value={id} selected={r.acquisition_source === id}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        ערוץ
+                        <select name="channel">
+                          {Object.entries(channels).map(([id, label]) => (
+                            <option value={id} selected={r.contact_channel === id}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        לקוח
+                        <input name="client" value={r.client_id ?? ''} inputmode="numeric" pattern="[1-9][0-9]{0,9}" />
+                      </label>
+                      <label>
+                        סשן
+                        <input
+                          name="session"
+                          value={r.session_id ?? ''}
+                          inputmode="numeric"
+                          pattern="[1-9][0-9]{0,9}"
+                        />
+                      </label>
+                      <button class="marketing-button">שמירה</button>
+                    </form>
+                  ))}
+                </details>
+              )}
+            </>
+          )}
+        </section>
+      )
+    }
+    {
+      page === 'reports' && !demoMode() && (
+        <section class="marketing-panel marketing-control marketing-report-tools">
+          <h3>ארכיון דוחות</h3>
+          {selected && (
+            <div class="marketing-report-actions">
+              <a
+                class="marketing-button"
+                href={'/api/marketing/snapshot?format=csv&id=' + encodeURIComponent(selected)}
+              >
+                הורדת CSV
+              </a>
+              <button class="marketing-button" type="button" data-print>
+                הדפסה / PDF
+              </button>
+              <a href="/clients/marketing/reports">חזרה לדוח נוכחי</a>
+            </div>
+          )}
+          {snapshots === null ? (
+            <p role="status">ארכיון הדוחות זמין לאחר החלת ההגירה במסד הנתונים.</p>
+          ) : (
+            <>
+              {!selected && (
+                <form class="marketing-filters" method="POST" action="/api/marketing/snapshot">
+                  <label>
+                    סוג דוח
+                    <select name="kind">
+                      {kinds.map((kind) => (
+                        <option value={kind}>{kindLabels[kind]}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <input type="hidden" name="preset" value={activePreset} />
+                  <input type="hidden" name="start" value={params.get('start') ?? ''} />
+                  <input type="hidden" name="end" value={params.get('end') ?? ''} />
+                  <button type="submit" class="marketing-button">
+                    הפקה ושמירה
+                  </button>
+                </form>
+              )}
+              {snapshots.length ? (
+                <ul class="marketing-archive">
+                  {snapshots.map((r) => (
+                    <li>
+                      <a href={'/clients/marketing/reports?snapshot=' + r.id}>
+                        {kindLabels[r.kind as Kind]}{' '}
+                        <bdi>
+                          {r.period_start} עד {r.period_end}
+                        </bdi>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="marketing-muted">אין עדיין דוחות שמורים.</p>
+              )}
+            </>
+          )}
+          {scheduled.length > 0 && (
+            <details class="marketing-control">
+              <summary>היסטוריית דוחות מתוזמנים</summary>
+              <ul>
+                {scheduled.map((r) => (
+                  <li>
+                    <bdi>{r.execution_key}</bdi> · {clockLabels[r.status]} · {clockLabels[r.delivery]} · ניסיונות:{' '}
+                    {r.attempts}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )
+    }
+    <Report page={page} snapshotId={selected} />
+  </div>
+</Layout>
+<script>
+  function wire() {
+    document.querySelectorAll<HTMLFormElement>('[data-marketing-filters]').forEach((form) => {
+      if (form.dataset.ready) return;
+      form.dataset.ready = '1';
+      form.querySelector<HTMLSelectElement>('[data-preset]')?.addEventListener('change', (e) => {
+        const custom = (e.currentTarget as HTMLSelectElement).value === 'custom';
+        form.querySelectorAll<HTMLElement>('[data-custom]').forEach((label) => {
+          label.hidden = !custom;
+          const input = label.querySelector('input');
+          if (input) {
+            input.disabled = !custom;
+            input.required = custom;
+          }
+        });
+      });
+    });
+    document.querySelectorAll<HTMLFormElement>('[data-inspect]').forEach((form) => {
+      if (form.dataset.ready) return;
+      form.dataset.ready = '1';
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const out = form.parentElement?.querySelector('[data-inspect-result]');
+        const button = form.querySelector('button');
+        if (!out || !button) return;
+        button.disabled = true;
+        out.textContent = 'בודקת…';
+        try {
+          const res = await fetch('/api/marketing/inspect', { method: 'POST', body: new FormData(form) });
+          const result = await res.json();
+          out.textContent = res.ok
+            ? [result.state, result.verdict, result.lastCrawl].filter(Boolean).join(' · ')
+            : result.error;
+        } catch {
+          out.textContent = 'לא ניתן לבדוק את הכתובת כרגע.';
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((button) => {
+      if (button.dataset.ready) return;
+      button.dataset.ready = '1';
+      button.addEventListener('click', () => window.print());
+    });
+  }
+  document.addEventListener('astro:page-load', wire);
+  if (document.readyState !== 'loading') wire();
+  else document.addEventListener('DOMContentLoaded', wire, { once: true });
+</script>

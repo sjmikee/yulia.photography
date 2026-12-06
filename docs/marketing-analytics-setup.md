@@ -1,0 +1,30 @@
+# Marketing & Analytics setup
+
+This is part of the existing Astro admin, not a separate app. Start at /clients/marketing. Google providers read aggregated data; the CRM does not send customer data to Google. The five screens are protected by the existing signed session middleware. Reports and cache data are never served to public caches.
+
+## Deploy in stages
+
+1. Test on a separate Neon development branch. Use a Neon PostgreSQL 16+ branch. Apply the existing client-workflow migration if it is not present, then apply migrations/20261206-marketing-analytics.sql there. Do not infer old payments, leads or sources. Confirm the migration and booking aggregates on a copy before approving production.
+2. In Google Cloud, enable the Google Analytics Data API and Search Console API. Grant the service account Viewer on the analytics **property** (the site previously used property 476984632, verify in Admin), and restricted/read access to the exact website property in Search Console, escalating only if a requested read requires a higher level. Do not grant Analytics account-level admin rights or Search Console ownership. Use read scopes analytics.readonly and webmasters.readonly.
+3. Set server-side environment variables in the intended Vercel environment or locally:
+   - MARKETING_GA4_PROPERTY_ID: GA4 numeric property ID, not the G- measurement ID.
+   - MARKETING_SEARCH_CONSOLE_PROPERTY: copy the exact ID, e.g. sc-domain:yulia.photography for a domain property, or https://yulia.photography/ for a URL-prefix property. These IDs are not interchangeable.
+   - MARKETING_GOOGLE_SERVICE_ACCOUNT: JSON credentials stored only as a server secret; never save it to source control or chat. Rotate or revoke credentials in Google Cloud when no longer needed.
+   - MARKETING_GA4_TIMEZONE: property reporting timezone (default Asia/Jerusalem). Search Console always uses America/Los_Angeles; the CRM uses Israel time. Each period is inclusive and ends yesterday for rolling ranges, except today/month-to-date or explicitly selected today.
+   - MARKETING_CONTACT_EVENTS: comma-separated GA4 event names (default contact_click). Only map verified event names. Public page instrumentation remains unchanged. Custom dimensions are configured in GA4 separately. Set MARKETING_GA4_CONTACT_METHOD_DIMENSION=1 only after verifying that the event-scoped contact_method dimension is registered in GA4.
+   - MARKETING_CACHE_ENABLED=1: optional, enable after migration. Server memory only coalesces concurrent requests, not persistent results. Optional MARKETING_CACHE_LIVE_SECONDS (60), MARKETING_CACHE_TODAY_SECONDS (300), MARKETING_CACHE_GA_SECONDS (3600), MARKETING_CACHE_SEO_SECONDS (14400). SEO and its sitemap list share the report cache. Cache is bounded and old entries are opportunistically cleaned.
+   - MARKETING_SEO_MIN_IMPRESSIONS (50): minimum SEO opportunity evidence.
+4. Sign into the admin and verify Analytics, Search Console and Live with real credentials before deploying. Confirm a known GA4 date range, a known Search Console query and sitemap, and inspect a public URL inside the configured property. GA4 date ranges differ from a live active-user window. SEO keeps provider totals independent of top query rows, and visible zeros must not be read as evidence of complete traffic.
+5. Enable demo only via MARKETING_DEMO_MODE=1 during `astro dev`, with local admin credentials and a test-only SESSION_SECRET. It does not activate in production or write demo data to Neon.
+
+## Attribution and metrics
+
+Create an inquiry when a message arrives; select acquisition source separately from the messaging channel. Use a client ID and/or a session ID from the CRM to link it later; an inquiry is counted converted when its linked booking has a positive deposit on or after the recorded inquiry day. No contacts scraped and no historic origin invented. One inquiry can be matched to one booking; returning consultations may be logged separately. Direct, unknown and returning are not interchangeable. Booking volume counts positive deposits even for later cancellations; collected revenue includes recorded payments, while booked value and current balance are different measures. Refunds, credit notes, an authoritative invoice ledger, and new-customer dates are not established by the checked-in schema, so those metrics are not reported. Outstanding balances are not tested as a sales total.
+
+## Reports and optional scheduling
+
+View, save, export CSV or print to PDF from the Reports screen. Snapshots contain aggregates, not contacts. Weekly snapshots cover the last complete Monday–Sunday; monthly covers the last completed calendar month, in Israel time. Scheduled reports are off unless explicitly enabled, and manual reports require no email account.
+
+If authorized, add a daily Vercel cron entry to vercel.json with path /internal/marketing-report-cron and a UTC schedule such as 0 6 * * *; deploy to an eligible environment. Set a unique CRON_SECRET of at least 32 characters plus MARKETING_SCHEDULE_ENABLED=1. Optionally set MARKETING_SCHEDULE_KINDS=weekly,monthly. Database leases/unique period keys avoid duplicate reports; failed generation can be retried up to 3 daily invocations. For optional email, also set MARKETING_EMAIL_ENABLED=1, RESEND_API_KEY, MARKETING_REPORT_FROM and MARKETING_REPORT_RECIPIENT, optionally MARKETING_REPORT_SITE_ORIGIN. Confirm the recipient and verified sender before enabling. Delivery is a private login-protected link, not an attachment. Uncertain delivery is shown for operator review rather than automatically re-sent. Do not enable the scheduler or email to test a branch preview with production settings.
+
+Vendor docs: [Vercel Hobby](https://vercel.com/docs/plans/hobby) is for non-commercial personal use and is not an assurance of free hosting for the photography business. [Vercel cron usage and pricing](https://vercel.com/docs/cron-jobs/usage-and-pricing) documents limits and timing precision; don't promise an exact minute. The code introduces no paid API subscription, but existing hosting, Neon and optional Resend usage remain subject to their plans.

@@ -1,0 +1,29 @@
+---
+import { Icon } from 'astro-icon/components';
+const { page, compact = false, snapshotId } = Astro.props;
+---
+
+<section
+  class:list={['marketing-report', compact && 'marketing-compact']}
+  data-marketing-report
+  data-module={page}
+  data-snapshot={snapshotId}
+  aria-busy="true"
+>
+  <div class="marketing-report-meta">
+    <p data-status role="status" aria-live="polite">טוענת נתונים…</p>
+    <button class="marketing-plain" type="button" data-reload>
+      <Icon name="tabler:refresh" width="16" height="16" aria-hidden="true" /> רענון
+    </button>
+  </div>
+  <div class="marketing-skeleton" data-skeleton aria-hidden="true"><span></span><span></span><span></span></div>
+  <p class="marketing-message" data-error hidden role="alert"></p>
+  <div data-output></div>
+  <noscript><p class="marketing-message">יש להפעיל JavaScript כדי לטעון ולהציג את הדוחות.</p></noscript>
+</section>
+<script>
+  import { startMarketingReports } from '~/lib/marketing/client';
+  document.addEventListener('astro:page-load', startMarketingReports);
+  if (document.readyState !== 'loading') startMarketingReports();
+  else document.addEventListener('DOMContentLoaded', startMarketingReports, { once: true });
+</script>
