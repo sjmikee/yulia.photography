@@ -1,0 +1,206 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import DataTable from '../../../components/marketing/DataTable.astro';
+import {
+  sources,
+  channels,
+  attributionQuery,
+  inquiryFields,
+  type AttributionRow,
+  type Inquiry,
+} from '../../../lib/marketing/attribution';
+import { dayIn } from '../../../lib/marketing/dates';
+import { recordId } from '../../../lib/marketing/inquiry-input';
+import type { Table } from '../../../lib/marketing/model';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const today = dayIn('Asia/Jerusalem'),
+  params = Astro.url.searchParams,
+  month = params.get('month') ?? today.slice(0, 7);
+let rows: AttributionRow[] = [],
+  inquiries: Inquiry[] = [],
+  error = '',
+  more = false;
+try {
+  if (!/^20\d\d-(0[1-9]|1[012])$/.test(month) || month > today.slice(0, 7)) throw Error('period');
+  const cursor = params.has('before') ? recordId(params.get('before')) : null;
+  const start = month + '-01',
+    end = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
+  if (demo) {
+    rows = [
+      {
+        source: 'referral',
+        inquiries: 1,
+        unlinked: 0,
+        converted: 1,
+        bookings: 1,
+        booked: '900.25',
+        collected: '100.00',
+        payments: 1,
+      },
+      {
+        source: 'unknown',
+        inquiries: 1,
+        unlinked: 1,
+        converted: 0,
+        bookings: 0,
+        booked: '0',
+        collected: '0',
+        payments: 0,
+      },
+      {
+        source: 'unmatched',
+        inquiries: 0,
+        unlinked: 0,
+        converted: 0,
+        bookings: 0,
+        booked: '0',
+        collected: '575.80',
+        payments: 1,
+      },
+    ];
+    inquiries = [
+      { id: 2, revision: 1, received_on: start, source: 'unknown', channel: 'instagram', session_id: null },
+      { id: 1, revision: 1, received_on: start, source: 'referral', channel: 'whatsapp', session_id: 101 },
+    ];
+  } else {
+    const { sql } = await import('../../../lib/db');
+    const [facts, list] = await sql.transaction(
+      [
+        sql.query(attributionQuery, [start, end]),
+        sql.query(
+          `SELECT ${inquiryFields} FROM marketing_inquiries WHERE received_on BETWEEN $1::date AND $2::date AND ($3::int IS NULL OR id<$3) ORDER BY id DESC LIMIT 26`,
+          [start, end, cursor]
+        ),
+      ],
+      { isolationLevel: 'RepeatableRead', readOnly: true }
+    );
+    rows = facts as AttributionRow[];
+    inquiries = list.slice(0, 25) as Inquiry[];
+    more = list.length > 25;
+  }
+} catch (e) {
+  error =
+    (e as Error).message === 'period'
+      ? 'יש לבחור חודש תקין עד החודש הנוכחי.'
+      : 'לא ניתן לטעון את נתוני הפניות. בדקי את חיבור ה־CRM והתקנת טבלאות הפניות.';
+}
+const sum = (key: 'converted' | 'inquiries' | 'unlinked' | 'bookings' | 'payments') =>
+  rows.reduce((n, r) => n + r[key], 0);
+const known = rows
+  .filter((r) => r.source !== 'unmatched' && r.source !== 'unknown')
+  .reduce((n, r) => n + r.payments, 0);
+const table: Table = {
+  key: 'attribution',
+  title: 'הזמנות ותשלומים לפי מקור',
+  columns: [
+    { label: 'מקור הפנייה' },
+    { label: 'פניות', unit: 'count' },
+    { label: 'הזמנות שאושרו', unit: 'count' },
+    { label: 'שווי הזמנות', unit: 'money' },
+    { label: 'תשלומים שנרשמו', unit: 'count' },
+    { label: 'כסף שהתקבל', unit: 'money' },
+  ],
+  rows: rows.map((r) => [sources[r.source], r.inquiries, r.bookings, r.booked, r.payments, r.collected]),
+};
+---
+
+<Layout title="מקורות הפנייה" subtitle="מאיפה הגיעו הפניות, אילו הזמנות קושרו אליהן וכמה כסף התקבל בפועל.">
+  <div class="marketing">
+    {demo && <p class="m-demo">סביבת הדגמה · פניות ותשלומים לדוגמה בלבד</p>}
+    <form class="m-filter" method="get">
+      <label
+        >חודש הדיווח<input
+          type="month"
+          name="month"
+          value={month}
+          min="2000-01"
+          max={today.slice(0, 7)}
+          required
+        /></label
+      ><button class="m-button">הצגה</button>
+    </form>
+    {
+      error ? (
+        <p role="alert" class="m-feedback">
+          {error}
+        </p>
+      ) : (
+        <>
+          <div class="m-stats">
+            <article class="m-stat">
+              <>
+                <h2>פניות שתועדו</h2>
+                <strong>{sum('inquiries')}</strong>
+                <p>
+                  {sum('converted')} מהפניות קיבלו מקדמה עד סוף החודש · {sum('unlinked')} ללא קישור לסשן
+                </p>
+              </>
+            </article>
+            <article class="m-stat">
+              <>
+                <h2>הזמנות שאושרו</h2>
+                <strong>{sum('bookings')}</strong>
+                <p>לפי מקדמה שנרשמה בחודש, כולל הזמנות שבוטלו בהמשך.</p>
+              </>
+            </article>
+            <article class="m-stat">
+              <>
+                <h2>כיסוי מקור התשלומים</h2>
+                <strong>
+                  {known} מתוך {sum('payments')}
+                </strong>
+                <p>תשלומים שקושרו לפנייה עם מקור ידוע.</p>
+              </>
+            </article>
+          </div>
+          <p class="m-note my-4">
+            הפניות נספרות לפי תאריך הפנייה. שווי ההזמנות הוא המחיר הרשום של סשנים שקיבלו מקדמה בחודש. הכסף שהתקבל כולל
+            כל תשלום לפי מועד קבלתו, גם עבור הזמנות מחודשים אחרים.
+          </p>
+          <DataTable table={table} />
+          <p class="m-note my-4">
+            ״מקור לא ידוע״ מציין פנייה מתועדת שחסר בה מקור. ״ללא פנייה מקושרת״ מציין תשלום או הזמנה שלא קושרו לפנייה.
+            תשלומים היסטוריים שחסרה להם רשומה אינם נכללים.
+          </p>
+          <section id="inquiries" class="m-box">
+            <div class="m-source-head">
+              <h2>פניות בחודש הנבחר</h2>
+              {!demo && (
+                <a class="m-button" href="/clients/marketing/inquiry">
+                  תיעוד פנייה
+                </a>
+              )}
+            </div>
+            {inquiries.length ? (
+              <ul>
+                {inquiries.map((i) => (
+                  <li class="py-3 border-b">
+                    <strong>{sources[i.source]}</strong> · {channels[i.channel]}
+                    <p class="m-note">
+                      <bdi>{i.received_on}</bdi> · פנייה #{i.id} ·{' '}
+                      {i.session_id ? 'סשן #' + i.session_id : 'ללא סשן מקושר'}{' '}
+                      {!demo && (
+                        <a class="underline" href={'/clients/marketing/inquiry?id=' + i.id}>
+                          עריכת פנייה #{i.id}
+                        </a>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>אין פניות להצגה.</p>
+            )}
+            {more && (
+              <a class="underline" href={`?month=${month}&before=${inquiries.at(-1)?.id}#inquiries`}>
+                פניות נוספות
+              </a>
+            )}
+          </section>
+        </>
+      )
+    }
+  </div></Layout
+>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { inquiryStatement } from '../src/lib/marketing/inquiry-input.ts';
 import { attributionQuery } from '../src/lib/marketing/attribution.ts';
 
 test('CRM attribution reconciles deposit-confirmed values, dated cash and explicit session links', async () => {
@@ -11,7 +12,11 @@ test('CRM attribution reconciles deposit-confirmed values, dated cash and explic
       CREATE TABLE sessions(id int PRIMARY KEY, client_id int REFERENCES clients, session_price numeric(12,2), to_pay numeric(12,2));
       INSERT INTO clients VALUES (1);
       INSERT INTO sessions VALUES (1,1,250.30,0),(2,1,800.87,700.87),(3,1,700.01,0),(4,1,500.15,400.15);`);
-    for (const file of ['20261003-client-workflow.sql', '20261206-marketing-inquiries.sql'])
+    for (const file of [
+      '20261003-client-workflow.sql',
+      '20261206-marketing-inquiries.sql',
+      '20261207-marketing-inquiry-submissions.sql',
+    ])
       await db.exec(await readFile(new URL('../migrations/' + file, import.meta.url), 'utf8'));
     await db.exec(`UPDATE sessions SET workflow='{"status":"cancelled"}' WHERE id=2;
       INSERT INTO session_payments(session_id, stage, amount, paid_on) VALUES
@@ -25,11 +30,13 @@ test('CRM attribution reconciles deposit-confirmed values, dated cash and explic
       source: 'referral',
       inquiries: 0,
       unlinked: 0,
+      converted: 0,
       bookings: 1,
       booked: '250.30',
       collected: '250.30',
       payments: 2,
     });
+    assert.equal(rows.unknown.converted, 1);
     assert.equal(rows.unknown.booked, '800.87');
     assert.equal(rows.unknown.collected, '100.00');
     assert.equal(rows.instagram.unlinked, 1);
@@ -48,6 +55,38 @@ test('CRM attribution reconciles deposit-confirmed values, dated cash and explic
       ),
       { code: '23503' }
     );
+    const form = new FormData();
+    const key = crypto.randomUUID();
+    for (const [k, v] of Object.entries({
+      action: 'create',
+      submission_key: key,
+      received_on: '2026-06-02',
+      source: 'returning',
+      channel: 'phone',
+      session_id: '3',
+    }))
+      form.set(k, v);
+    const save = () => {
+      const { query, args } = inquiryStatement(form, '2026-06-30');
+      return db.query(query, args);
+    };
+    const created = await save();
+    assert.deepEqual((await save()).rows, created.rows);
+    form.set('channel', 'email');
+    assert.equal((await save()).rows.length, 0);
+    form.set('id', String(created.rows[0].id));
+    form.set('action', 'edit');
+    form.set('revision', '1');
+    assert.equal((await save()).rows.length, 1);
+    assert.equal((await save()).rows.length, 0);
+    form.set('source', 'unmatched');
+    assert.throws(save);
+    form.set('source', 'google');
+    form.set('session_id', '-1');
+    assert.throws(save);
+    form.set('session_id', '');
+    form.set('received_on', '2026-07-01');
+    assert.throws(save);
   } finally {
     await db.close();
   }

@@ -34,3 +34,10 @@ Resumed from dd034d9. Sign in and choose מבקרים בזמן אמת. The expli
 Resumed from 2c28cda. There was no inquiry entity. Each new manual inquiry records its date, acquisition source, contact channel and optionally a unique session ID. Each payment belongs to that session through session_payments.session_id. A positive deposit confirms a gross booking by paid_on. The current stored session price includes extras. Cancellation preserves the deposit and cash history. Legacy balances, receipt issue status and workflow completion do not establish payment, invoice, credit or refund amounts.
 
 The SQL fixture applies both migrations to an isolated in-memory PostgreSQL database. It checks exact decimals, two payments for one booking, repeat bookings, cancellation, unlinked cash, unknown source, invalid and duplicate links. No shared database was used. Next step is the protected CRM view and manual entry.
+
+## Attribution screen and manual entry
+
+- Resume on `feat/marketing-analytics-codex` after the storage checkpoint `8db3dd8`. Choose **מקורות הפנייה** in the CRM. The monthly view shows source coverage, inquiry cohort conversions, gross deposit-confirmed value and actual ledger payments. The session card and inquiry list open the manual editor. [Definitions and migration order](marketing-attribution.md) · [Mobile review](marketing-review/attribution-mobile.png).
+- Verified login, same-origin enforcement, disabled demo writes and RTL at 390px. In an isolated PGlite-backed CRM run, created and edited a linked inquiry and checked that ₪950.25 booked value and ₪100.00 received moved together to the corrected source while WhatsApp remained its contact channel. Database tests cover foreign keys, unique links, replay and stale revisions.
+- Production build, Astro type check and ESLint passed. Full suite passed 175 of 181; the six Russian public-page failures match the main baseline.
+- Next verification requires a separately authorized staging migration and Neon smoke test. No shared database or Google account was used. Refunds, credits and invoices remain unmeasured because the repository provides no corresponding ledger.

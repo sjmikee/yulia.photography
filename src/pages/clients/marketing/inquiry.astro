@@ -1,0 +1,95 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import { sources, channels, inquiryFields, type Inquiry } from '../../../lib/marketing/attribution';
+import { recordId } from '../../../lib/marketing/inquiry-input';
+import { dayIn } from '../../../lib/marketing/dates';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const params = Astro.url.searchParams,
+  today = dayIn('Asia/Jerusalem');
+let record: Inquiry | undefined,
+  session: number | undefined,
+  error = '';
+try {
+  const id = params.has('id') ? recordId(params.get('id')) : undefined;
+  session = params.has('session') ? recordId(params.get('session')) : undefined;
+  if (!demo && (id || session)) {
+    const { sql } = await import('../../../lib/db');
+    const rows = await sql.query(
+      `SELECT ${inquiryFields} FROM marketing_inquiries WHERE ${id ? 'id' : 'session_id'}=$1`,
+      [id || session]
+    );
+    record = rows[0] as Inquiry | undefined;
+    if (id && !record) error = 'הפנייה לא נמצאה.';
+  }
+} catch {
+  error = 'לא ניתן לפתוח את הפנייה. בדקי את הקישור והחיבור למסד הנתונים.';
+}
+---
+
+<Layout title={record ? 'עריכת פנייה' : 'תיעוד פנייה'} subtitle="מקור ההיכרות והערוץ שבו התקבלה הפנייה נשמרים בנפרד.">
+  <div class="marketing">
+    <a class="underline" href="/clients/marketing/attribution">חזרה למקורות הפנייה</a>
+    {
+      demo ? (
+        <p class="m-demo">סביבת הדגמה · העריכה זמינה בחיבור ל־CRM.</p>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <form class="m-box grid gap-4 sm:grid-cols-2" method="post" action="/api/marketing/inquiry" data-astro-reload>
+          <input type="hidden" name="action" value={record ? 'edit' : 'create'} />
+          {record ? (
+            <>
+              <input type="hidden" name="id" value={record.id} />
+              <input type="hidden" name="revision" value={record.revision} />
+            </>
+          ) : (
+            <input type="hidden" name="submission_key" value={crypto.randomUUID()} />
+          )}
+          <label>
+            תאריך הפנייה
+            <input
+              required
+              type="date"
+              name="received_on"
+              min="2000-01-01"
+              max={today}
+              value={record?.received_on ?? today}
+            />
+          </label>
+          <label>
+            איך שמעו על הסטודיו?
+            <select name="source">
+              {Object.entries(sources)
+                .filter(([k]) => k !== 'unmatched')
+                .map(([k, v]) => (
+                  <option value={k} selected={k === (record?.source ?? 'unknown')}>
+                    {v}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            איך יצרו קשר?
+            <select name="channel">
+              {Object.entries(channels).map(([k, v]) => (
+                <option value={k} selected={k === (record?.channel ?? 'unknown')}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            מספר סשן לקישור (אופציונלי)
+            <input type="number" name="session_id" min="1" max="2147483647" value={record?.session_id ?? session} />
+          </label>
+          <p class="m-note">יש לקשר רק את הסשן שנוצר בעקבות הפנייה. הזמנה חוזרת מקבלת קישור משלה.</p>
+          <button class="m-button" type="submit">
+            שמירת הפנייה
+          </button>
+        </form>
+      )
+    }
+  </div></Layout
+>
