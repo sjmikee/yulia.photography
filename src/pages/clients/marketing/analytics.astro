@@ -2,76 +2,67 @@
 export const prerender = false;
 import Layout from '../../../layouts/ClientLayout.astro';
 import Panel from '../../../components/marketing/Panel.astro';
-import { trafficDemo } from '../../../lib/marketing/traffic-demo';
-import { compare } from '../../../lib/marketing/model';
+import { websiteTraffic } from '../../../lib/marketing/website-traffic';
+import { setting } from '../../../lib/marketing/ga-client';
 import { periodFor, presets, previous } from '../../../lib/marketing/dates';
 import '../../../assets/styles/marketing.css';
 const q = Astro.url.searchParams,
-  zone = 'Asia/Jerusalem',
   selected = q.get('preset') || '28';
 const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const zone = demo ? 'Asia/Jerusalem' : setting('MARKETING_GA_TIMEZONE') || 'Asia/Jerusalem';
 let data,
   invalid = false;
-if (demo)
-  try {
-    const p = periodFor(q, zone);
-    data = compare(trafficDemo(p, zone), trafficDemo(previous(p, q.get('compare') || 'previous', selected), zone));
-  } catch {
-    invalid = true;
-  }
+try {
+  const p = periodFor(q, zone);
+  data = await websiteTraffic(demo, p, previous(p, q.get('compare') || 'previous', selected), zone);
+} catch {
+  invalid = true;
+}
 ---
 
 <Layout title="תנועה באתר" subtitle="מאיפה הגיעו המבקרים, באילו עמודים צפו וכמה זמן היו פעילים.">
   <div class="marketing">
-    {
-      demo ? (
+    {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
+    <details class="m-range">
+      <summary>בחירת תקופה · {presets[selected as keyof typeof presets] || 'מותאם אישית'}</summary>
+      <form method="get" class="m-filter">
+        <label>
+          תקופה
+          <select name="preset">
+            {
+              Object.entries(presets).map(([k, v]) => (
+                <option value={k} selected={k === selected}>
+                  {v}
+                </option>
+              ))
+            }
+          </select>
+        </label>
         <>
-          <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>
-          <details class="m-range">
-            <summary>בחירת תקופה · {presets[selected as keyof typeof presets] || 'מותאם אישית'}</summary>
-            <form method="get" class="m-filter">
-              <label>
-                תקופה
-                <select name="preset">
-                  {Object.entries(presets).map(([k, v]) => (
-                    <option value={k} selected={k === selected}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <>
-                <label>
-                  מתאריך (לטווח מותאם)
-                  <input type="date" name="start" value={q.get('start') || data?.period.start} />
-                </label>
-                <label>
-                  עד תאריך
-                  <input type="date" name="end" value={q.get('end') || data?.period.end} />
-                </label>
-              </>
-              <>
-                <label>
-                  השוואה
-                  <select name="compare">
-                    <>
-                      <option value="previous">תקופה קודמת</option>
-                      <option value="year" selected={q.get('compare') === 'year'}>
-                        לפני שנה
-                      </option>
-                    </>
-                  </select>
-                </label>
-                <button class="m-button">הצגה</button>
-              </>
-            </form>
-          </details>
-          {invalid && <p role="alert">טווח לא תקין. יש לבחור עד 366 ימים, עד היום.</p>}
-          {data && <Panel panel={data} />}
+          <label>
+            מתאריך (לטווח מותאם)
+            <input type="date" name="start" value={q.get('start') || data?.period.start} />
+          </label>
+          <label>
+            עד תאריך
+            <input type="date" name="end" value={q.get('end') || data?.period.end} />
+          </label>
         </>
-      ) : (
-        <p class="m-box">חיבור נתוני התנועה טרם הוגדר.</p>
-      )
-    }
+        <>
+          <label>
+            השוואה
+            <select name="compare">
+              <>
+                <option value="previous">תקופה קודמת</option>
+                <option value="year" selected={q.get('compare') === 'year'}> לפני שנה </option>
+              </>
+            </select>
+          </label>
+          <button class="m-button">הצגה</button>
+        </>
+      </form>
+    </details>
+    {invalid && <p role="alert">טווח לא תקין. יש לבחור עד 366 ימים, עד היום.</p>}
+    {data && <Panel panel={data} demo={demo} />}
   </div>
 </Layout>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analytics } from '../src/lib/marketing/ga-history.ts';
+import { analytics, checkTrafficCompatibility } from '../src/lib/marketing/ga-history.ts';
 import { configuration, failureMessage, googleRead } from '../src/lib/marketing/ga-client.ts';
 const p = { start: '2026-01-01', end: '2026-01-07' },
   zone = 'Asia/Jerusalem';
@@ -63,6 +63,68 @@ test('optional custom dimension failure preserves historical totals', async () =
   assert.ok(out.partial);
   assert.ok(out.tables.some((t) => t.key === 'events'));
   assert.ok(!out.tables.some((t) => t.key === 'contacts'));
+});
+test('screen loader selects explicit demo, preserves production failure and compares independently fetched totals', async () => {
+  const { websiteTraffic } = await import('../src/lib/marketing/website-traffic.ts');
+  const prior = { start: '2025-01-01', end: '2025-01-07' };
+  let calls = 0;
+  const denied = async () => {
+    calls++;
+    throw { code: 7 };
+  };
+  const demo = await websiteTraffic(true, p, prior, zone, denied);
+  assert.ok(demo.metrics.length);
+  assert.equal(calls, 0);
+  const failure = await websiteTraffic(false, p, prior, zone, denied);
+  assert.equal(failure.failed, true);
+  assert.equal(failure.metrics.length, 0);
+  assert.match(failure.notes[0], /הרשא/);
+  const f = fixture();
+  const out = await websiteTraffic(false, p, prior, zone, (dates, z, summary) =>
+    analytics(dates, z, summary, f.client, 'properties/123')
+  );
+  assert.equal(out.metrics[0].previous, 15);
+  assert.deepEqual(out.comparison, prior);
+});
+
+test('compatibility checks send actual schemas including the contact filter', async () => {
+  const checks = await checkTrafficCompatibility(
+    {
+      checkCompatibility: async (r) => [
+        {
+          metricCompatibilities: r.metrics.map((m) => ({
+            metricMetadata: { apiName: m.name },
+            compatibility: 'COMPATIBLE',
+          })),
+          dimensionCompatibilities: r.dimensions.map((d) => ({
+            dimensionMetadata: { apiName: d.name },
+            compatibility: r.dimensionFilter ? 'INCOMPATIBLE' : 'COMPATIBLE',
+          })),
+        },
+      ],
+    },
+    'properties/123'
+  );
+  assert.deepEqual(
+    checks.filter((c) => !c.compatible).map((c) => c.report),
+    ['contacts']
+  );
+});
+test('restricted empty results stay unknown and transient errors retry only once', async () => {
+  const f = fixture();
+  f.client.runReport = async () => [{ rows: [], rowCount: 0, metadata: { subjectToThresholding: true } }];
+  const out = await analytics(p, zone, true, f.client, 'properties/123');
+  assert.ok(out.partial);
+  assert.ok(out.metrics.every((m) => m.value === null));
+  let calls = 0;
+  assert.equal(
+    await googleRead(async () => {
+      if (++calls === 1) throw { code: 14 };
+      return 2;
+    }),
+    2
+  );
+  assert.equal(calls, 2);
 });
 test('injected service-account configuration and safe permission and quota messages', async () => {
   assert.throws(() => configuration(() => ''), /configuration/);

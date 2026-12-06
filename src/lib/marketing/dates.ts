@@ -39,7 +39,7 @@ export function periodFor(params: URLSearchParams, zone: string, now = new Date(
       !validDay(start) ||
       !validDay(end) ||
       end < start ||
-      end > dayIn('Asia/Jerusalem', now) ||
+      end > today ||
       Date.parse(end) - Date.parse(start) > 365 * dayMs
     )
       throw new Error('יש לבחור עד 366 ימים עד היום.');

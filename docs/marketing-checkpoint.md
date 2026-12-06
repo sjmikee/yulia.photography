@@ -1,8 +1,8 @@
 # Marketing checkpoint
 
-- **Branch** — feat/marketing-analytics-codex. Resume this branch. Base main was afad350c698ed59304fe22fbdfea243c39dd787b. Discovery was committed at bfc38cb.
-- **Verified screen** — Website Traffic under the existing CRM navigation, using deterministic fixtures. For local review set MARKETING_DEMO=1 in the development environment and start Astro with the normal CRM login and a disposable database configuration. Sign in, open the dashboard, then select תנועה באתר. In production the page shows that a data connection has yet to be configured.
-- **Last check** — Real login → dashboard → Website Traffic passed in Chromium at 390px. Verified RTL width, active time per visit, landing pages, viewed pages, actions, gallery filtering, date selection and desktop rendering. Two focused Node tests passed. Screenshots are in marketing-review/.
-- **Next task** — Review the Traffic screen, then add the read-only historical GA4 provider on the same branch as a separately tested checkpoint. Public collection remains an owner decision.
+- **Resume branch** — feat/marketing-analytics-codex, based on main at afad350c698ed59304fe22fbdfea243c39dd787b. The prior demo checkpoint is 263b829. The tested historical adapter checkpoint is d872e98.
+- **Verified screen** — Sign in, open the dashboard and select תנועה באתר. It uses the read-only historical GA4 provider or an explicitly selected local demo. The provider, configuration and report definitions are documented in [Historical Website Traffic](marketing-ga4.md).
+- **Last checks** — Chromium at 390px followed the login and dashboard navigation for both modes. The GA path rendered an injected 321 unique users, 90 active seconds per session, and a partial-data notice for an unavailable contact-method dimension. The demo retained its label and responsive layout. Eight focused tests passed. Earlier demo screenshots are in marketing-review/.
+- **Next task** — Once separately authorized, verify the report schemas and counts on a staging GA4 property. The branch has no live-property verification, physical iPhone Safari check, or public tracking changes.
 
-Verified implementation commit: `476a8be8421b218590b510e8d6c85ea3fcf28d15`. Production build, Astro type check and ESLint passed. The full suite passed 157 of 163 tests. The same six public Russian-language built-page tests failed on the clean base (155 of 161 passed). Physical iPhone Safari and live GA4 remain unverified.
+Final verification passed the production build, Astro type check and ESLint. The full suite passed 163 of 169 tests. The six failures matched the clean main baseline by test name and concerned existing Russian public-page output.

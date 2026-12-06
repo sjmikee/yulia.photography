@@ -3,8 +3,9 @@ import DataTable from './DataTable.astro';
 import { format, type Panel } from '../../lib/marketing/model';
 interface Props {
   panel: Panel;
+  demo: boolean;
 }
-const { panel: p } = Astro.props;
+const { panel: p, demo } = Astro.props;
 const trend = p.tables.find((t) => t.key === 'trend'),
   points = trend?.rows.filter((r) => r[1] != null) || [];
 const max = Math.max(1, ...points.map((r) => Number(r[1])));
@@ -15,7 +16,19 @@ const rest = p.tables.filter((t) => t !== trend);
 
 <section class="m-source" data-failed={p.failed ? 'true' : 'false'} data-stale={p.stale ? 'true' : 'false'}>
   <header class="m-source-head">
-    <h2>{p.name}</h2><span class="m-fresh">נתוני הדגמה</span>
+    <h2>{p.name}</h2><span class="m-fresh"
+      >{
+        demo
+          ? 'נתוני הדגמה'
+          : p.failed
+            ? 'אין חיבור'
+            : (p.stale ? 'עדכון שמור' : p.partial ? 'מידע חלקי' : 'עודכן') +
+              ' · ' +
+              new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short', timeZone: p.zone }).format(
+                new Date(p.fetched)
+              )
+      }</span
+    >
   </header>
   <p class="m-dates">
     <bdi dir="ltr">{p.period.start} – {p.period.end}</bdi> · <bdi>{p.zone}</bdi>

@@ -1,5 +1,6 @@
 import type { protos, BetaAnalyticsDataClient } from '@google-analytics/data';
 import { blank, metric, type Period, type Panel, type Value, type Unit } from './model.ts';
+import { dayIn, shift } from './dates.ts';
 import { googleRead, failureMessage, setting } from './ga-client.ts';
 type Request = protos.google.analytics.data.v1beta.IRunReportRequest;
 type Response = protos.google.analytics.data.v1beta.IRunReportResponse;
@@ -109,6 +110,32 @@ export function gaRequest(s: Spec, p: Period, offset = 0): Request {
   };
 }
 
+// Use explicitly on an authorized staging property to check its registered dimensions.
+export async function checkTrafficCompatibility(
+  client: Pick<BetaAnalyticsDataClient, 'checkCompatibility'>,
+  property: string
+) {
+  const checks: { report: string; compatible: boolean }[] = [];
+  for (const s of specs) {
+    const { dimensions, metrics, dimensionFilter } = gaRequest(s, { start: '2020-01-01', end: '2020-01-01' });
+    const [result] = await googleRead(() =>
+      client.checkCompatibility({ property, dimensions, metrics, dimensionFilter }, opts)
+    );
+    const ok = (value: unknown) => value === 'COMPATIBLE' || value === 1;
+    checks.push({
+      report: s.key,
+      compatible: Boolean(
+        metrics?.every((m) =>
+          result.metricCompatibilities?.some((x) => x.metricMetadata?.apiName === m.name && ok(x.compatibility))
+        ) &&
+        dimensions?.every((d) =>
+          result.dimensionCompatibilities?.some((x) => x.dimensionMetadata?.apiName === d.name && ok(x.compatibility))
+        )
+      ),
+    });
+  }
+  return checks;
+}
 function readValue(str: string | null | undefined): number | null {
   return str != null && str !== '' && Number.isFinite(Number(str)) ? Number(str) : null;
 }
@@ -178,7 +205,11 @@ export async function analytics(
   const panel = blank('Google Analytics', zone, p),
     selected = summary ? specs.slice(0, 1) : specs;
   panel.fetched = new Date().toISOString();
+  if (p.end >= shift(dayIn(zone), -1))
+    panel.notes.push('התקופה כוללת ימים אחרונים. הנתונים עשויים להשתנות בזמן העיבוד ב־Google.');
   const read = async (s: Spec, first: Response) => {
+    if (first.metadata?.emptyReason) panel.notes.push('Google לא החזיר שורות עבור ' + s.title + '.');
+
     let response = first,
       all: Value[][] = [];
     for (let page = 0; page < 4; page++) {
@@ -211,8 +242,15 @@ export async function analytics(
         panel.notes.push('מוצגות עד 1,000 שורות בטבלה.');
         break;
       }
-      [response] = await googleRead(() => client.runReport({ ...gaRequest(s, p, all.length), property: prop }, opts));
+      try {
+        [response] = await googleRead(() => client.runReport({ ...gaRequest(s, p, all.length), property: prop }, opts));
+      } catch (e) {
+        panel.partial = true;
+        panel.notes.push(s.title + ' · מוצגות השורות שכבר התקבלו. ' + failureMessage(e));
+        break;
+      }
     }
+    if (!s.dim && all.length === 0 && (panel.partial || first.metadata?.emptyReason)) all = [s.metrics.map(() => null)];
     apply(panel, s, all);
   };
   const single = async (spec: Spec) => {
@@ -239,7 +277,7 @@ export async function analytics(
     } catch (e) {
       panel.partial = true;
       panel.notes.push(failureMessage(e) + ' · ' + batch.map((s) => s.title).join(', '));
-      break;
+      if ([7, 8, 16, 401, 403, 429].includes(Number((e as { code?: number }).code))) break;
     }
   }
   if (!summary)
