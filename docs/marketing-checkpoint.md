@@ -28,3 +28,9 @@ Resumed from dd034d9. Sign in and choose מבקרים בזמן אמת. The expli
 - Verified the 390px demo from login through dashboard navigation, 60-second visible-tab polling, hidden-tab pause, stale totals, retained device rows and recovery. A 1440px login-to-screen run with demo disabled and the official SDK transport replaced by fixtures displayed 17 and 23 active users with 19 in the device row.
 - Production build, Astro type check and ESLint passed. All 19 focused marketing tests passed. The full suite passed 174 of 180, with the same six Russian public-page failures as the main baseline.
 - Next verification is a separately authorized staging comparison against the property's realtime web stream data. Physical iPhone Safari and Google connectivity remain unverified.
+
+## Attribution storage and reconciliation
+
+Resumed from 2c28cda. There was no inquiry entity. Each new manual inquiry records its date, acquisition source, contact channel and optionally a unique session ID. Each payment belongs to that session through session_payments.session_id. A positive deposit confirms a gross booking by paid_on. The current stored session price includes extras. Cancellation preserves the deposit and cash history. Legacy balances, receipt issue status and workflow completion do not establish payment, invoice, credit or refund amounts.
+
+The SQL fixture applies both migrations to an isolated in-memory PostgreSQL database. It checks exact decimals, two payments for one booking, repeat bookings, cancellation, unlinked cash, unknown source, invalid and duplicate links. No shared database was used. Next step is the protected CRM view and manual entry.
