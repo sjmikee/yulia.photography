@@ -1,0 +1,33 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import Panel from '../../../components/marketing/Panel.astro';
+import DateFilter from '../../../components/marketing/DateFilter.astro';
+import { periodFor, previous, dayIn, shift } from '../../../lib/marketing/dates';
+import { searchDemo } from '../../../lib/marketing/search-demo';
+import { compare } from '../../../lib/marketing/model';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const q = Astro.url.searchParams,
+  selected = q.get('preset') || 'complete28',
+  zone = 'America/Los_Angeles',
+  today = dayIn(zone);
+let data,
+  invalid = false;
+try {
+  const p = selected === 'complete28' ? { start: shift(today, -31), end: shift(today, -4) } : periodFor(q, zone);
+  if (demo) data = compare(searchDemo(p), searchDemo(previous(p, q.get('compare') || 'previous', selected)));
+} catch {
+  invalid = true;
+}
+---
+
+<Layout title="חיפוש בגוגל" subtitle="מה אנשים חיפשו, אילו עמודים הופיעו בתוצאות ואיפה כדאי לשפר את התוכן.">
+  <div class="marketing">
+    {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
+    <DateFilter selected={selected} period={data?.period} search />
+    {invalid && <p role="alert">טווח תאריכים לא תקין.</p>}
+    {data && <Panel panel={data} demo={demo} />}
+    {!demo && <p>נתוני החיפוש אינם מחוברים.</p>}
+  </div>
+</Layout>

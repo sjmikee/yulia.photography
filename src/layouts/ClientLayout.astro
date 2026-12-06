@@ -10,11 +10,10 @@ const sections = [
   { href: '/clients/dashboard', label: 'מה על הפרק', icon: 'tabler:calendar-event' },
   { href: '/clients/overview', label: 'תמונת מצב עסקית', icon: 'tabler:chart-bar' },
   { href: '/clients/marketing/analytics', label: 'תנועה באתר', icon: 'tabler:chart-line' },
+  { href: '/clients/marketing/seo', label: 'חיפוש בגוגל', icon: 'tabler:search' },
   { href: '/clients', label: 'לקוחות', icon: 'tabler:users' },
 ];
-const activeSection = pathname.startsWith('/clients/marketing/')
-  ? '/clients/marketing/analytics'
-  : (sections.find((section) => section.href === pathname)?.href ?? '/clients');
+const activeSection = sections.find((section) => section.href === pathname)?.href ?? '/clients';
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
