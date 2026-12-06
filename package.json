@@ -30,6 +30,7 @@
     "@fontsource-variable/inter": "^5.1.0",
     "@fontsource-variable/rubik": "^5.1.1",
     "@google-analytics/data": "^7.3.0",
+    "@googleapis/searchconsole": "^11.1.0",
     "@neondatabase/serverless": "^1.0.1",
     "@pdf-lib/fontkit": "^1.1.1",
     "@tailwindcss/vite": "^4.3.3",

@@ -1,9 +1,7 @@
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
 export const setting = (key: string) => process.env[key] || import.meta.env?.[key] || '';
-export function configuration(get = setting) {
-  const id = get('MARKETING_GA_PROPERTY'),
-    raw = get('MARKETING_GOOGLE_CREDENTIALS');
-  if (!/^\d+$/.test(id) || !raw) throw Error('configuration');
+export function serviceCredentials(get = setting) {
+  const raw = get('MARKETING_GOOGLE_CREDENTIALS');
   try {
     const c = JSON.parse(raw);
     if (
@@ -14,10 +12,15 @@ export function configuration(get = setting) {
       !c.private_key
     )
       throw Error();
-    return { property: 'properties/' + id, credentials: { client_email: c.client_email, private_key: c.private_key } };
+    return { client_email: c.client_email, private_key: c.private_key };
   } catch {
     throw Error('configuration');
   }
+}
+export function configuration(get = setting) {
+  const id = get('MARKETING_GA_PROPERTY');
+  if (!/^\d+$/.test(id)) throw Error('configuration');
+  return { property: 'properties/' + id, credentials: serviceCredentials(get) };
 }
 export const makeClient = (credentials: ReturnType<typeof configuration>['credentials']) =>
   new BetaAnalyticsDataClient({
@@ -35,16 +38,19 @@ export function failureMessage(e: unknown) {
   if ([8, 429].includes(code(e))) return 'מכסת הבקשות של GA4 נוצלה. אפשר לנסות שוב בהמשך.';
   return 'לא ניתן לקרוא כרגע את נתוני GA4.';
 }
-let cooldown = 0;
-export async function googleRead<T>(call: () => Promise<T>): Promise<T> {
-  if (Date.now() < cooldown) throw Object.assign(Error('quota'), { code: 429 });
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await call();
-    } catch (e) {
-      if ([8, 429].includes(code(e))) cooldown = Date.now() + 60000;
-      if (attempt || ![4, 14, 500, 502, 503, 504].includes(code(e))) throw e;
-      await new Promise((resolve) => setTimeout(resolve, 200));
+export function readWithCooldown() {
+  let cooldown = 0;
+  return async function read<T>(call: () => Promise<T>): Promise<T> {
+    if (Date.now() < cooldown) throw Object.assign(Error('quota'), { code: 429 });
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await call();
+      } catch (e) {
+        if ([8, 429].includes(code(e))) cooldown = Date.now() + 60000;
+        if (attempt || ![4, 14, 500, 502, 503, 504].includes(code(e))) throw e;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
     }
-  }
+  };
 }
+export const googleRead = readWithCooldown();

@@ -10,3 +10,10 @@ Final verification passed the production build, Astro type check and ESLint. The
 ## Search Console demo checkpoint
 
 Resumed from 605068c. Sign in, open the dashboard and select חיפוש בגוגל. The local development demo shows synthetic clicks, impressions, CTR, position, pages and queries. Tested in Chromium at 390px through login and navigation. Next task is to connect the historical read-only adapter with fixture tests. [Mobile review](marketing-review/seo-mobile.png).
+
+## Search Console historical provider checkpoint
+
+- Resume on `feat/marketing-analytics-codex`. The demo landed at `f975373`. Its successor connects the same authenticated screen to the read-only Search Console provider. [Setup and metric definitions](marketing-search.md).
+- Verified with 15 focused tests, including independent property totals, pagination, partial responses, inspection scope and stale-cache handling. The production build, Astro type check and ESLint passed. The full suite passed 170 of 176 tests. The six failing Russian public-page tests match the main baseline.
+- Chromium followed login → dashboard → חיפוש בגוגל at 390px and 1440px. Checks covered the demo label, page and query tables, filtering and sorting, allowed and denied inspections, and cross-origin rejection. [Mobile](marketing-review/seo-mobile.png) · [Desktop](marketing-review/seo-desktop.png).
+- Next verification needs a separately authorized staging property to compare property totals, date coverage and indexed URL responses against Search Console. Physical iPhone Safari remains untested. All Google responses used during development and testing were fixtures.
