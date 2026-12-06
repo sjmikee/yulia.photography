@@ -1,0 +1,180 @@
+---
+import { format, type Table } from '../../lib/marketing/model';
+interface Props {
+  table: Table;
+}
+const { table } = Astro.props;
+---
+
+<marketing-table class="m-table" data-rows={JSON.stringify(table.rows)} data-cols={JSON.stringify(table.columns)}>
+  <div class="m-table-head">
+    <h3>{table.title}</h3>{
+      table.rows.length > 0 && (
+        <label>
+          <>
+            <span class="sr-only">סינון {table.title}</span>
+            <input type="search" placeholder="סינון שורות…" />
+          </>
+        </label>
+      )
+    }
+  </div>
+  {
+    ['pages', 'landing'].includes(table.key) && (
+      <div class="m-links m-quick">
+        <>
+          <button type="button" data-find="">
+            הכול
+          </button>
+          <button type="button" data-find="/gallery/">
+            גלריות
+          </button>
+          <button type="button" data-find="/pricing">
+            חבילות ומחירים
+          </button>
+        </>
+      </div>
+    )
+  }
+  {table.note && <p class="m-note">{table.note}</p>}
+  {
+    table.rows.length ? (
+      <>
+        <div class="m-scroll" role="region" aria-label={table.title} tabindex="0">
+          <table>
+            <>
+              <caption class="sr-only">{table.title}</caption>
+              <thead>
+                <tr>
+                  {table.columns.map((c, i) => (
+                    <th scope="col" aria-sort="none">
+                      <button type="button" data-sort={i}>
+                        {c.label} <span aria-hidden="true">↕</span>
+                      </button>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.slice(0, 8).map((r) => (
+                  <tr>
+                    {r.map((v, i) => (
+                      <td>
+                        <bdi>{format(v, table.columns[i]?.unit)}</bdi>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </>
+          </table>
+        </div>
+        <div class="m-pager">
+          <>
+            <small role="status">
+              {Math.min(8, table.rows.length)} מתוך {table.rows.length}
+            </small>
+            <button type="button" data-prev disabled>
+              הקודם
+            </button>
+            <button type="button" data-next disabled={table.rows.length <= 8}>
+              הבא
+            </button>
+          </>
+        </div>
+      </>
+    ) : (
+      <p class="m-note">אין שורות להצגה בתקופה שנבחרה.</p>
+    )
+  }
+</marketing-table>
+<script>
+  import { format, type Table } from '../../lib/marketing/model';
+  class MarketingTable extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready || !this.querySelector('tbody')) return;
+      this.dataset.ready = '1';
+      const rows: Table['rows'] = JSON.parse(this.dataset.rows!),
+        cols: Table['columns'] = JSON.parse(this.dataset.cols!);
+      const input = this.querySelector('input')!,
+        prev = this.querySelector<HTMLButtonElement>('[data-prev]')!,
+        next = this.querySelector<HTMLButtonElement>('[data-next]')!;
+      let page = 0,
+        index = -1,
+        asc = false;
+      const render = (printing = false) => {
+        const term = printing ? '' : input.value.trim().toLocaleLowerCase();
+        const filtered = rows.filter(
+          (r) =>
+            !term ||
+            r.some((v) =>
+              String(v ?? '')
+                .toLocaleLowerCase()
+                .includes(term)
+            )
+        );
+        if (index >= 0)
+          filtered.sort(
+            (a, b) =>
+              (cols[index].unit
+                ? Number(a[index]) - Number(b[index])
+                : String(a[index]).localeCompare(String(b[index]), 'he', { numeric: true })) * (asc ? 1 : -1)
+          );
+        const start = printing ? 0 : page * 8,
+          portion = printing ? filtered : filtered.slice(start, start + 8);
+        const trs = portion.map((r) => {
+          const tr = document.createElement('tr');
+          r.forEach((v, i) => {
+            const td = tr.insertCell(),
+              bdi = document.createElement('bdi');
+            bdi.textContent = format(v, cols[i]?.unit);
+            td.append(bdi);
+          });
+          return tr;
+        });
+        this.querySelector('tbody')!.replaceChildren(...trs);
+        this.querySelector('small')!.textContent = filtered.length
+          ? start + 1 + '–' + (start + portion.length) + ' מתוך ' + filtered.length
+          : 'אין תוצאות לסינון';
+        prev.disabled = page === 0;
+        next.disabled = start + 8 >= filtered.length;
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-find]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            input.value = b.dataset.find || '';
+            page = 0;
+            render();
+          })
+      );
+      const printing = (e: Event) => render(e.type === 'marketing:print');
+      this.addEventListener('marketing:print', printing);
+      this.addEventListener('marketing:afterprint', printing);
+      input.oninput = () => {
+        page = 0;
+        render();
+      };
+      prev.onclick = () => {
+        page--;
+        render();
+      };
+      next.onclick = () => {
+        page++;
+        render();
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            asc = index === i ? !asc : !cols[i].unit;
+            index = i;
+            page = 0;
+            this.querySelectorAll('th').forEach((th, j) =>
+              th.setAttribute('aria-sort', i === j ? (asc ? 'ascending' : 'descending') : 'none')
+            );
+            render();
+          })
+      );
+    }
+  }
+  if (!customElements.get('marketing-table')) customElements.define('marketing-table', MarketingTable);
+</script>
