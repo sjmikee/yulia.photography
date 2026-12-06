@@ -41,3 +41,7 @@ The SQL fixture applies both migrations to an isolated in-memory PostgreSQL data
 - Verified login, same-origin enforcement, disabled demo writes and RTL at 390px. In an isolated PGlite-backed CRM run, created and edited a linked inquiry and checked that ₪950.25 booked value and ₪100.00 received moved together to the corrected source while WhatsApp remained its contact channel. Database tests cover foreign keys, unique links, replay and stale revisions.
 - Production build, Astro type check and ESLint passed. Full suite passed 175 of 181; the six Russian public-page failures match the main baseline.
 - Next verification requires a separately authorized staging migration and Neon smoke test. No shared database or Google account was used. Refunds, credits and invoices remain unmeasured because the repository provides no corresponding ledger.
+
+## Manual Reports
+
+Resumed from 62e69b8. Open דוחות after login for a combined, business or SEO report, using the previous full Israeli week, previous calendar month or custom dates. The preview, CSV and browser print/PDF share the same aggregate values and source limitations. Three focused tests passed; 390px Chromium followed login, dashboard navigation, custom date selection, CSV download and PDF generation. The next slice is immutable archive storage. [Mobile review](marketing-review/reports-mobile.png).
