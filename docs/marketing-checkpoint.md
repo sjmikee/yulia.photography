@@ -17,3 +17,7 @@ Resumed from 605068c. Sign in, open the dashboard and select חיפוש בגוג
 - Verified with 15 focused tests, including independent property totals, pagination, partial responses, inspection scope and stale-cache handling. The production build, Astro type check and ESLint passed. The full suite passed 170 of 176 tests. The six failing Russian public-page tests match the main baseline.
 - Chromium followed login → dashboard → חיפוש בגוגל at 390px and 1440px. Checks covered the demo label, page and query tables, filtering and sorting, allowed and denied inspections, and cross-origin rejection. [Mobile](marketing-review/seo-mobile.png) · [Desktop](marketing-review/seo-desktop.png).
 - Next verification needs a separately authorized staging property to compare property totals, date coverage and indexed URL responses against Search Console. Physical iPhone Safari remains untested. All Google responses used during development and testing were fixtures.
+
+## Live Visitors demo
+
+Resumed from dd034d9. Sign in and choose מבקרים בזמן אמת. The explicit local demo shows distinct active users in two overlapping windows and a device breakdown. The fixture test and 390px Chromium login/navigation check passed, including unauthenticated API rejection and horizontal overflow checks. Next step is the read-only realtime adapter and mocked polling/failure checks. [Mobile review](marketing-review/live-mobile.png).

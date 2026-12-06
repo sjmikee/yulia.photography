@@ -1,0 +1,105 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+---
+
+<Layout title="מבקרים בזמן אמת" subtitle="כמה משתמשים שונים נמדדו לאחרונה באתר לפי Google Analytics.">
+  <live-visitors class="marketing block">
+    {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
+    <p class="m-note" role="status">טוענת נתונים…</p>
+    <div class="m-stats">
+      <article class="m-stat"><h2>5 הדקות האחרונות</h2><strong data-five>—</strong><p>משתמשים פעילים</p></article>
+      <article class="m-stat"><h2>30 הדקות האחרונות</h2><strong data-thirty>—</strong><p>משתמשים פעילים</p></article>
+    </div>
+    <section class="m-box">
+      <h2>מאילו מכשירים הגיעו?</h2><p class="m-note">משתמשים פעילים לפי סוג מכשיר ב־30 הדקות האחרונות.</p><ul
+        data-devices
+      >
+      </ul>
+    </section>
+    <p class="m-note">
+      כל משתמש נספר פעם אחת בכל חלון זמן. הנתונים כוללים גם מי שכבר עזבו את האתר. התצוגה מתעדכנת בכל דקה כשהלשונית פתוחה
+      וגלויה.
+    </p>
+  </live-visitors>
+</Layout>
+<style>
+  live-visitors [data-devices] :global(li) {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--m-line);
+    padding: 0.65rem 0;
+  }
+</style>
+<script>
+  import type { LiveReport } from '../../../lib/marketing/live-demo';
+  class LiveVisitors extends HTMLElement {
+    private next?: number;
+    private request?: AbortController;
+    private last = '';
+    connectedCallback() {
+      document.addEventListener('visibilitychange', this.visibility);
+      this.visibility();
+    }
+    disconnectedCallback() {
+      document.removeEventListener('visibilitychange', this.visibility);
+      this.stop();
+    }
+    private stop() {
+      window.clearTimeout(this.next);
+      this.request?.abort();
+    }
+    private visibility = () => {
+      this.stop();
+      if (!document.hidden) void this.refresh();
+    };
+    private async refresh() {
+      const controller = new AbortController();
+      this.request = controller;
+      const status = this.querySelector<HTMLElement>('[role=status]')!;
+      try {
+        const response = await fetch('/api/marketing/live', { cache: 'no-store', signal: controller.signal });
+        if (response.status === 401) {
+          location.replace('/clients/login');
+          return;
+        }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'אין נתונים זמינים.');
+        if (controller.signal.aborted) return;
+        this.render(data);
+        this.last = new Intl.DateTimeFormat('he-IL', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'Asia/Jerusalem',
+        }).format(new Date(data.at));
+        status.textContent = 'עדכון אחרון · ' + this.last + ' (שעון ישראל)';
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        status.textContent = this.last
+          ? 'מוצגים נתונים שמורים מהשעה ' + this.last + ' · העדכון האחרון נכשל.'
+          : 'לא ניתן לעדכן כעת. ' +
+            (error instanceof Error && error.message.includes('חיבור') ? error.message : 'ננסה שוב בעוד דקה.');
+      } finally {
+        if (!controller.signal.aborted && !document.hidden && this.isConnected)
+          this.next = window.setTimeout(() => void this.refresh(), 60000);
+      }
+    }
+    private render(data: LiveReport) {
+      this.querySelector('[data-five]')!.textContent = data.five.toLocaleString('he-IL');
+      this.querySelector('[data-thirty]')!.textContent = data.thirty.toLocaleString('he-IL');
+      const rows = (data.devices || []).map(({ name, users }) => {
+        const row = document.createElement('li'),
+          count = document.createElement('strong');
+        count.textContent = users.toLocaleString('he-IL');
+        row.append(name, count);
+        return row;
+      });
+      this.querySelector('[data-devices]')!.replaceChildren(
+        ...(rows.length ? rows : [data.devices ? 'לא דווחה פעילות.' : 'פילוח המכשירים אינו זמין.'])
+      );
+    }
+  }
+  if (!customElements.get('live-visitors')) customElements.define('live-visitors', LiveVisitors);
+</script>
