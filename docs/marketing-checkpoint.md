@@ -21,3 +21,10 @@ Resumed from 605068c. Sign in, open the dashboard and select חיפוש בגוג
 ## Live Visitors demo
 
 Resumed from dd034d9. Sign in and choose מבקרים בזמן אמת. The explicit local demo shows distinct active users in two overlapping windows and a device breakdown. The fixture test and 390px Chromium login/navigation check passed, including unauthenticated API rejection and horizontal overflow checks. Next step is the read-only realtime adapter and mocked polling/failure checks. [Mobile review](marketing-review/live-mobile.png).
+
+## Live Visitors provider checkpoint
+
+- Resume on `feat/marketing-analytics-codex`. Demo checkpoint `43b7f61` is followed by the tested read-only provider. [Realtime scope and setup](marketing-ga4.md#live-visitors).
+- Verified the 390px demo from login through dashboard navigation, 60-second visible-tab polling, hidden-tab pause, stale totals, retained device rows and recovery. A 1440px login-to-screen run with demo disabled and the official SDK transport replaced by fixtures displayed 17 and 23 active users with 19 in the device row.
+- Production build, Astro type check and ESLint passed. All 19 focused marketing tests passed. The full suite passed 174 of 180, with the same six Russian public-page failures as the main baseline.
+- Next verification is a separately authorized staging comparison against the property's realtime web stream data. Physical iPhone Safari and Google connectivity remain unverified.

@@ -14,10 +14,11 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
       <article class="m-stat"><h2>30 הדקות האחרונות</h2><strong data-thirty>—</strong><p>משתמשים פעילים</p></article>
     </div>
     <section class="m-box">
-      <h2>מאילו מכשירים הגיעו?</h2><p class="m-note">משתמשים פעילים לפי סוג מכשיר ב־30 הדקות האחרונות.</p><ul
-        data-devices
+      <h2>מאילו מכשירים הגיעו?</h2><p class="m-note">משתמשים פעילים לפי סוג מכשיר ב־30 הדקות האחרונות.</p><p
+        class="m-note"
+        data-device-status
       >
-      </ul>
+      </p><ul data-devices></ul>
     </section>
     <p class="m-note">
       כל משתמש נספר פעם אחת בכל חלון זמן. הנתונים כוללים גם מי שכבר עזבו את האתר. התצוגה מתעדכנת בכל דקה כשהלשונית פתוחה
@@ -39,6 +40,7 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
     private next?: number;
     private request?: AbortController;
     private last = '';
+    private lastDevices = '';
     connectedCallback() {
       document.addEventListener('visibilitychange', this.visibility);
       this.visibility();
@@ -60,36 +62,52 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
       this.request = controller;
       const status = this.querySelector<HTMLElement>('[role=status]')!;
       try {
-        const response = await fetch('/api/marketing/live', { cache: 'no-store', signal: controller.signal });
+        const response = await fetch('/api/marketing/live', {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+        });
         if (response.status === 401) {
           location.replace('/clients/login');
           return;
         }
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'אין נתונים זמינים.');
+        if (!response.ok) {
+          status.textContent =
+            (this.last ? 'מוצגים נתונים שמורים מהשעה ' + this.last + ' · ' : '') + (data.error || 'אין נתונים זמינים.');
+          return;
+        }
         if (controller.signal.aborted) return;
-        this.render(data);
-        this.last = new Intl.DateTimeFormat('he-IL', {
+        const stamp = new Intl.DateTimeFormat('he-IL', {
           hour: '2-digit',
           minute: '2-digit',
           timeZone: 'Asia/Jerusalem',
         }).format(new Date(data.at));
-        status.textContent = 'עדכון אחרון · ' + this.last + ' (שעון ישראל)';
-      } catch (error) {
+        this.render(data, stamp);
+        this.last = stamp;
+        status.textContent = (data.stale ? 'מוצגים נתונים שמורים · ' : 'עדכון אחרון · ') + stamp + ' (שעון ישראל)';
+      } catch {
         if (controller.signal.aborted) return;
         status.textContent = this.last
           ? 'מוצגים נתונים שמורים מהשעה ' + this.last + ' · העדכון האחרון נכשל.'
-          : 'לא ניתן לעדכן כעת. ' +
-            (error instanceof Error && error.message.includes('חיבור') ? error.message : 'ננסה שוב בעוד דקה.');
+          : 'לא ניתן לעדכן כעת. ננסה שוב בעוד דקה.';
       } finally {
         if (!controller.signal.aborted && !document.hidden && this.isConnected)
           this.next = window.setTimeout(() => void this.refresh(), 60000);
       }
     }
-    private render(data: LiveReport) {
+    private render(data: LiveReport, stamp: string) {
       this.querySelector('[data-five]')!.textContent = data.five.toLocaleString('he-IL');
       this.querySelector('[data-thirty]')!.textContent = data.thirty.toLocaleString('he-IL');
-      const rows = (data.devices || []).map(({ name, users }) => {
+      const note = this.querySelector('[data-device-status]')!;
+      if (data.devices === null) {
+        note.textContent = this.lastDevices
+          ? 'הפילוח לא עודכן · מוצגים נתונים מהשעה ' + this.lastDevices
+          : 'פילוח המכשירים אינו זמין.';
+        return;
+      }
+      note.textContent = '';
+      this.lastDevices = stamp;
+      const rows = data.devices.map(({ name, users }) => {
         const row = document.createElement('li'),
           count = document.createElement('strong');
         count.textContent = users.toLocaleString('he-IL');

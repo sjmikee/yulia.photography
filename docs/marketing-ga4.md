@@ -25,3 +25,15 @@ Historical reports use batches of up to five and stable pagination capped at 1,0
 Run `node --experimental-strip-types --test tests/ga-history.test.mjs tests/marketing-traffic.test.mjs`. Mocked tests cover request shape, independent totals, active time, pagination, thresholds, compatibility, missing custom dimensions, credential validation, permission/quota handling, and demo isolation.
 
 Resume on feat/marketing-analytics-codex. The historical adapter was pushed at d872e98. The remaining external check is a separately authorized staging comparison against GA's UI for an identical property, date window and timezone, including contact-method registration. No Google account was accessed during implementation.
+
+## Live Visitors
+
+Sign in and choose **מבקרים בזמן אמת** to open `/clients/marketing/live`. The authenticated `GET /api/marketing/live` uses the same server-side read-only credentials and property ID as Website Traffic. Local development with `MARKETING_DEMO=1` returns a labeled, minute-seeded fixture.
+
+The official client calls `runRealtimeReport` twice without grouping, once for each inclusive minute range (4–0 and 29–0). Each request measures distinct `activeUsers` and includes the current, incomplete minute. A third request groups the longer window by `deviceCategory`. All three restrict `platform` to web. Users can appear in both windows. A property can contain multiple web streams, and the counts describe recent activity across those streams. [Realtime schema](https://developers.google.com/analytics/devguides/reporting/data/v1/realtime-api-schema) · [Minute ranges and response fields](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runRealtimeReport).
+
+The page refreshes on opening and returning to the tab, then waits 60 seconds after each visible refresh. Hiding or leaving cancels the pending timer and browser request. Time labels use Israel time. A failed refresh keeps the displayed snapshot with a stale label. If only the device report fails, the cards can refresh while the previous device rows retain their own timestamp. Expired sessions return to login. Successful empty reports show zero activity.
+
+Each warm function instance coalesces concurrent requests and caches at most four aggregate snapshots for 30 seconds. On transient errors, that instance can serve a labeled stale snapshot for five additional minutes. Calls time out after four seconds with one transient retry and a one-minute quota cooldown. The feature writes no database records.
+
+Run `node --test tests/marketing-live.test.mjs` for the mocked provider contracts. The optional Python Playwright test `tests/browser/marketing-live.py` targets a local demo server on port 4321. Supply the synthetic CRM login via `LOCAL_REVIEW_USER` and `LOCAL_REVIEW_PASSWORD`, and optionally `CHROMIUM_PATH`. It checks login, mobile RTL, timed polling, hidden tabs, stale values and recovery.
