@@ -59,3 +59,11 @@ The production build, Astro type check and ESLint passed. Five report/widget tes
 ## Scheduled archive checkpoint
 
 Resumed from d725f5b. The daily invocation is documented and disabled by default. Isolated PostgreSQL tests passed for period deduplication, exclusive claims, lease recovery and fencing, failed generation, and replay after a lost archive commit acknowledgement. Tests covered exact bearer matching and both Israeli DST transitions. A local Astro GET returned 404 with scheduling off. [Configuration and limits](marketing-reports.md#optional-scheduled-archives). Next slice is optional email handoff.
+
+## Optional report delivery checkpoint
+
+Scheduling landed first at 3b6983e. The next commit atomically queues one optional delivery per newly scheduled archive. Provider acceptance, rejection and unresolved handoffs are visible in the authenticated job history. Neither scheduling nor email is enabled by default. [Runbook and migration order](marketing-reports.md#optional-report-email).
+
+Verified both Israeli DST transitions, fenced leases, unique archives, replay after lost acknowledgement, recipient binding, no automatic resend after ambiguity, and SDK payload/idempotency-key construction with a mocked transport. A local Astro invocation with synthetic reports verified bearer-only access even with a valid CRM session, weekly/monthly archives, idle replay and job history access. Four focused tests passed. Build, Astro type checking, ESLint and changed-code formatting passed. Full suite passed 184 of 190; all six Russian public-page failures match the main baseline.
+
+Remaining external verification requires a separately authorized Neon staging migration and Vercel environment. Provider account/sender configuration and inbox delivery remain unverified. No email or live Google request, cron registration or production migration was part of these checks.

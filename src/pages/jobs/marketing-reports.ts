@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { cronAuthorized, scheduleReports } from '../../lib/marketing/report-schedule';
+import { cronAuthorized, scheduleReports, type Query } from '../../lib/marketing/report-schedule';
+import { mailSettings, deliverOne } from '../../lib/marketing/report-delivery';
 export const prerender = false;
 export const GET: APIRoute = async ({ request }) => {
   const reply = (body: unknown, status = 200) =>
@@ -15,7 +16,11 @@ export const GET: APIRoute = async ({ request }) => {
   try {
     const { sql } = await import('../../lib/db'),
       { loadReport } = await import('../../lib/marketing/report-loader');
-    return reply(await scheduleReports(new Date(), (query, args) => sql.query(query, args), loadReport));
+    const query: Query = (text, args) => sql.query(text, args);
+    const mail = mailSettings(process.env);
+    const archive = await scheduleReports(new Date(), query, loadReport, mail?.destinationKey);
+    const delivery = mail && archive.status !== 'outside_window' ? await deliverOne(query, mail) : 'inactive';
+    return reply({ ...archive, delivery }, delivery === 'uncertain' || delivery === 'rejected' ? 502 : 200);
   } catch {
     return reply({ status: 'failed' }, 503);
   }

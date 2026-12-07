@@ -1,0 +1,91 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+type Row = {
+  cadence: string;
+  start: string;
+  finish: string;
+  attempts: number;
+  archived: string | null;
+  leased: boolean;
+  failed: boolean;
+  delivery?: string;
+};
+const labels: Record<string, string> = {
+  pending: 'ממתין לשליחה',
+  accepted: 'התקבל אצל ספק הדוא״ל',
+  rejected: 'ספק הדוא״ל דחה את הבקשה',
+  uncertain: 'תוצאת השליחה אינה ידועה · נדרשת בדיקה לפני ניסיון נוסף',
+};
+let rows: Row[] = [],
+  error = '';
+if (!demo)
+  try {
+    const { sql } = await import('../../../lib/db');
+    const jobs = await sql.query(
+      `SELECT cadence,period_start::text AS start,period_end::text AS finish,attempts,
+ snapshot_id::text AS archived,coalesce(lease_until>now(),false) leased,last_error IS NOT NULL AS failed
+ FROM marketing_report_jobs ORDER BY period_end DESC,period_start DESC LIMIT 30`,
+      []
+    );
+    rows = jobs as Row[];
+    if (rows.some((r) => r.archived)) {
+      try {
+        const items = await sql.query(
+          'SELECT snapshot_id::text AS id,state FROM marketing_report_deliveries WHERE snapshot_id = ANY($1::bigint[])',
+          [rows.flatMap((r) => (r.archived ? [r.archived] : []))]
+        );
+        const states = new Map(items.map((item) => [String(item.id), String(item.state)]));
+        for (const r of rows) r.delivery = states.get(r.archived || '');
+      } catch (e) {
+        if ((e as { code?: string }).code !== '42P01') error = 'מצב הדוא״ל אינו זמין.';
+      }
+    }
+  } catch {
+    error = 'לא ניתן לטעון את היסטוריית ההפקה.';
+  }
+---
+
+<Layout title="מצב הדוחות המתוזמנים" subtitle="עד 30 תקופות אחרונות, לפי מצב ההפקה ומסירת ההודעה לספק.">
+  <div class="marketing">
+    <a href="/clients/marketing/archive" class="underline">חזרה לארכיון</a>
+    {error && <p role="alert">{error}</p>}
+    {
+      demo ? (
+        <p class="m-demo">סביבת הדגמה · הפקה מתוזמנת כבויה.</p>
+      ) : rows.length ? (
+        <ul>
+          {rows.map((r) => (
+            <li class="m-box">
+              <strong>{r.cadence === 'weekly' ? 'דוח שבועי' : 'דוח חודשי'}</strong> ·{' '}
+              <bdi>
+                {r.start} – {r.finish}
+              </bdi>
+              <p>
+                {r.archived ? (
+                  <a class="underline" href={'/clients/marketing/archive?id=' + r.archived}>
+                    נשמר בארכיון
+                  </a>
+                ) : r.leased ? (
+                  'בהפקה'
+                ) : r.attempts >= 5 ? (
+                  'הניסיונות מוצו · נדרשת בדיקה'
+                ) : r.failed ? (
+                  'ההפקה נכשלה · ממתין לניסיון חוזר'
+                ) : (
+                  'ממתין להפקה'
+                )}{' '}
+                · ניסיונות: {r.attempts}
+              </p>
+              {r.delivery && <p>{labels[r.delivery]}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        !error && <p>טרם נרשמו דוחות מתוזמנים.</p>
+      )
+    }
+  </div></Layout
+>

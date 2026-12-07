@@ -5,7 +5,7 @@ import { snapshotPayload } from './report-archive.ts';
 
 type Cadence = 'weekly' | 'monthly';
 type Job = { cadence: Cadence; period_start: string; period_end: string };
-type Query = (sql: string, args: (string | number)[]) => Promise<Record<string, unknown>[]>;
+export type Query = (sql: string, args: (string | number)[]) => Promise<Record<string, unknown>[]>;
 type Generate = (selection: ReturnType<typeof reportSelection>, demo: false) => Promise<StudioReport>;
 export function cronAuthorized(header: string | null, secret: string | undefined) {
   if (!secret || !header) return false;
@@ -26,13 +26,21 @@ export const claimJob = `WITH candidate AS (
 ) UPDATE marketing_report_jobs j SET attempts=j.attempts+1,lease_token=$1,lease_until=now()+interval '10 minutes'
  FROM candidate c WHERE (j.cadence,j.period_start,j.period_end)=(c.cadence,c.period_start,c.period_end)
  RETURNING j.cadence,j.period_start::text,j.period_end::text`;
-export const finishJob = `WITH owner AS (
+const archiveCte = `WITH owner AS (
  SELECT * FROM marketing_report_jobs WHERE lease_token=$1 AND lease_until>now() AND snapshot_id IS NULL FOR UPDATE
 ), saved AS (
  INSERT INTO marketing_report_snapshots(fingerprint,report) SELECT $2,$3::jsonb FROM owner RETURNING id
-) UPDATE marketing_report_jobs j SET snapshot_id=saved.id,lease_until=NULL,lease_token=NULL,last_error=NULL
+ )`;
+const markComplete = `UPDATE marketing_report_jobs j SET snapshot_id=saved.id,lease_until=NULL,lease_token=NULL,last_error=NULL
  FROM saved WHERE j.lease_token=$1 RETURNING j.snapshot_id::text`;
-export async function scheduleReports(now: Date, query: Query, generate: Generate) {
+export const finishJob = archiveCte + ' ' + markComplete;
+const finishWithDelivery =
+  archiveCte +
+  ', completed AS (' +
+  markComplete +
+  `)
+ INSERT INTO marketing_report_deliveries(snapshot_id,destination_key) SELECT snapshot_id::bigint,$4 FROM completed RETURNING snapshot_id::text`;
+export async function scheduleReports(now: Date, query: Query, generate: Generate, destinationKey?: string) {
   const due = dueSelections(now);
   if (!due.length) return { status: 'outside_window' };
   for (const d of due)
@@ -59,7 +67,9 @@ export async function scheduleReports(now: Date, query: Query, generate: Generat
     const fingerprint = createHash('sha256')
       .update(['scheduled-v1', job.cadence, period.start, period.end].join('|'))
       .digest('hex');
-    const [saved] = await query(finishJob, [token, fingerprint, json]);
+    const [saved] = destinationKey
+      ? await query(finishWithDelivery, [token, fingerprint, json, destinationKey])
+      : await query(finishJob, [token, fingerprint, json]);
     return { status: saved ? 'archived' : 'lease_lost', snapshot: saved?.snapshot_id };
   } catch {
     // If a commit succeeded but its reply was lost, the completed row no longer carries this lease.

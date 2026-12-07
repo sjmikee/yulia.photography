@@ -67,3 +67,103 @@ test('durable weekly/monthly claims, fenced expiry, retry and archive commit sur
     await db.close();
   }
 });
+
+import { mailSettings, deliverOne } from '../src/lib/marketing/report-delivery.ts';
+test('opt-in delivery claims once, freezes destination and retains uncertainty across provider/DB errors', async () => {
+  const db = new PGlite(),
+    q = async (sql, args) => (await db.query(sql, args)).rows;
+  const env = {
+    MARKETING_REPORT_EMAIL_ENABLED: '1',
+    MARKETING_REPORT_EMAIL_TO: 'studio@example.invalid',
+    MARKETING_REPORT_ORIGIN: 'https://example.invalid',
+    RESEND_API_KEY: 'fixture',
+  };
+  const settings = mailSettings(env);
+  assert.equal(mailSettings({}), null);
+  assert.throws(() => mailSettings({ ...env, MARKETING_REPORT_EMAIL_TO: 'a@example.test,b@example.test' }));
+  try {
+    for (const f of [
+      '20261208-marketing-reports',
+      '20261209-marketing-report-jobs',
+      '20261210-marketing-report-deliveries',
+    ])
+      await db.exec(await readFile(new URL('../migrations/' + f + '.sql', import.meta.url), 'utf8'));
+    const now = new Date('2026-12-07T08:00Z');
+    const generate = async (s) => ({
+      version: 1,
+      demo: false,
+      scope: s.scope,
+      period: s.period,
+      prior: s.prior,
+      generated: now.toISOString(),
+      panels: [{ failed: false }],
+    });
+    for (let i = 0; i < 2; i++) await scheduleReports(now, q, generate, settings.destinationKey);
+    let calls = 0;
+    assert.equal(
+      await deliverOne(q, mailSettings({ ...env, MARKETING_REPORT_EMAIL_TO: 'other@example.invalid' }), () =>
+        assert.fail()
+      ),
+      'idle'
+    );
+    const accepted = async () => {
+      calls++;
+      return { id: 'fixture-provider-id' };
+    };
+    assert.equal(await deliverOne(q, settings, accepted), 'accepted');
+    assert.equal(
+      await deliverOne(q, settings, async () => {
+        calls++;
+        throw Error('lost response');
+      }),
+      'uncertain'
+    );
+    assert.equal(await deliverOne(q, settings, accepted), 'idle');
+    assert.equal(calls, 2);
+    const rows = await q('SELECT state,provider_id FROM marketing_report_deliveries ORDER BY snapshot_id', []);
+    assert.deepEqual(rows, [
+      { state: 'accepted', provider_id: 'fixture-provider-id' },
+      { state: 'uncertain', provider_id: null },
+    ]);
+    const next = new Date('2026-12-14T08:00Z');
+    await scheduleReports(next, q, generate, settings.destinationKey);
+    await assert.rejects(
+      deliverOne(
+        async (sql, args) => {
+          if (sql.startsWith('UPDATE')) throw Error('lost db');
+          return q(sql, args);
+        },
+        settings,
+        accepted
+      )
+    );
+    assert.equal(await deliverOne(q, settings, accepted), 'idle');
+    await scheduleReports(new Date('2026-12-21T08:00Z'), q, generate, settings.destinationKey);
+    assert.equal(await deliverOne(q, settings, async () => ({ status: 403 })), 'rejected');
+  } finally {
+    await db.close();
+  }
+});
+
+test('Resend SDK builds a stable single-recipient archive link using an intercepted transport', async (t) => {
+  const { Resend } = await import('resend');
+  const { resendArchiveLink } = await import('../src/lib/marketing/report-delivery.ts');
+  const calls = [];
+  t.mock.method(Resend.prototype, 'post', async (...args) => {
+    calls.push(args);
+    return { data: { id: 'mock-id' }, error: null };
+  });
+  const settings = mailSettings({
+    MARKETING_REPORT_EMAIL_ENABLED: '1',
+    MARKETING_REPORT_EMAIL_TO: 'owner@example.invalid',
+    MARKETING_REPORT_ORIGIN: 'https://studio.invalid',
+    RESEND_API_KEY: 'mock',
+  });
+  assert.equal((await resendArchiveLink('42', settings)).id, 'mock-id');
+  assert.equal(calls.length, 1);
+  const [path, message, options] = calls[0];
+  assert.equal(path, '/emails');
+  assert.equal(message.to, settings.to);
+  assert.ok(message.text.endsWith('https://studio.invalid/clients/marketing/archive?id=42'));
+  assert.equal(options.idempotencyKey, 'studio-report-' + settings.destinationKey + '-42');
+});

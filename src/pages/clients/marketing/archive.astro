@@ -49,6 +49,13 @@ if (!demo)
 <Layout title="ארכיון דוחות" subtitle="עותקים שמורים לפי הנתונים שהופיעו בתצוגה בעת השמירה.">
   <div class="marketing">
     <nav class="report-controls m-links my-4">
+      {
+        process.env.MARKETING_SCHEDULE_ENABLED === '1' && (
+          <a class="underline" href="/clients/marketing/report-jobs">
+            מצב הפקה ומשלוח
+          </a>
+        )
+      }
       <a class="underline" href="/clients/marketing/reports">הפקת דוח</a>{
         report && (
           <a class="underline" href="/clients/marketing/archive">
