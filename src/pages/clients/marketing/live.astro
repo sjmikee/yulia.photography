@@ -20,6 +20,48 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
       >
       </p><ul data-devices></ul>
     </section>
+    <div class="live-tables">
+      {
+        [
+          {
+            key: 'pages',
+            title: 'עמודים שנצפו',
+            label: 'כותרת העמוד',
+            unit: 'צפיות',
+            detail:
+              'צפיות לפי כותרת העמוד ב־30 הדקות האחרונות, כולל צפיות חוזרות. כותרות לא מוכרות מקובצות להגנה על הפרטיות.',
+          },
+          {
+            key: 'actions',
+            title: 'פעולות שנרשמו',
+            label: 'אירוע',
+            unit: 'פעמים',
+            detail:
+              'אירועים ב־30 הדקות האחרונות. לחיצה ליצירת קשר עשויה להירשם בכמה אירועים ואינה מעידה על פנייה בפועל.',
+          },
+        ].map(({ key, title, label, unit, detail }) => (
+          <section class="m-box" aria-labelledby={'live-' + key}>
+            <h2 id={'live-' + key}>{title}</h2>
+            <p class="m-note">{detail}</p>
+            <table aria-labelledby={'live-' + key}>
+              <thead>
+                <tr>
+                  <>
+                    <th scope="col">{label}</th>
+                    <th scope="col">{unit}</th>
+                  </>
+                </tr>
+              </thead>
+              <tbody data-table={key} />
+            </table>
+            <p class="m-note" data-note={key}>
+              ממתינים לנתונים…
+            </p>
+          </section>
+        ))
+      }
+    </div>
+    <p class="m-note">בכל טבלה מוצגות עד עשר השורות המובילות מהאתר, במצטבר. אירועים לא מוכרים מוצגים יחד.</p>
     <p class="m-note">
       כל משתמש נספר פעם אחת בכל חלון זמן. הנתונים כוללים גם מי שכבר עזבו את האתר. התצוגה מתעדכנת בכל דקה כשהלשונית פתוחה
       וגלויה.
@@ -27,6 +69,36 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
   </live-visitors>
 </Layout>
 <style>
+  .live-tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+  .live-tables section {
+    margin-block: 0;
+    min-width: 0;
+  }
+  .live-tables table {
+    width: 100%;
+    margin-block: 1rem 0.5rem;
+    border-collapse: collapse;
+  }
+  .live-tables th,
+  .live-tables :global(td) {
+    text-align: start;
+    border-bottom: 1px solid var(--m-line);
+    padding: 0.6rem 0.2rem;
+    overflow-wrap: anywhere;
+  }
+  .live-tables th:last-child,
+  .live-tables :global(td:last-child) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+  }
+  .live-tables :global(tr[data-contact] td:first-child) {
+    font-weight: 700;
+  }
   live-visitors [data-devices] :global(li) {
     display: flex;
     justify-content: space-between;
@@ -40,6 +112,7 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
     private next?: number;
     private request?: AbortController;
     private last = '';
+    private lastTable: Partial<Record<'pages' | 'actions', string>> = {};
     private lastDevices = '';
     connectedCallback() {
       document.addEventListener('visibilitychange', this.visibility);
@@ -71,12 +144,13 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
           return;
         }
         const data = await response.json();
+        if (controller.signal.aborted) return;
         if (!response.ok) {
+          this.markTablesUnavailable();
           status.textContent =
             (this.last ? 'מוצגים נתונים שמורים מהשעה ' + this.last + ' · ' : '') + (data.error || 'אין נתונים זמינים.');
           return;
         }
-        if (controller.signal.aborted) return;
         const stamp = new Intl.DateTimeFormat('he-IL', {
           hour: '2-digit',
           minute: '2-digit',
@@ -87,6 +161,7 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
         status.textContent = (data.stale ? 'מוצגים נתונים שמורים · ' : 'עדכון אחרון · ') + stamp + ' (שעון ישראל)';
       } catch {
         if (controller.signal.aborted) return;
+        this.markTablesUnavailable();
         status.textContent = this.last
           ? 'מוצגים נתונים שמורים מהשעה ' + this.last + ' · העדכון האחרון נכשל.'
           : 'לא ניתן לעדכן כעת. ננסה שוב בעוד דקה.';
@@ -95,9 +170,37 @@ const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKE
           this.next = window.setTimeout(() => void this.refresh(), 60000);
       }
     }
+    private markTablesUnavailable() {
+      this.renderTable('pages', null, '');
+      this.renderTable('actions', null, '');
+    }
+    private renderTable(key: 'pages' | 'actions', rows: LiveReport['pages'], stamp: string) {
+      const note = this.querySelector('[data-note="' + key + '"]')!;
+      if (!rows) {
+        note.textContent = this.lastTable[key]
+          ? 'הטבלה לא עודכנה · נתונים מהשעה ' + this.lastTable[key]
+          : 'נתוני הטבלה אינם זמינים.';
+        return;
+      }
+      this.lastTable[key] = stamp;
+      note.textContent = rows.length ? '' : 'לא דווחה פעילות בחלון הזמן הזה.';
+      this.querySelector('[data-table="' + key + '"]')!.replaceChildren(
+        ...rows.map(({ name, count }) => {
+          const row = document.createElement('tr');
+          if (key === 'actions' && name.startsWith('לחיצה ל')) row.dataset.contact = '';
+          const label = document.createElement('bdi');
+          label.textContent = name;
+          row.insertCell().append(label);
+          row.insertCell().textContent = count.toLocaleString('he-IL');
+          return row;
+        })
+      );
+    }
     private render(data: LiveReport, stamp: string) {
       this.querySelector('[data-five]')!.textContent = data.five.toLocaleString('he-IL');
       this.querySelector('[data-thirty]')!.textContent = data.thirty.toLocaleString('he-IL');
+      this.renderTable('pages', data.pages, stamp);
+      this.renderTable('actions', data.actions, stamp);
       const note = this.querySelector('[data-device-status]')!;
       if (data.devices === null) {
         note.textContent = this.lastDevices
