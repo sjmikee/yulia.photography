@@ -49,3 +49,9 @@ Resumed from 62e69b8. Open דוחות after login for a combined, business or SE
 ## Immutable report archive
 
 Resumed at 8476b68. Login → דוחות → שמירת עותק בארכיון saves the signed preview and opens its immutable copy. Verified the migration and ledger with PGlite, including duplicate saves, mutation rejection and exclusion of demo data. A 390px Chromium session with an isolated CRM fixture verified login, origin and signature checks, replay returning the same archive ID, reopening the snapshot and downloading the original amounts. [Setup and semantics](marketing-reports.md). Next implementation slice is compact dashboard widgets.
+
+## Dashboard summary checkpoint
+
+Archive commit 5251cba was pushed first. The authenticated dashboard now shows headline cards from its latest saved report and links to that exact copy. It loads the summary independently near the viewport. The explicit local demo uses labeled fixtures. Chromium at 390px verified login protection, saved values, archive navigation, graceful empty/error states and mobile demo layout. [Widget review](marketing-review/dashboard-widgets-mobile.png).
+
+The production build, Astro type check and ESLint passed. Five report/widget tests passed, including SQL immutability and idempotence. Full suite passed 180 of 186; the six Russian public-page test failures match the existing main baseline. Next external check is a separately authorized staging Neon migration and archive smoke test. Scheduling, email delivery and later hardening remain deferred.

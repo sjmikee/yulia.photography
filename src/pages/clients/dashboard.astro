@@ -3,6 +3,7 @@ export const prerender = false;
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/ClientLayout.astro';
 import ManagementRow from '~/components/clients/ManagementRow.astro';
+import DashboardSummary from '~/components/marketing/DashboardSummary.astro';
 import { sql } from '~/lib/db';
 import { dashboardQuery } from '~/lib/management-queries';
 import { managementData, israelToday, type ManagedSession, type Payment } from '~/lib/client-workflow';
@@ -132,6 +133,7 @@ try {
       </>
     )
   }
+  <DashboardSummary />
 </Layout>
 
 <style>

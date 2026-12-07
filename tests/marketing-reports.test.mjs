@@ -65,3 +65,24 @@ test('isolated archive enforces replay safety, immutability and live-only snapsh
     await db.close();
   }
 });
+
+import { dashboardSummary } from '../src/lib/marketing/dashboard-summary.ts';
+test('dashboard uses the saved period, exact amounts and partial status, omitting failed source metrics', async () => {
+  const selection = reportSelection(new URLSearchParams('range=monthly'), new Date('2026-12-06'));
+  const panel = await businessReport(true, selection.period);
+  const r = {
+    version: 1,
+    demo: false,
+    ...selection,
+    generated: '2026-12-06T00:00:00Z',
+    panels: [panel, { ...panel, failed: true }],
+  };
+  const summary = dashboardSummary(r, '42');
+  assert.equal(summary.href, '/clients/marketing/archive?id=42');
+  assert.deepEqual(summary.period, selection.period);
+  assert.ok(summary.partial);
+  assert.deepEqual(
+    summary.cards.map((c) => c.value),
+    ['1', '675.80 ₪']
+  );
+});

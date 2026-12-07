@@ -9,3 +9,7 @@ Sign into the CRM and choose דוחות. Select a combined, business or search r
 **Database setup.** Use the existing CRM migration order, followed by `migrations/20261208-marketing-reports.sql` in a separately authorized staging database. The migration creates an archive table, a unique content fingerprint, and triggers rejecting updates, deletion and truncation. It runs independently of application startup. Reverting the app can leave this additive table in place to preserve saved reports. Each server instance uses the CRM's existing session secret to validate preview signatures.
 
 **Verification.** Run `node --test tests/marketing-reports.test.mjs`. The migration tests use disposable in-memory PostgreSQL and require no Neon or Google connection. Scheduling and email delivery are outside this checkpoint.
+
+## CRM dashboard cards
+
+The dashboard fetches a compact summary when the card section approaches the viewport. The authenticated endpoint reads one saved report. Its cards show the report period and available headline metrics, preserve the saved currency values and link back to that copy. An empty archive or failed summary request leaves the dashboard's existing tasks and navigation available. Local demo mode labels its independently generated fixture. Production dashboard rendering makes no calls to Google.

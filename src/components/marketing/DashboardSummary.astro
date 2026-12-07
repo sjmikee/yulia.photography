@@ -1,0 +1,74 @@
+<section class="panel" aria-labelledby="marketing-summary-title">
+  <h2 id="marketing-summary-title">סיכום שיווק ועסק</h2>
+  <saved-report-summary class="block">
+    <p class="text-sm my-2" data-status role="status"></p>
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-2" data-cards></dl>
+    <a href="/clients/marketing/reports" class="inline-block underline py-2" data-link>פתיחת הדוחות</a>
+  </saved-report-summary>
+</section>
+<script>
+  import type { dashboardSummary } from '../../lib/marketing/dashboard-summary';
+  class SavedReportSummary extends HTMLElement {
+    private observer?: IntersectionObserver;
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller = new AbortController();
+      const signal = this.controller.signal;
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          this.observer?.disconnect();
+          void this.load(signal);
+        },
+        { rootMargin: '200px' }
+      );
+      this.observer.observe(this);
+    }
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      this.controller?.abort();
+    }
+    private async load(signal: AbortSignal) {
+      const status = this.querySelector<HTMLElement>('[data-status]')!;
+      status.textContent = 'טוענת את סיכום הדוח…';
+      try {
+        const response = await fetch('/api/marketing/dashboard-summary', { cache: 'no-store', signal });
+        if (!response.ok) throw Error();
+        const report: ReturnType<typeof dashboardSummary> | null = await response.json();
+        if (signal.aborted) return;
+        if (!report) {
+          status.textContent = 'עדיין אין דוחות שמורים.';
+          return;
+        }
+        status.textContent = [
+          report.demo ? 'נתוני הדגמה בלבד' : 'הדוח השמור האחרון',
+          report.title,
+          report.period.start + ' – ' + report.period.end,
+          report.partial ? 'נתונים חלקיים או שמורים מהמקור' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const cards = report.cards.map((card) => {
+          const item = document.createElement('div'),
+            label = document.createElement('dt'),
+            value = document.createElement('dd');
+          item.className = 'rounded-lg bg-gray-50 p-3';
+          label.className = 'text-sm';
+          value.className = 'font-bold text-xl';
+          label.textContent = card.label;
+          value.textContent = card.value;
+          item.title = card.note;
+          item.append(label, value);
+          return item;
+        });
+        this.querySelector('[data-cards]')!.replaceChildren(...cards);
+        const link = this.querySelector<HTMLAnchorElement>('[data-link]')!;
+        link.href = report.href;
+        link.textContent = report.demo ? 'פתיחת דוח ההדגמה' : 'פתיחת הדוח השמור';
+      } catch {
+        if (!signal.aborted) status.textContent = 'לא ניתן לטעון את סיכום הדוח כעת.';
+      }
+    }
+  }
+  if (!customElements.get('saved-report-summary')) customElements.define('saved-report-summary', SavedReportSummary);
+</script>
