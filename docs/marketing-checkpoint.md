@@ -45,3 +45,7 @@ The SQL fixture applies both migrations to an isolated in-memory PostgreSQL data
 ## Manual Reports
 
 Resumed from 62e69b8. Open דוחות after login for a combined, business or SEO report, using the previous full Israeli week, previous calendar month or custom dates. The preview, CSV and browser print/PDF share the same aggregate values and source limitations. Three focused tests passed; 390px Chromium followed login, dashboard navigation, custom date selection, CSV download and PDF generation. The next slice is immutable archive storage. [Mobile review](marketing-review/reports-mobile.png).
+
+## Immutable report archive
+
+Resumed at 8476b68. Login → דוחות → שמירת עותק בארכיון saves the signed preview and opens its immutable copy. Verified the migration and ledger with PGlite, including duplicate saves, mutation rejection and exclusion of demo data. A 390px Chromium session with an isolated CRM fixture verified login, origin and signature checks, replay returning the same archive ID, reopening the snapshot and downloading the original amounts. [Setup and semantics](marketing-reports.md). Next implementation slice is compact dashboard widgets.

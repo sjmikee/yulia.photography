@@ -1,0 +1,108 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import ReportPreview from '../../../components/marketing/ReportPreview.astro';
+import ReportActions from '../../../components/marketing/ReportActions.astro';
+import { reportScopes, type StudioReport } from '../../../lib/marketing/report';
+import { archiveId, listSnapshots } from '../../../lib/marketing/report-archive';
+import { signToken } from '../../../lib/signed-token';
+import '../../../assets/styles/marketing.css';
+const params = Astro.url.searchParams,
+  demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+interface Item {
+  id: string;
+  scope: keyof typeof reportScopes;
+  start: string;
+  finish: string;
+  saved_at: string;
+}
+let report: StudioReport | undefined,
+  items: Item[] = [],
+  error = '',
+  token = '',
+  more = false;
+if (!demo)
+  try {
+    const { sql } = await import('../../../lib/db');
+    if (params.has('id')) {
+      const [entry] = await sql.query('SELECT report FROM marketing_report_snapshots WHERE id=$1::bigint', [
+        archiveId(params.get('id')),
+      ]);
+      if (!entry) {
+        Astro.response.status = 404;
+        error = 'הדוח המבוקש לא נמצא.';
+      } else {
+        report = entry.report as StudioReport;
+        token = await signToken({ purpose: 'report-preview', expiresAt: Date.now() + 3600000, report });
+      }
+    } else {
+      const result = await sql.query(listSnapshots, [params.has('before') ? archiveId(params.get('before')) : null]);
+      items = result.slice(0, 20) as Item[];
+      more = result.length > 20;
+    }
+  } catch (e) {
+    Astro.response.status = (e as Error).message === 'id' ? 400 : 503;
+    error = 'לא ניתן לפתוח את הארכיון. בדקי את הקישור ואת חיבור מסד הנתונים.';
+  }
+---
+
+<Layout title="ארכיון דוחות" subtitle="עותקים שמורים לפי הנתונים שהופיעו בתצוגה בעת השמירה.">
+  <div class="marketing">
+    <nav class="report-controls m-links my-4">
+      <a class="underline" href="/clients/marketing/reports">הפקת דוח</a>{
+        report && (
+          <a class="underline" href="/clients/marketing/archive">
+            כל הדוחות השמורים
+          </a>
+        )
+      }
+    </nav>
+    {
+      demo ? (
+        <p class="m-demo">סביבת הדגמה · דוחות לדוגמה זמינים בתצוגה המקדימה בלבד.</p>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : report ? (
+        <>
+          <>
+            <ReportActions token={token} />
+            <ReportPreview report={report} />
+          </>
+        </>
+      ) : (
+        <section class="m-box">
+          <h2>דוחות שמורים</h2>
+          {items.length ? (
+            <ul>
+              {items.map((i) => (
+                <li class="border-b py-3">
+                  <a class="underline" href={'?id=' + i.id}>
+                    {reportScopes[i.scope]} ·{' '}
+                    <bdi>
+                      {i.start} – {i.finish}
+                    </bdi>
+                  </a>
+                  <p class="m-note">
+                    עותק #{i.id} · נשמר{' '}
+                    {new Intl.DateTimeFormat('he-IL', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                      timeZone: 'Asia/Jerusalem',
+                    }).format(new Date(i.saved_at))}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>אין דוחות שמורים להצגה.</p>
+          )}
+          {more && (
+            <a class="underline" href={'?before=' + items.at(-1)?.id}>
+              דוחות קודמים
+            </a>
+          )}
+        </section>
+      )
+    }
+  </div></Layout
+>

@@ -26,3 +26,42 @@ test('demo remains isolated and exported metrics distinguish booked, collected a
   assert.ok(unavailable.failed);
   assert.equal(unavailable.metrics.length, 0);
 });
+
+import { PGlite } from '@electric-sql/pglite';
+import { readFile } from 'node:fs/promises';
+import { archiveId, snapshotPayload, insertSnapshot, listSnapshots } from '../src/lib/marketing/report-archive.ts';
+import { financeQuery, packagesQuery } from '../src/lib/marketing/report-business.ts';
+test('isolated archive enforces replay safety, immutability and live-only snapshots; ledger totals stay exact', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL('../migrations/20261208-marketing-reports.sql', import.meta.url), 'utf8'));
+    const sel = reportSelection(new URLSearchParams('range=monthly'), new Date('2026-12-06'));
+    await db.exec(`CREATE TABLE sessions(id int, session_price numeric, to_pay numeric, workflow jsonb, session_type text, package_type int);
+    CREATE TABLE session_payments(session_id int,stage text,paid_on date,amount numeric);
+    INSERT INTO sessions VALUES(1,900.25,0,'{}','test',2),(2,500,400,'{"status":"cancelled"}','test',1);
+    INSERT INTO session_payments VALUES(1,'deposit','2026-11-03',100),(1,'balance','2026-11-06',800.25),(2,'deposit','2026-10-02',100);`);
+    const args = [sel.period.start, sel.period.end];
+    const f = (await db.query(financeQuery, args)).rows[0];
+    assert.deepEqual(f, { bookings: 1, booked: '900.25', collected: '900.25', balance: '0', cancelled: '400' });
+    const pk = (await db.query(packagesQuery, args)).rows;
+    assert.equal(pk[0].bookings, 1);
+    const panel = await businessReport(false, sel.period, async () => ({ finance: f, packages: pk, sources: null }));
+    const report = { version: 1, demo: false, ...sel, generated: '2026-12-06T00:00:00Z', panels: [panel] };
+    const values = snapshotPayload(report);
+    assert.throws(() => snapshotPayload({ ...report, demo: true }));
+    assert.throws(() => snapshotPayload({ ...report, panels: [] }));
+    assert.equal((await db.query(insertSnapshot, values)).rows.length, 1);
+    assert.equal((await db.query(insertSnapshot, values)).rows.length, 0);
+    assert.equal((await db.query(listSnapshots, [null])).rows[0].start, sel.period.start);
+    for (const q of [
+      'DELETE FROM marketing_report_snapshots',
+      'UPDATE marketing_report_snapshots SET report=report',
+      'TRUNCATE marketing_report_snapshots',
+    ])
+      await assert.rejects(db.exec(q), /immutable/);
+    await assert.rejects(db.query(insertSnapshot, ['a'.repeat(64), JSON.stringify({ ...report, demo: true })]));
+    for (const id of ['0', '1e2', '9223372036854775808']) assert.throws(() => archiveId(id));
+  } finally {
+    await db.close();
+  }
+});
