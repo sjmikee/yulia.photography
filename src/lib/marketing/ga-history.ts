@@ -4,6 +4,7 @@ import { dayIn, shift } from './dates.ts';
 import { googleRead, failureMessage, setting } from './ga-client.ts';
 type Request = protos.google.analytics.data.v1beta.IRunReportRequest;
 type Response = protos.google.analytics.data.v1beta.IRunReportResponse;
+import { publicMarketingPath } from './public-path.ts';
 const opts = { timeout: 5000, retry: null };
 const definitions: Record<string, [string, Unit, string]> = {
   totalUsers: ['מבקרים ייחודיים', 'count', 'אנשים שונים בתקופה לפי GA4, מכל מקורות התנועה.'],
@@ -177,6 +178,14 @@ function apply(p: Panel, s: Spec, rows: Value[][]) {
       )
     );
     return;
+  }
+  if (s.dim === 'pagePath' || s.dim === 'landingPage') {
+    const visible = rows.filter(([path]) => path === '(not set)' || publicMarketingPath(String(path)));
+    if (visible.length !== rows.length) {
+      p.partial = true;
+      p.notes.push(s.title + ': מוצגים רק נתיבים ציבוריים מוכרים. הסיכום מתייחס לכל הנכס.');
+    }
+    rows = visible;
   }
   if (s.key === 'contacts')
     rows = rows.filter((r) => ['whatsapp', 'phone', 'email', 'instagram', 'form', '(not set)'].includes(String(r[0])));

@@ -24,7 +24,7 @@ function fixture() {
           ? [row(37, 1000, 7.4)]
           : dim === 'page' && r.startRow === 0
             ? Array.from({ length: 250 }, (_, i) =>
-                row(1, 120, 15, 'https://example.test/' + (i ? 'other' + i : 'pricing/couples'))
+                row(1, 120, 15, 'https://example.test/' + (i ? 'clients/' + i + '?token=private' : 'pricing/couples'))
               )
             : dim === 'page'
               ? []
@@ -133,7 +133,7 @@ test('later page failure preserves retrieved rows and HTTP permission failures p
     return request(r);
   };
   const panel = await searchReport(p, false, client, site);
-  assert.equal(panel.tables.find((table) => table.key === 'page').rows.length, 250);
+  assert.equal(panel.tables.find((table) => table.key === 'page').rows.length, 1);
   assert.ok(panel.partial);
   client.searchanalytics.query = async () => {
     throw { response: { status: 403 } };

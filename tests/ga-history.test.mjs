@@ -19,7 +19,7 @@ function fixture() {
       rowCount: dim === 'pagePath' ? 2 : 1,
       rows: [
         row(
-          [d],
+          [r.offset ? '/clients/42?token=private' : d],
           r.metrics.map(() => 7)
         ),
       ],
@@ -50,7 +50,7 @@ test('independent unique total, engagement denominator, paths, contacts, paginat
     ['screenPageViews', 'userEngagementDuration']
   );
   assert.equal(req('customEvent:contact_method').dimensionFilter.filter.stringFilter.value, 'contact_click');
-  assert.equal(out.tables.find((t) => t.key === 'pages').rows.length, 2);
+  assert.equal(out.tables.find((t) => t.key === 'pages').rows.length, 1);
   assert.equal(out.partial, true);
   assert.ok(f.calls.some((r) => r.offset === 1));
 });

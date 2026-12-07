@@ -1,5 +1,5 @@
 import type { searchconsole_v1 } from '@googleapis/searchconsole';
-import { basePath, translatedRoutes } from '../../i18n/routes.ts';
+import { publicMarketingPath } from './public-path.ts';
 import { blank, metric, type Period, type Panel, type Table, type Value } from './model.ts';
 import { dayIn, shift } from './dates.ts';
 import { setting, readWithCooldown, serviceCredentials } from './ga-client.ts';
@@ -56,7 +56,6 @@ const dims = [
   ['country', 'מדינות בחיפוש', 'מדינה'],
   ['device', 'מכשירים בחיפוש', 'מכשיר'],
 ];
-const knownPaths = new Set<string>([...Object.values(translatedRoutes), '/landing/couples']);
 export function inspectable(raw: string, site: string) {
   if (!site || raw.length > 1000) throw new Error('scope');
   const u = new URL(raw);
@@ -67,7 +66,7 @@ export function inspectable(raw: string, site: string) {
     u.port ||
     u.search ||
     u.hash ||
-    !knownPaths.has(basePath(u.pathname))
+    !publicMarketingPath(u.pathname)
   )
     throw new Error('scope');
   if (site.startsWith('sc-domain:')) {
@@ -164,7 +163,23 @@ export async function searchReport(p: Period, summary = false, client = searchCl
   );
   for (const [key, title, label] of summary ? dims.filter((d) => d[0] === 'page') : dims) {
     try {
-      const rows = (await read(key)).map((r) => [r.keys?.[0] || '—', ...searchValues(r)]);
+      let source = await read(key);
+      if (key === 'page') {
+        const visible = source.filter((row) => {
+          try {
+            inspectable(row.keys?.[0] || '', siteUrl);
+            return true;
+          } catch {
+            return false;
+          }
+        });
+        if (visible.length !== source.length) {
+          panel.partial = true;
+          panel.notes.push('טבלת העמודים מציגה רק כתובות ציבוריות מוכרות ללא פרמטרים. הסיכום מתייחס לכל הנכס.');
+        }
+        source = visible;
+      }
+      const rows = source.map((r) => [r.keys?.[0] || '—', ...searchValues(r)]);
       if (key === 'date') {
         rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
         if (rows.length) panel.notes.push('התאריך האחרון עם חשיפות מדווחות: ' + rows.at(-1)![0] + '.');
@@ -218,7 +233,7 @@ export function opportunities(current: Panel, prior: Panel) {
     let path: string;
     try {
       path = new URL(String(url)).pathname;
-      if (!knownPaths.has(basePath(path))) continue;
+      if (!publicMarketingPath(path)) continue;
     } catch {
       continue;
     }

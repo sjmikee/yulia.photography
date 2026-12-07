@@ -1,0 +1,57 @@
+"""Check a loopback-only demo through the real CRM login and navigation."""
+import os
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+origin = f"http://127.0.0.1:{int(os.getenv('LOCAL_REVIEW_PORT', '4321'))}"
+prefix = "/clients/marketing/"
+pages = ["analytics", "seo", "live", "attribution", "reports"]
+mutations = ["inquiry", "inspect", "report-save", "report-csv"]
+api = origin + "/api/marketing/"
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    for width in [390, 1440]:
+        context = browser.new_context(viewport={"width": width, "height": 844})
+        context.route("**/*", lambda route: route.continue_()
+                      if urlsplit(route.request.url).netloc == urlsplit(origin).netloc
+                      else route.abort())
+        page = context.new_page()
+        request = context.request
+        for slug in pages + ["archive", "inquiry", "report-jobs"]:
+            response = request.get(origin + prefix + slug, max_redirects=0)
+            assert response.status in (302, 303, 307)
+            assert response.headers["location"].endswith("/clients/login")
+        for slug in ["live", "dashboard-summary"]:
+            assert request.get(api + slug).status == 401
+        for slug in mutations:
+            assert request.post(api + slug, headers={"Origin": origin}).status == 401
+        page.goto(origin + "/clients/dashboard")
+        page.locator("[name=username]").fill(os.environ["LOCAL_REVIEW_USER"])
+        page.locator("[name=password]").fill(os.environ["LOCAL_REVIEW_PASSWORD"])
+        page.locator("button[type=submit]").click()
+        page.wait_for_url("**/clients/dashboard")
+        for slug in pages:
+            link = page.locator(f'nav a[href="{prefix}{slug}"]')
+            link.click()
+            expect(link).to_have_attribute("aria-current", "page")
+            expect(page.locator(".m-demo").first).to_be_visible()
+            assert page.locator("html").get_attribute("dir") == "rtl"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
+            assert page.locator('meta[name=referrer][content=no-referrer]').count()
+            assert "no-store" in request.get(origin + prefix + slug).headers["cache-control"]
+        for slug in mutations:
+            assert request.post(api + slug, headers={"Origin": "https://unrelated.invalid"}).status == 403
+        for slug in ["report-save", "report-csv", "inquiry"]:
+            assert request.post(api + slug, headers={"Origin": origin}, form={"token": "invalid"}).status == 403
+        assert request.get(origin + "/jobs/marketing-reports").status == 404
+        page.goto(origin + "/")
+        page.evaluate("""() => {window.navigationCanary = true; const a=document.createElement('a');
+                      a.href='/clients/marketing/analytics'; a.id='private-boundary'; a.textContent='CRM';
+                      document.body.prepend(a);}""")
+        page.locator("#private-boundary").click()
+        expect(page.locator(".m-demo").first).to_be_visible()
+        assert page.evaluate("window.navigationCanary === undefined")
+        context.close()
+        print(f"PASS {width}px authentication, route guards, RTL navigation and private document")
+    browser.close()
