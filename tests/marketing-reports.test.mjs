@@ -36,13 +36,22 @@ test('isolated archive enforces replay safety, immutability and live-only snapsh
   try {
     await db.exec(await readFile(new URL('../migrations/20261208-marketing-reports.sql', import.meta.url), 'utf8'));
     const sel = reportSelection(new URLSearchParams('range=monthly'), new Date('2026-12-06'));
-    await db.exec(`CREATE TABLE sessions(id int, session_price numeric, to_pay numeric, workflow jsonb, session_type text, package_type int);
+    await db.exec(`CREATE TABLE sessions(id int, session_price numeric, to_pay numeric, workflow jsonb, session_type text, package_type int,client_id int);
     CREATE TABLE session_payments(session_id int,stage text,paid_on date,amount numeric);
-    INSERT INTO sessions VALUES(1,900.25,0,'{}','test',2),(2,500,400,'{"status":"cancelled"}','test',1);
+    INSERT INTO sessions VALUES(1,900.25,0,'{}','test',2,42),(2,500,400,'{"status":"cancelled"}','test',1,42);
     INSERT INTO session_payments VALUES(1,'deposit','2026-11-03',100),(1,'balance','2026-11-06',800.25),(2,'deposit','2026-10-02',100);`);
     const args = [sel.period.start, sel.period.end];
     const f = (await db.query(financeQuery, args)).rows[0];
-    assert.deepEqual(f, { bookings: 1, booked: '900.25', collected: '900.25', balance: '0', cancelled: '400' });
+    assert.deepEqual(f, {
+      bookings: 1,
+      paying: 1,
+      booked: '900.25',
+      collected: '900.25',
+      balance: '0',
+      cancelled: '400',
+    });
+    await db.exec('UPDATE sessions SET to_pay=NULL WHERE id=2');
+    assert.equal((await db.query(financeQuery, args)).rows[0].cancelled, null);
     const pk = (await db.query(packagesQuery, args)).rows;
     assert.equal(pk[0].bookings, 1);
     const panel = await businessReport(false, sel.period, async () => ({ finance: f, packages: pk, sources: null }));
