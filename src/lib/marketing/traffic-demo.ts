@@ -45,6 +45,13 @@ export function trafficDemo(p: Period, zone: string) {
     ],
     ['events', 'מה עשו באתר', 'פעולה', 'פעולות', ['צפייה בעמוד', 'גלילה', 'פעילות באתר', 'לחיצה ליצירת קשר']],
     ['contacts', 'לחיצות ליצירת קשר לפי אמצעי', 'אמצעי', 'פעולות', ['whatsapp', 'phone', 'email']],
+    [
+      'contactPages',
+      'לחיצות ליצירת קשר לפי עמוד',
+      'עמוד',
+      'לחיצות',
+      ['/pricing/couples', '/gallery/couples', '/contact'],
+    ],
     ['channels', 'ערוצי הגעה', 'ערוץ', 'ביקורים', ['Organic Search', 'Organic Social', 'Direct', 'Referral']],
   ] as const)
     panel.tables.push(
@@ -53,7 +60,10 @@ export function trafficDemo(p: Period, zone: string) {
         title,
         dim,
         measure,
-        names.map((name, i) => [name, count([0.46, 0.29, 0.15, 0.1][i] * (key === 'contacts' ? 0.06 : 1))])
+        names.map((name, i) => [
+          name,
+          count([0.46, 0.29, 0.15, 0.1][i] * (key === 'contacts' || key === 'contactPages' ? 0.06 : 1)),
+        ])
       )
     );
   panel.notes.push('המדד סופר לחיצות ליצירת קשר. כדי לדעת כמה פניות התקבלו בפועל, יש לבדוק את ההודעות והשיחות.');

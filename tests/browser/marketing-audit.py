@@ -56,6 +56,10 @@ with sync_playwright() as playwright:
         page.goto(default_url + "?preset=28")
         assert page.locator("select[name=preset]").input_value() == "28"
         expect(page.locator(".m-dates")).to_contain_text(f"{today - timedelta(days=28)} – {yesterday}")
+        click_table = page.get_by_role("table", name="לחיצות ליצירת קשר לפי עמוד", exact=True)
+        expect(click_table.get_by_role("columnheader", name="לחיצות")).to_be_visible()
+        expect(click_table.get_by_role("cell", name="/pricing/couples", exact=True)).to_be_visible()
+        assert int(click_table.locator("tbody tr").first.locator("td").last.inner_text()) > 0
         tabs = page.get_by_role("navigation", name="תצוגות תנועה באתר")
         expect(tabs.get_by_role("link")).to_have_count(3)
         for slug in pages:

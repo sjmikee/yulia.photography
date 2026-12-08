@@ -21,6 +21,8 @@ interface Spec {
   title: string;
   dim?: string;
   heading?: string;
+  contactOnly?: boolean;
+  limit?: number;
   metrics: string[];
 }
 const specs: Spec[] = [
@@ -74,10 +76,20 @@ const specs: Spec[] = [
   { key: 'os', title: 'מערכות הפעלה', dim: 'operatingSystem', heading: 'מערכת', metrics: ['sessions'] },
   {
     key: 'contacts',
+    contactOnly: true,
     title: 'לחיצות ליצירת קשר לפי אמצעי',
     dim: 'customEvent:contact_method',
     heading: 'אמצעי',
     metrics: ['eventCount'],
+  },
+  {
+    key: 'contactPages',
+    title: 'לחיצות ליצירת קשר לפי עמוד',
+    dim: 'pagePath',
+    heading: 'עמוד',
+    metrics: ['eventCount'],
+    contactOnly: true,
+    limit: 50,
   },
 ];
 function contactEvent() {
@@ -90,7 +102,7 @@ export function gaRequest(s: Spec, p: Period, offset = 0): Request {
     dateRanges: [{ startDate: p.start, endDate: p.end }],
     dimensions: s.dim ? [{ name: s.dim }] : [],
     metrics: s.metrics.map((name) => ({ name })),
-    limit: 250,
+    limit: s.limit ?? 250,
     offset,
     returnPropertyQuota: true,
     ...(s.dim
@@ -101,10 +113,17 @@ export function gaRequest(s: Spec, p: Period, offset = 0): Request {
               : [{ metric: { metricName: s.metrics[0] }, desc: true }, { dimension: { dimensionName: s.dim } }],
         }
       : {}),
-    ...(s.key === 'contacts'
+    ...(s.contactOnly
       ? {
           dimensionFilter: {
-            filter: { fieldName: 'eventName', stringFilter: { value: contactEvent(), matchType: 'EXACT' } },
+            filter: {
+              fieldName: 'eventName',
+              stringFilter: {
+                value: contactEvent(),
+                matchType: 'EXACT',
+                ...(s.key === 'contactPages' && { caseSensitive: true }),
+              },
+            },
           },
         }
       : {}),
@@ -180,7 +199,9 @@ function apply(p: Panel, s: Spec, rows: Value[][]) {
     return;
   }
   if (s.dim === 'pagePath' || s.dim === 'landingPage') {
-    const visible = rows.filter(([path]) => path === '(not set)' || publicMarketingPath(String(path)));
+    const visible = rows.filter(
+      ([path]) => (s.key !== 'contactPages' && path === '(not set)') || publicMarketingPath(String(path))
+    );
     if (visible.length !== rows.length) {
       p.partial = true;
       p.notes.push(s.title + ': מוצגים רק נתיבים ציבוריים מוכרים. הסיכום מתייחס לכל הנכס.');
@@ -200,7 +221,13 @@ function apply(p: Panel, s: Spec, rows: Value[][]) {
   p.tables.push({
     key: s.key,
     title: s.title,
-    columns: [{ label: s.heading! }, ...s.metrics.map((k) => ({ label: definitions[k][0], unit: definitions[k][1] }))],
+    columns: [
+      { label: s.heading! },
+      ...s.metrics.map((k) => ({
+        label: s.key === 'contactPages' ? 'לחיצות' : definitions[k][0],
+        unit: definitions[k][1],
+      })),
+    ],
     rows,
   });
 }
@@ -246,6 +273,11 @@ export async function analytics(
 
       all = all.concat(pageRows);
       if (all.length >= (response.rowCount ?? 0)) break;
+      if (s.limit) {
+        panel.partial = true;
+        panel.notes.push(s.title + ' · מוצגים עד ' + s.limit + ' עמודים מובילים.');
+        break;
+      }
       if (!pageRows.length || page === 3) {
         panel.partial = true;
         panel.notes.push('מוצגות עד 1,000 שורות בטבלה.');
@@ -267,7 +299,7 @@ export async function analytics(
     await read(spec, r);
   };
   await single(selected[0]);
-  const core = selected.slice(1).filter((s) => s.key !== 'contacts');
+  const core = selected.slice(1).filter((s) => !s.contactOnly);
   for (let i = 0; i < core.length; i += 5) {
     const batch = core.slice(i, i + 5);
     try {
@@ -289,13 +321,14 @@ export async function analytics(
       if ([7, 8, 16, 401, 403, 429].includes(Number((e as { code?: number }).code))) break;
     }
   }
-  if (!summary)
+  for (const spec of selected.filter((s) => s.contactOnly)) {
     try {
-      await single(specs[specs.length - 1]);
+      await single(spec);
     } catch (e) {
       panel.partial = true;
-      panel.notes.push('פילוח אמצעי הקשר לא זמין. ' + failureMessage(e));
+      panel.notes.push(spec.title + ' · הפילוח אינו זמין. ' + failureMessage(e));
     }
+  }
   panel.notes.push('סיכומי הנכס חושבו לכל התקופה. כל טבלה היא פילוח נפרד; מבקר יכול להופיע בכמה שורות.');
   panel.notes.push(
     'זמן הפעילות נספר כשהאתר בחזית. אירועי מגע ישנים עלולים לחפוף למדידה החדשה. לחיצה אינה מאשרת קבלת פנייה.'

@@ -63,6 +63,65 @@ test('optional custom dimension failure preserves historical totals', async () =
   assert.ok(out.partial);
   assert.ok(out.tables.some((t) => t.key === 'events'));
   assert.ok(!out.tables.some((t) => t.key === 'contacts'));
+  assert.ok(out.tables.some((t) => t.key === 'contactPages'));
+});
+test('contact clicks by page uses only the configured event, normalizes counts and suppresses private rows', async (t) => {
+  const f = fixture(),
+    run = f.client.runReport;
+  const previous = process.env.MARKETING_CONTACT_EVENT;
+  process.env.MARKETING_CONTACT_EVENT = 'studio_contact';
+  t.after(() => {
+    if (previous === undefined) delete process.env.MARKETING_CONTACT_EVENT;
+    else process.env.MARKETING_CONTACT_EVENT = previous;
+  });
+  let requests = 0;
+  f.client.runReport = async (r) => {
+    if (r.dimensions[0]?.name !== 'pagePath' || !r.dimensionFilter) return run(r);
+    requests++;
+    assert.deepEqual(r.dateRanges, [{ startDate: p.start, endDate: p.end }]);
+    assert.deepEqual(r.metrics, [{ name: 'eventCount' }]);
+    assert.deepEqual(r.dimensionFilter.filter, {
+      fieldName: 'eventName',
+      stringFilter: { value: 'studio_contact', matchType: 'EXACT', caseSensitive: true },
+    });
+    assert.equal(r.limit, 50);
+    const paths = [
+      '/pricing/couples',
+      '/ru/gallery/solo',
+      '/clients/42',
+      '/contact?token=private',
+      '/unrecognized',
+      '(not set)',
+    ];
+    return [{ rows: paths.map((path, i) => row([path], [12 - i])), rowCount: 60 }];
+  };
+  const out = await analytics(p, zone, false, f.client, 'properties/123');
+  assert.equal(requests, 1);
+  assert.deepEqual(out.tables.find((t) => t.key === 'contactPages').rows, [
+    ['/pricing/couples', 12],
+    ['/ru/gallery/solo', 11],
+  ]);
+  assert.ok(out.partial);
+  assert.ok(out.notes.some((n) => n.includes('50')));
+});
+test('an empty contact page report stays empty and a failed report preserves its siblings', async () => {
+  for (const failed of [false, true]) {
+    const f = fixture(),
+      run = f.client.runReport;
+    f.client.runReport = async (r) => {
+      if (r.dimensions[0]?.name !== 'pagePath' || !r.dimensionFilter) return run(r);
+      if (failed) throw { code: 3 };
+      return [{ rows: [], rowCount: 0 }];
+    };
+    const out = await analytics(p, zone, false, f.client, 'properties/123');
+    const table = out.tables.find((t) => t.key === 'contactPages');
+    if (failed) {
+      assert.equal(table, undefined);
+      assert.ok(out.notes.some((n) => n.includes('לפי עמוד') && n.includes('אינו זמין')));
+    } else assert.deepEqual(table.rows, []);
+    assert.ok(out.tables.some((t) => t.key === 'contacts'));
+    assert.equal(out.metrics[0].value, 15);
+  }
 });
 test('screen loader selects explicit demo, preserves production failure and compares independently fetched totals', async () => {
   const { websiteTraffic } = await import('../src/lib/marketing/website-traffic.ts');
@@ -98,7 +157,7 @@ test('compatibility checks send actual schemas including the contact filter', as
           })),
           dimensionCompatibilities: r.dimensions.map((d) => ({
             dimensionMetadata: { apiName: d.name },
-            compatibility: r.dimensionFilter ? 'INCOMPATIBLE' : 'COMPATIBLE',
+            compatibility: r.dimensionFilter && d.name.startsWith('customEvent:') ? 'INCOMPATIBLE' : 'COMPATIBLE',
           })),
         },
       ],
@@ -109,6 +168,7 @@ test('compatibility checks send actual schemas including the contact filter', as
     checks.filter((c) => !c.compatible).map((c) => c.report),
     ['contacts']
   );
+  assert.ok(checks.find((c) => c.report === 'contactPages')?.compatible);
 });
 test('restricted empty results stay unknown and transient errors retry only once', async () => {
   const f = fixture();

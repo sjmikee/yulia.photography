@@ -10,6 +10,8 @@ The existing CRM login opens the dashboard. Choose **תנועה באתר** to re
 | What actions occurred?       | eventName with eventCount and totalUsers. The contact-method table queries the registered customEvent:contact_method dimension with eventCount, filtered to contact_click. Legacy WhatsApp and call tags overlap the canonical click family. Clicks measure intent.                                 |
 | What else is available?      | Daily visits and users, session acquisition channels/source-medium/campaign and country/device/browser/OS breakdowns. A person may appear in multiple rows.                                                                                                                                         |
 
+Contact clicks by page requests `eventCount` grouped by `pagePath` and filters `eventName` to the configured canonical contact event. This independent request uses built-in fields, ranks up to 50 paths by clicks and displays only recognized public paths. Counts include repeated clicks.
+
 The [official GA4 schema](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema) defines the dimensions and metrics. Registration and compatibility are property-specific. The exported checkTrafficCompatibility helper passes each exact request schema to Google's [checkCompatibility method](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/checkCompatibility). The fixture tests exercise this check offline.
 
 ## Configuration for an authorized staging environment
