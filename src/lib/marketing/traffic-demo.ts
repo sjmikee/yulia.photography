@@ -56,6 +56,6 @@ export function trafficDemo(p: Period, zone: string) {
         names.map((name, i) => [name, count([0.46, 0.29, 0.15, 0.1][i] * (key === 'contacts' ? 0.06 : 1))])
       )
     );
-  panel.notes.push('לחיצה ליצירת קשר מציינת פעולה באתר. פנייה שהתקבלה נרשמת במערכת הלקוחות.');
+  panel.notes.push('המדד סופר לחיצות ליצירת קשר. כדי לדעת כמה פניות התקבלו בפועל, יש לבדוק את ההודעות והשיחות.');
   return panel;
 }
