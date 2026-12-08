@@ -28,7 +28,7 @@ Resume on feat/marketing-analytics-codex. The historical adapter was pushed at d
 
 ## Live Visitors
 
-Sign in and choose **מבקרים בזמן אמת** to open `/clients/marketing/live`. The authenticated `GET /api/marketing/live` uses the same server-side read-only credentials and property ID as Website Traffic. Local development with `MARKETING_DEMO=1` returns a labeled, minute-seeded fixture.
+Choose **תנועה באתר** in the CRM and then **מבקרים בזמן אמת** to open `/clients/marketing/live`. The authenticated `GET /api/marketing/live` uses the same server-side read-only credentials and property ID as Website Traffic. Local development with `MARKETING_DEMO=1` returns a labeled, minute-seeded fixture.
 
 The official client calls `runRealtimeReport` twice without grouping, once for each inclusive minute range (4–0 and 29–0). Each request measures distinct `activeUsers` and includes the current, incomplete minute. A third request groups the longer window by `deviceCategory`. Two additional independent 29–0 requests rank page titles (unifiedScreenName with screenPageViews) and event names (eventName with eventCount) by descending count, with a dimension tie-breaker. Each returns at most ten rows. All five restrict `platform` to web. Users can appear in both windows. A property can contain multiple web streams, and the counts describe recent activity across those streams. [Realtime schema](https://developers.google.com/analytics/devguides/reporting/data/v1/realtime-api-schema) · [Minute ranges and response fields](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runRealtimeReport).
 

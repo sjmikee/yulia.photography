@@ -34,5 +34,5 @@ for (const page of ['analytics', 'seo']) {
 assert.equal((await call('/api/marketing/live', { headers })).status, 503);
 assert.equal((await call('/jobs/marketing-reports', { headers })).status, 404);
 console.log(
-  'PASS built handler: real session, flags, authenticated failures with demo flag set, disabled jobs, no network'
+  'PASS built handler: real session, flags, authenticated failures with demo flag set, removed job route, no network'
 );

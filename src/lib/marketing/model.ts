@@ -1,5 +1,5 @@
 export type Period = { start: string; end: string };
-export type Unit = 'count' | 'ratio' | 'seconds' | 'money' | 'position';
+export type Unit = 'count' | 'ratio' | 'seconds' | 'position';
 export type Value = number | string | null;
 export type Metric = { key: string; label: string; value: Value; unit: Unit; note: string; previous?: Value };
 export type Column = { label: string; unit?: Unit };
@@ -24,11 +24,6 @@ export function blank(name: string, zone: string, period: Period): Panel {
 export function format(value: Value | undefined, unit?: Unit) {
   if (value == null) return '—';
   if (!unit) return String(value);
-  if (unit === 'money') {
-    // Database returns exact NUMERIC text. Group the integral part without a floating-point conversion.
-    const [whole, fraction = ''] = String(value).split('.');
-    return new Intl.NumberFormat('he-IL').format(BigInt(whole)) + '.' + fraction.padEnd(2, '0').slice(0, 2) + ' ₪';
-  }
   const n = Number(value);
   if (unit === 'seconds') return Math.floor(n / 60) + ' דק׳ ' + Math.floor(n % 60) + ' שנ׳';
   return Intl.NumberFormat('he-IL', {
@@ -43,7 +38,7 @@ export function compare(current: Panel, prior: Panel) {
   current.comparison = prior.period;
   for (const m of current.metrics) {
     const old = prior.metrics.find((x) => x.key === m.key);
-    if (old && !['balance', 'cancelBalance'].includes(m.key)) m.previous = old.value;
+    if (old) m.previous = old.value;
   }
   if (prior.failed || prior.partial || prior.stale) {
     current.partial = true;

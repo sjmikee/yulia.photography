@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import TrafficNavigation from '~/components/marketing/TrafficNavigation.astro';
 import Layout from './Layout.astro';
 import FormBehavior from '~/components/clients/FormBehavior.astro';
 import LandingHeader from '~/components/widgets/LandingHeader.astro';
@@ -10,13 +11,12 @@ const sections = [
   { href: '/clients/dashboard', label: 'מה על הפרק', icon: 'tabler:calendar-event' },
   { href: '/clients/overview', label: 'תמונת מצב עסקית', icon: 'tabler:chart-bar' },
   { href: '/clients/marketing/analytics', label: 'תנועה באתר', icon: 'tabler:chart-line' },
-  { href: '/clients/marketing/seo', label: 'חיפוש בגוגל', icon: 'tabler:search' },
-  { href: '/clients/marketing/live', label: 'מבקרים בזמן אמת', icon: 'tabler:activity' },
-  { href: '/clients/marketing/attribution', label: 'מקורות הפנייה', icon: 'tabler:link' },
-  { href: '/clients/marketing/reports', label: 'דוחות', icon: 'tabler:file-text' },
   { href: '/clients', label: 'לקוחות', icon: 'tabler:users' },
 ];
-const activeSection = sections.find((section) => section.href === pathname)?.href ?? '/clients';
+const traffic = pathname.startsWith('/clients/marketing/');
+const activeSection = traffic
+  ? '/clients/marketing/analytics'
+  : (sections.find((section) => section.href === pathname)?.href ?? '/clients');
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
@@ -45,7 +45,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       </div>
       <div class="client-page-heading">
         {
-          pathname !== activeSection && !pathname.startsWith('/clients/marketing/') && (
+          pathname !== activeSection && !traffic && (
             <a class="client-back" href="/clients">
               חזרה ללקוחות
             </a>
@@ -54,6 +54,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
+      {traffic && <TrafficNavigation />}
       <slot />
     </main>
     <footer class="client-footer">יוליה קורנסקי <span dir="ltr">yulia.photography</span></footer>

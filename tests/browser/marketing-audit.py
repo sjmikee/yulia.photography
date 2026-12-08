@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright, expect
 
 origin = f"http://127.0.0.1:{int(os.getenv('LOCAL_REVIEW_PORT', '4321'))}"
 prefix = "/clients/marketing/"
-pages = ["analytics", "seo", "live", "attribution", "reports"]
-mutations = ["inquiry", "inspect", "report-save", "report-csv"]
+pages = ["analytics", "live", "seo"]
+mutations = ["inspect"]
 api = origin + "/api/marketing/"
 
 with sync_playwright() as playwright:
@@ -18,11 +18,11 @@ with sync_playwright() as playwright:
                       else route.abort())
         page = context.new_page()
         request = context.request
-        for slug in pages + ["archive", "inquiry", "report-jobs"]:
+        for slug in pages:
             response = request.get(origin + prefix + slug, max_redirects=0)
             assert response.status in (302, 303, 307)
             assert response.headers["location"].endswith("/clients/login")
-        for slug in ["live", "dashboard-summary"]:
+        for slug in ["live"]:
             assert request.get(api + slug).status == 401
         for slug in mutations:
             assert request.post(api + slug, headers={"Origin": origin}).status == 401
@@ -31,10 +31,19 @@ with sync_playwright() as playwright:
         page.locator("[name=password]").fill(os.environ["LOCAL_REVIEW_PASSWORD"])
         page.locator("button[type=submit]").click()
         page.wait_for_url("**/clients/dashboard")
+        menu = page.get_by_role("navigation", name="ניהול לקוחות")
+        entry = menu.get_by_role("link", name="תנועה באתר")
+        expect(menu.locator('a[href*="/marketing/"]')).to_have_count(1)
+        default_url = origin + prefix + "analytics"
+        entry.click()
+        expect(page).to_have_url(default_url)
+        tabs = page.get_by_role("navigation", name="תצוגות תנועה באתר")
+        expect(tabs.get_by_role("link")).to_have_count(3)
         for slug in pages:
-            link = page.locator(f'nav a[href="{prefix}{slug}"]')
+            link = tabs.locator(f'a[href="{prefix}{slug}"]')
             link.click()
             expect(link).to_have_attribute("aria-current", "page")
+            expect(entry).to_have_attribute("aria-current", "page" if slug == "analytics" else "location")
             expect(page.locator(".m-demo").first).to_be_visible()
             assert page.locator("html").get_attribute("dir") == "rtl"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
@@ -42,8 +51,11 @@ with sync_playwright() as playwright:
             assert "no-store" in request.get(origin + prefix + slug).headers["cache-control"]
         for slug in mutations:
             assert request.post(api + slug, headers={"Origin": "https://unrelated.invalid"}).status == 403
+        for slug in ["reports", "archive", "attribution", "inquiry", "report-jobs"]:
+            assert request.get(origin + prefix + slug).status == 404, slug
         for slug in ["report-save", "report-csv", "inquiry"]:
-            assert request.post(api + slug, headers={"Origin": origin}, form={"token": "invalid"}).status == 403
+            assert request.post(api + slug, headers={"Origin": origin}).status == 404, slug
+        assert request.get(api + "dashboard-summary").status == 404
         assert request.get(origin + "/jobs/marketing-reports").status == 404
         page.goto(origin + "/")
         page.evaluate("""() => {window.navigationCanary = true; const a=document.createElement('a');

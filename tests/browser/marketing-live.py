@@ -16,6 +16,8 @@ with sync_playwright() as playwright:
     page.wait_for_url("**/clients/dashboard")
     fixture = page.request.get(origin + path).json()
     assert fixture["pages"] and fixture["actions"]
+    page.get_by_role("link", name="תנועה באתר", exact=True).click()
+    page.wait_for_url("**/clients/marketing/analytics")
     page.clock.install()
     requests = []
 

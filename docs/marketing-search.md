@@ -1,6 +1,6 @@
 # Search performance checkpoint
 
-Sign into the CRM and choose **חיפוש בגוגל**. The page shows independent property totals for clicks, impressions, CTR and average position. Daily, query, page, country and device breakdowns retain the values Google reports. Privacy filtering and top-row limits can make their totals differ. Page-grouped results use page aggregation. The remaining reports use property aggregation. Google calculates the denominators and average position.
+Sign into the CRM and choose **תנועה באתר**, then **חיפוש בגוגל**. The page shows independent property totals for clicks, impressions, CTR and average position. Daily, query, page, country and device breakdowns retain the values Google reports. Privacy filtering and top-row limits can make their totals differ. Page-grouped results use page aggregation. The remaining reports use property aggregation. Google calculates the denominators and average position.
 
 Dates follow America/Los_Angeles. The default is 28 days ending four Pacific calendar days ago. The filters also offer current, previous, custom and year-over-year periods. This page requests final web-search data. Recent dates can be unavailable, and the daily chart includes reported dates only. The page identifies partial data, last reported date and fetch time. The cache holds at most 32 normalized period reports per function instance for five minutes by default (MARKETING_CACHE_SECONDS, bounded to 15–3,600). Transient fetch failures may reuse a labeled previous result for up to an additional hour.
 

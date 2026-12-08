@@ -102,8 +102,8 @@ const { table } = Astro.props;
       let page = 0,
         index = -1,
         asc = false;
-      const render = (printing = false) => {
-        const term = printing ? '' : input.value.trim().toLocaleLowerCase();
+      const render = () => {
+        const term = input.value.trim().toLocaleLowerCase();
         const filtered = rows.filter(
           (r) =>
             !term ||
@@ -120,8 +120,8 @@ const { table } = Astro.props;
                 ? Number(a[index]) - Number(b[index])
                 : String(a[index]).localeCompare(String(b[index]), 'he', { numeric: true })) * (asc ? 1 : -1)
           );
-        const start = printing ? 0 : page * 8,
-          portion = printing ? filtered : filtered.slice(start, start + 8);
+        const start = page * 8,
+          portion = filtered.slice(start, start + 8);
         const trs = portion.map((r) => {
           const tr = document.createElement('tr');
           r.forEach((v, i) => {
@@ -147,9 +147,6 @@ const { table } = Astro.props;
             render();
           })
       );
-      const printing = (e: Event) => render(e.type === 'marketing:print');
-      this.addEventListener('marketing:print', printing);
-      this.addEventListener('marketing:afterprint', printing);
       input.oninput = () => {
         page = 0;
         render();
