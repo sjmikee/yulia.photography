@@ -1,0 +1,170 @@
+---
+import DataTable from './DataTable.astro';
+import { format, type Panel } from '../../lib/marketing/model';
+interface Props {
+  panel: Panel;
+  demo: boolean;
+}
+const { panel: p, demo } = Astro.props;
+const trend = p.tables.find((t) => t.key === 'trend'),
+  points = trend?.rows.filter((r) => r[1] != null) || [];
+const max = Math.max(1, ...points.map((r) => Number(r[1])));
+const coords = points.map((r, i) => [10 + (580 * i) / Math.max(1, points.length - 1), 100 - (85 * Number(r[1])) / max]);
+const line = coords.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)).join(' ');
+const rest = p.tables.filter((t) => t !== trend);
+---
+
+<section class="m-source" data-failed={p.failed ? 'true' : 'false'} data-stale={p.stale ? 'true' : 'false'}>
+  <header class="m-source-head">
+    <h2>{p.name}</h2><span class:list={['m-fresh', { warn: p.failed || p.partial || p.stale }]}
+      >{
+        demo
+          ? 'נתוני הדגמה'
+          : p.failed
+            ? 'אין חיבור'
+            : (p.stale ? 'עדכון שמור' : p.partial ? 'מידע חלקי' : 'עודכן') +
+              ' · ' +
+              new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short', timeZone: p.zone }).format(
+                new Date(p.fetched)
+              )
+      }</span
+    >
+  </header>
+  <p class="m-dates">
+    <bdi dir="ltr">{p.period.start} – {p.period.end}</bdi> · <bdi>{p.zone}</bdi>
+    {
+      p.comparison && (
+        <>
+          {' '}
+          · השוואה{' '}
+          <bdi dir="ltr">
+            {p.comparison.start} – {p.comparison.end}
+          </bdi>
+        </>
+      )
+    }
+  </p>
+  {
+    p.metrics.length > 0 && (
+      <div class="m-stats">
+        {p.metrics.slice(0, 4).map((m) => (
+          <article class="m-stat">
+            <h3>{m.label}</h3>
+            <strong>
+              <bdi>{format(m.value, m.unit)}</bdi>
+            </strong>
+            {m.previous !== undefined && (
+              <small>
+                בהשוואה ל־<bdi>{format(m.previous, m.unit)}</bdi>
+              </small>
+            )}
+            <p>{m.note}</p>
+          </article>
+        ))}
+      </div>
+    )
+  }
+  {
+    p.metrics.length > 4 && (
+      <details class="m-more">
+        <>
+          <summary>מדדים נוספים והגדרות</summary>
+          <dl>
+            {p.metrics.slice(4).map((m) => (
+              <div>
+                <dt>{m.label}</dt>
+                <dd>
+                  <bdi>{format(m.value, m.unit)}</bdi>
+                  {m.previous !== undefined && (
+                    <>
+                      {' '}
+                      · קודם <bdi>{format(m.previous, m.unit)}</bdi>
+                    </>
+                  )}
+                </dd>
+                <dd>{m.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      </details>
+    )
+  }
+  {
+    trend && (
+      <div class="m-chart">
+        <div class="m-chart-head">
+          <>
+            <h3>{trend.title}</h3>
+            <span>{trend.columns[1]?.label}</span>
+          </>
+        </div>
+        {coords.length ? (
+          <>
+            <div class="m-plot">
+              <div class="m-scale" aria-hidden="true">
+                <span>{format(max, 'count')}</span>
+                <span>0</span>
+              </div>
+              <svg
+                viewBox="0 0 600 112"
+                preserveAspectRatio="none"
+                aria-label={trend.title + ' · פירוט בטבלה בהמשך'}
+                role="img"
+              >
+                <path d="M0 15H600 M0 57.5H600 M0 100H600" stroke="var(--m-line)" stroke-dasharray="3 5" fill="none" />
+                <path d={line + ' L' + coords.at(-1)![0] + ' 100 L10 100 Z'} fill="var(--m-tint)" />
+                <path
+                  d={line}
+                  fill="none"
+                  stroke="var(--m-accent)"
+                  stroke-width="3"
+                  vector-effect="non-scaling-stroke"
+                />
+                {coords.length === 1 && <circle cx={coords[0][0]} cy={coords[0][1]} r="4" fill="var(--m-accent)" />}
+              </svg>
+            </div>
+            <div class="m-axis" dir="ltr">
+              <span>{points[0][0]}</span>
+              <span>{points.at(-1)![0]}</span>
+            </div>
+          </>
+        ) : (
+          <p>טרם התקבלו נתונים יומיים.</p>
+        )}
+        <details class="m-chart-data">
+          <>
+            <summary>נתונים יומיים בטבלה</summary>
+            <DataTable table={trend} />
+          </>
+        </details>
+      </div>
+    )
+  }
+  {
+    p.insights.length > 0 && (
+      <aside class="m-insights">
+        <>
+          <h3>מה כדאי לבדוק</h3>
+          <ul>
+            {p.insights.map((n) => (
+              <li>{n}</li>
+            ))}
+          </ul>
+        </>
+      </aside>
+    )
+  }
+  {
+    rest.length > 0 && (
+      <div class="m-tables">
+        {rest.map((t) => (
+          <DataTable table={t} />
+        ))}
+      </div>
+    )
+  }
+  <div class:list={['m-notes', { warn: p.failed || p.stale || p.partial }]}>
+    {[...new Set(p.notes)].map((n) => <p>{n}</p>)}
+  </div>
+</section>

@@ -1,0 +1,13 @@
+# Search performance checkpoint
+
+Sign into the CRM and choose **תנועה באתר**, then **חיפוש בגוגל**. The page shows independent property totals for clicks, impressions, CTR and average position. Daily, query, page, country and device breakdowns retain the values Google reports. Privacy filtering and top-row limits can make their totals differ. Page-grouped results use page aggregation. The remaining reports use property aggregation. Google calculates the denominators and average position.
+
+Dates follow America/Los_Angeles. The default is 28 days ending four Pacific calendar days ago. The filters also offer current, previous, custom and year-over-year periods. This page requests final web-search data. Recent dates can be unavailable, and the daily chart includes reported dates only. The page identifies partial data, last reported date and fetch time. The cache holds at most 32 normalized period reports per function instance for five minutes by default (MARKETING_CACHE_SECONDS, bounded to 15–3,600). Transient fetch failures may reuse a labeled previous result for up to an additional hour.
+
+Opportunities compare identified public pages. Defaults require 100 impressions for CTR below 2% or position 11–20. Declines and improvements require at least 100 impressions in both periods, a change of at least 10 clicks and 20%, and reporting windows outside the recent delay. Missing comparison rows are unknown. The evidence appears next to each suggested action. Threshold overrides are MARKETING_MIN_IMPRESSIONS, MARKETING_LOW_CTR and MARKETING_CLICK_CHANGE.
+
+For separately authorized staging use the server-only MARKETING_GOOGLE_CREDENTIALS service-account setting and MARKETING_SEARCH_PROPERTY, the exact verified property string (for example sc-domain:yulia.photography or a URL prefix including its trailing slash). Google Search Console API access and read access to that property are required. The official client requests webmasters.readonly. There is no GA property ID requirement for SEO.
+
+Sitemaps show Google's last read and reported status. URL inspection runs on demand under CRM authentication and an exact-origin POST check. The server restricts inspection to the configured property and recognized public routes, excluding query strings and fragments. It displays the indexed version's status and last crawl. Demo mode requires MARKETING_DEMO=1 in local Astro development. It serves deterministic fixtures and never calls Google.
+
+[Search Analytics query reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [URL inspection reference](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect) · [Sitemaps reference](https://developers.google.com/webmaster-tools/v1/sitemaps/list).

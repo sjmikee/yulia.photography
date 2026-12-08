@@ -1,0 +1,73 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import Panel from '../../../components/marketing/Panel.astro';
+import DateFilter from '../../../components/marketing/DateFilter.astro';
+import { periodFor, previous, dayIn, shift } from '../../../lib/marketing/dates';
+import { searchPerformance } from '../../../lib/marketing/search-performance';
+import '../../../assets/styles/marketing.css';
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const q = Astro.url.searchParams,
+  selected = q.get('preset') || 'complete28',
+  zone = 'America/Los_Angeles',
+  today = dayIn(zone);
+let data,
+  invalid = false;
+try {
+  const p = selected === 'complete28' ? { start: shift(today, -31), end: shift(today, -4) } : periodFor(q, zone);
+  data = await searchPerformance(demo, p, previous(p, q.get('compare') || 'previous', selected));
+} catch {
+  invalid = true;
+}
+---
+
+<Layout title="חיפוש בגוגל" subtitle="מה אנשים חיפשו, אילו עמודים הופיעו בתוצאות ואיפה כדאי לשפר את התוכן.">
+  <div class="marketing">
+    {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
+    <DateFilter selected={selected} period={data?.period} search />
+    {invalid && <p role="alert">טווח תאריכים לא תקין.</p>}
+    {data && <Panel panel={data} demo={demo} />}
+    <section class="m-box">
+      <h2>בדיקת עמוד באינדקס</h2>
+      <p class="m-note">בדיקה של הגרסה האחרונה השמורה באינדקס Google. יש להזין כתובת של עמוד ציבורי בנכס החיפוש.</p>
+      <form method="post" action="/api/marketing/inspect" data-astro-reload data-inspect class="m-filter">
+        <label
+          >כתובת העמוד<input
+            type="url"
+            dir="ltr"
+            name="url"
+            required
+            maxlength="1000"
+            placeholder="https://yulia.photography/pricing/couples"
+          /></label
+        ><button type="submit" class="m-button">בדיקת כתובת</button>
+      </form><output aria-live="polite"></output>
+    </section>
+  </div>
+</Layout>
+<script>
+  document.addEventListener(
+    'submit',
+    async (e) => {
+      if (!(e.target instanceof HTMLFormElement) || !e.target.matches('[data-inspect]')) return;
+      e.preventDefault();
+      const form = e.target,
+        output = form.parentElement!.querySelector('output')!,
+        button = form.querySelector('button')!;
+      if (button.disabled) return;
+      button.disabled = true;
+      output.textContent = 'בודקת…';
+      try {
+        const r = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const d = await r.json();
+        output.textContent = r.ok ? [d.verdict, d.coverage, d.lastCrawl].join(' · ') : d.error;
+      } catch {
+        output.textContent = 'הבדיקה אינה זמינה כרגע.';
+      } finally {
+        button.disabled = false;
+        form.dispatchEvent(new CustomEvent('client:form-saved', { bubbles: true }));
+      }
+    },
+    true
+  );
+</script>

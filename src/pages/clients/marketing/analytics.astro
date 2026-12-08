@@ -1,0 +1,40 @@
+---
+export const prerender = false;
+import Layout from '../../../layouts/ClientLayout.astro';
+import Panel from '../../../components/marketing/Panel.astro';
+import { websiteTraffic } from '../../../lib/marketing/website-traffic';
+import { setting } from '../../../lib/marketing/ga-client';
+import DateFilter from '../../../components/marketing/DateFilter.astro';
+import { dayIn, periodFor, previous } from '../../../lib/marketing/dates';
+import '../../../assets/styles/marketing.css';
+const q = new URLSearchParams(Astro.url.searchParams);
+const selected = q.get('preset') || 'today';
+q.set('preset', selected);
+const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
+const zone = demo ? 'Asia/Jerusalem' : setting('MARKETING_GA_TIMEZONE') || 'Asia/Jerusalem';
+let includesToday = false,
+  data,
+  invalid = false;
+try {
+  const now = new Date();
+  const p = periodFor(q, zone, now);
+  includesToday = p.end === dayIn(zone, now);
+  data = await websiteTraffic(demo, p, previous(p, q.get('compare') || 'previous', selected), zone);
+} catch {
+  invalid = true;
+}
+---
+
+<Layout title="תנועה באתר" subtitle="מאיפה הגיעו המבקרים, באילו עמודים צפו וכמה זמן היו פעילים.">
+  <div class="marketing">
+    {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
+    <DateFilter selected={selected} period={data?.period} />
+    {
+      includesToday && (
+        <p class="m-note">היום עדיין בעיצומו לפי שעון הנכס ({zone}). הנתונים להיום חלקיים ועשויים להתעדכן.</p>
+      )
+    }
+    {invalid && <p role="alert">טווח לא תקין. יש לבחור עד 366 ימים, עד היום.</p>}
+    {data && <Panel panel={data} demo={demo} />}
+  </div>
+</Layout>

@@ -1,0 +1,52 @@
+---
+import { presets } from '../../lib/marketing/dates';
+import type { Period } from '../../lib/marketing/model';
+interface Props {
+  selected: string;
+  period?: Period;
+  search?: boolean;
+}
+const { selected, period, search } = Astro.props,
+  q = Astro.url.searchParams;
+const options: Record<string, string> = search ? { complete28: '28 ימים לאחר השהיית דיווח', ...presets } : presets;
+---
+
+<details class="m-range">
+  <summary>בחירת תקופה · {options[selected as keyof typeof options] || 'מותאם אישית'}</summary>
+  <form method="get" class="m-filter">
+    <label>
+      תקופה
+      <select name="preset">
+        {
+          Object.entries(options).map(([k, v]) => (
+            <option value={k} selected={k === selected}>
+              {v}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <>
+      <label>
+        מתאריך (לטווח מותאם)
+        <input type="date" name="start" value={q.get('start') || period?.start} />
+      </label>
+      <label>
+        עד תאריך
+        <input type="date" name="end" value={q.get('end') || period?.end} />
+      </label>
+    </>
+    <>
+      <label>
+        השוואה
+        <select name="compare">
+          <>
+            <option value="previous">תקופה קודמת</option>
+            <option value="year" selected={q.get('compare') === 'year'}> לפני שנה </option>
+          </>
+        </select>
+      </label>
+      <button class="m-button">הצגה</button>
+    </>
+  </form>
+</details>
