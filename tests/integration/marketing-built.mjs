@@ -32,6 +32,15 @@ for (const page of ['analytics', 'seo']) {
     assert.ok(!body.includes(secret));
 }
 assert.equal((await call('/api/marketing/live', { headers })).status, 503);
+for (const slug of ['reports', 'archive', 'attribution', 'inquiry', 'report-jobs'])
+  assert.equal((await call('/clients/marketing/' + slug, { headers })).status, 404, slug);
+for (const slug of ['report-save', 'report-csv', 'inquiry'])
+  assert.equal(
+    (await call('/api/marketing/' + slug, { method: 'POST', headers: { ...headers, Origin: origin } })).status,
+    404,
+    slug
+  );
+assert.equal((await call('/api/marketing/dashboard-summary', { headers })).status, 404);
 assert.equal((await call('/jobs/marketing-reports', { headers })).status, 404);
 console.log(
   'PASS built handler: real session, flags, authenticated failures with demo flag set, removed job route, no network'
