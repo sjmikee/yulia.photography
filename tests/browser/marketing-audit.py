@@ -1,5 +1,7 @@
 """Check a loopback-only demo through the real CRM login and navigation."""
 import os
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
@@ -38,6 +40,22 @@ with sync_playwright() as playwright:
         expect(menu.get_by_role("link").last).to_have_text("תנועה באתר")
         entry.click()
         expect(page).to_have_url(default_url)
+        today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+        yesterday = today - timedelta(days=1)
+        assert page.locator("select[name=preset]").input_value() == "today"
+        expect(page.locator(".m-range summary")).to_contain_text("היום")
+        expect(page.locator(".m-dates")).to_contain_text(f"{today} – {today}")
+        expect(page.locator(".m-dates")).to_contain_text(f"{yesterday} – {yesterday}")
+        expect(page.get_by_text("הנתונים להיום חלקיים", exact=False)).to_be_visible()
+        page.goto(default_url + "?preset=custom&start=2025-05-02&end=2025-05-06&compare=year")
+        assert page.locator("select[name=preset]").input_value() == "custom"
+        assert page.locator("select[name=compare]").input_value() == "year"
+        expect(page.locator(".m-dates")).to_contain_text("2025-05-02 – 2025-05-06")
+        expect(page.locator(".m-dates")).to_contain_text("2024-05-02 – 2024-05-06")
+        expect(page.get_by_text("הנתונים להיום חלקיים", exact=False)).to_have_count(0)
+        page.goto(default_url + "?preset=28")
+        assert page.locator("select[name=preset]").input_value() == "28"
+        expect(page.locator(".m-dates")).to_contain_text(f"{today - timedelta(days=28)} – {yesterday}")
         tabs = page.get_by_role("navigation", name="תצוגות תנועה באתר")
         expect(tabs.get_by_role("link")).to_have_count(3)
         for slug in pages:

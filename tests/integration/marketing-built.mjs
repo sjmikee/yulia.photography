@@ -31,6 +31,16 @@ for (const page of ['analytics', 'seo']) {
   for (const secret of ['demo-only', 'local-fixture-signing-key', 'postgresql://fixture'])
     assert.ok(!body.includes(secret));
 }
+// These property timezones have different calendar dates at the same instant.
+for (const zone of ['Pacific/Kiritimati', 'Pacific/Honolulu']) {
+  process.env.MARKETING_GA_TIMEZONE = zone;
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone: zone }).format(new Date());
+  const response = await call('/clients/marketing/analytics', { headers });
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.ok(html.includes(day + ' – ' + day), zone);
+  assert.ok(html.includes('הנתונים להיום חלקיים'), zone);
+}
 assert.equal((await call('/api/marketing/live', { headers })).status, 503);
 for (const slug of ['reports', 'archive', 'attribution', 'inquiry', 'report-jobs'])
   assert.equal((await call('/clients/marketing/' + slug, { headers })).status, 404, slug);
