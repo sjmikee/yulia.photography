@@ -35,6 +35,7 @@ with sync_playwright() as playwright:
         entry = menu.get_by_role("link", name="תנועה באתר")
         expect(menu.locator('a[href*="/marketing/"]')).to_have_count(1)
         default_url = origin + prefix + "analytics"
+        expect(menu.get_by_role("link").last).to_have_text("תנועה באתר")
         entry.click()
         expect(page).to_have_url(default_url)
         tabs = page.get_by_role("navigation", name="תצוגות תנועה באתר")
@@ -43,12 +44,23 @@ with sync_playwright() as playwright:
             link = tabs.locator(f'a[href="{prefix}{slug}"]')
             link.click()
             expect(link).to_have_attribute("aria-current", "page")
+            assert link.evaluate("(a) => getComputedStyle(a).backgroundColor") == "rgb(224, 0, 4)"
             expect(entry).to_have_attribute("aria-current", "page" if slug == "analytics" else "location")
             expect(page.locator(".m-demo").first).to_be_visible()
             assert page.locator("html").get_attribute("dir") == "rtl"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
             assert page.locator('meta[name=referrer][content=no-referrer]').count()
             if slug in ["analytics", "seo"]:
+                chart = page.locator(".m-chart svg").first
+                assert chart.locator("path[stroke-width]").evaluate("(p) => getComputedStyle(p).stroke") == "rgb(224, 0, 4)"
+                assert chart.locator("path").nth(1).evaluate("""p => {
+                    const sample = document.createElement('i');
+                    sample.style.color = getComputedStyle(p).getPropertyValue('--m-tint');
+                    p.closest('.m-chart').append(sample);
+                    const match = getComputedStyle(p).fill === getComputedStyle(sample).color;
+                    sample.remove();
+                    return match;
+                }""")
                 page.locator(".m-range summary").click()
                 page.locator("select[name=preset]").select_option("7")
                 page.locator(".m-range button").click()

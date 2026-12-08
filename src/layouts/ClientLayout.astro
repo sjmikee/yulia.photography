@@ -10,8 +10,8 @@ const pathname = Astro.url.pathname.replace(/\/+$/, '');
 const sections = [
   { href: '/clients/dashboard', label: 'מה על הפרק', icon: 'tabler:calendar-event' },
   { href: '/clients/overview', label: 'תמונת מצב עסקית', icon: 'tabler:chart-bar' },
-  { href: '/clients/marketing/analytics', label: 'תנועה באתר', icon: 'tabler:chart-line' },
   { href: '/clients', label: 'לקוחות', icon: 'tabler:users' },
+  { href: '/clients/marketing/analytics', label: 'תנועה באתר', icon: 'tabler:chart-line' },
 ];
 const traffic = pathname.startsWith('/clients/marketing/');
 const activeSection = traffic

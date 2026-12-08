@@ -1,6 +1,6 @@
 # Website traffic in the CRM
 
-From the signed-in CRM dashboard choose **תנועה באתר**. The traffic section has three linked views.
+From the signed-in CRM dashboard choose **תנועה באתר**, the last menu item. The traffic section has three linked views.
 
 | Tab | URL | What it shows |
 | --- | --- | --- |

@@ -16,7 +16,7 @@ const rest = p.tables.filter((t) => t !== trend);
 
 <section class="m-source" data-failed={p.failed ? 'true' : 'false'} data-stale={p.stale ? 'true' : 'false'}>
   <header class="m-source-head">
-    <h2>{p.name}</h2><span class="m-fresh"
+    <h2>{p.name}</h2><span class:list={['m-fresh', { warn: p.failed || p.partial || p.stale }]}
       >{
         demo
           ? 'נתוני הדגמה'
@@ -112,10 +112,16 @@ const rest = p.tables.filter((t) => t !== trend);
                 aria-label={trend.title + ' · פירוט בטבלה בהמשך'}
                 role="img"
               >
-                <path d="M0 15H600 M0 57.5H600 M0 100H600" stroke="#dfe7e4" stroke-dasharray="3 5" fill="none" />
-                <path d={line + ' L' + coords.at(-1)![0] + ' 100 L10 100 Z'} fill="#e3f0ed" />
-                <path d={line} fill="none" stroke="#23645c" stroke-width="3" vector-effect="non-scaling-stroke" />
-                {coords.length === 1 && <circle cx={coords[0][0]} cy={coords[0][1]} r="4" fill="#23645c" />}
+                <path d="M0 15H600 M0 57.5H600 M0 100H600" stroke="var(--m-line)" stroke-dasharray="3 5" fill="none" />
+                <path d={line + ' L' + coords.at(-1)![0] + ' 100 L10 100 Z'} fill="var(--m-tint)" />
+                <path
+                  d={line}
+                  fill="none"
+                  stroke="var(--m-accent)"
+                  stroke-width="3"
+                  vector-effect="non-scaling-stroke"
+                />
+                {coords.length === 1 && <circle cx={coords[0][0]} cy={coords[0][1]} r="4" fill="var(--m-accent)" />}
               </svg>
             </div>
             <div class="m-axis" dir="ltr">
