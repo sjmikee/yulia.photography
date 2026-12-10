@@ -14,6 +14,7 @@ import {
 } from '~/lib/client-workflow';
 import { durationOptions, sessionDurationHours } from '~/lib/session-duration';
 import WorkflowFields from './WorkflowFields.astro';
+import { sessionPackagePhotos } from '~/lib/session-package-photos';
 import { Icon } from 'astro-icon/components';
 import AdvanceStage from './AdvanceStage.astro';
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
   payments: Payment[];
 }
 const { session: s, client, payments } = Astro.props;
+const photoQuantity = sessionPackagePhotos(s.session_type, s.package_type);
 const w: Workflow = s.workflow || {};
 const duration = sessionDurationHours(s);
 const sessionPayments = payments.filter((p) => Number(p.session_id) === Number(s.id));
@@ -87,9 +89,8 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).f
     <div class="pl-14">
       <h2 class="text-2xl font-bold mb-2">צילומי {s.session_type}</h2>
       <p class="text-gray-600">
-        סשן #{s.id} · חבילה {s.package_type} · מחיר {displayMoney(s.session_price)} · נותר לתשלום {
-          displayMoney(s.to_pay)
-        }
+        סשן #{s.id} · חבילה {s.package_type} · <span>תמונות למסירה לפי החבילה: {photoQuantity ?? 'לא צוינה כמות'}</span> ·
+        מחיר {displayMoney(s.session_price)} · נותר לתשלום {displayMoney(s.to_pay)}
       </p>
       {
         w.scheduled && (
