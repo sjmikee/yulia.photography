@@ -41,6 +41,7 @@ const {
       </div>
     )
   }
+  <slot name="afterActions" />
   {content && <div class="intro-note" set:html={content} />}
 </section>
 <style>
