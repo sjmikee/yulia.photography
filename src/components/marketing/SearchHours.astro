@@ -1,0 +1,152 @@
+---
+import DataTable from './DataTable.astro';
+import { columns, hourlyPerformance } from '../../lib/marketing/search-hours';
+import { searchStatus } from '../../lib/marketing/search';
+import { format } from '../../lib/marketing/model';
+interface Props {
+  demo: boolean;
+}
+let result: Awaited<ReturnType<typeof hourlyPerformance>> | undefined,
+  error = '';
+try {
+  result = await hourlyPerformance(Astro.props.demo);
+} catch (e) {
+  const code = searchStatus(e);
+  error =
+    code === 429
+      ? 'מכסת הבקשות נוצלה. אפשר לנסות שוב בהמשך.'
+      : [401, 403].includes(code)
+        ? 'אין הרשאת קריאה לנכס החיפוש.'
+        : 'נתוני החיפוש השעתיים אינם זמינים כרגע.';
+}
+const report = result?.value;
+---
+
+<section class="m-source">
+  <h2>חיפוש בגוגל · 24 השעות האחרונות</h2>
+  {error && <p role="alert">{error}</p>}
+  {
+    report && (
+      <search-hour-labels>
+        <p class="m-note">
+          שעות לפי <bdi data-zone>UTC</bdi> · עדכון {result?.stale ? 'שמור' : 'אחרון'}:{' '}
+          <time datetime={report.fetched}>{report.fetched}</time>
+        </p>
+        <p>
+          הסיכום כולל {report.hours.filter((h) => h.status !== 'אין דיווח').length} מתוך 24 שעות עם נתוני חיפוש מדווחים.
+          נתונים ראשוניים עוד עשויים להשתנות.
+        </p>
+        <div class="m-stats">
+          {columns.map((c, k) => {
+            const max = Math.max(1, ...report.hours.map((h) => h.values[k] ?? 0));
+            return (
+              <article class="m-stat">
+                <h3>{c.label}</h3>
+                <strong>
+                  <bdi>{format(report.totals[k], c.unit)}</bdi>
+                </strong>
+                <svg viewBox="0 0 240 45" aria-hidden="true" width="100%" height="45">
+                  {report.hours.map((h, i) => {
+                    const v = h.values[k];
+                    if (v == null) return null;
+                    const x = i * 10 + 5,
+                      y = 40 - (35 * v) / max,
+                      prev = report.hours[i - 1]?.values[k];
+                    return (
+                      <>
+                        {prev != null && (
+                          <line
+                            x1={x - 10}
+                            y1={40 - (35 * prev) / max}
+                            x2={x}
+                            y2={y}
+                            stroke="var(--m-accent)"
+                            stroke-width="2"
+                            stroke-dasharray={h.status === 'ראשוני' ? '3 3' : undefined}
+                          />
+                        )}
+                        <circle cx={x} cy={y} r="2" fill="var(--m-accent)" />
+                      </>
+                    );
+                  })}
+                </svg>
+              </article>
+            );
+          })}
+        </div>
+        <div class="m-axis" dir="ltr">
+          {[report.hours[0], report.hours[23]].map((h) => (
+            <time datetime={h.time}>{h.time}</time>
+          ))}
+        </div>
+        <p class="m-note">קו מקווקו מציין נתונים ראשוניים. פער בגרף ומקף בטבלה מציינים שאין נתון זמין.</p>
+        <details class="m-box">
+          <summary>פירוט לפי שעה</summary>
+          <div class="m-table">
+            <div class="m-scroll" tabindex="0" role="region" aria-label="נתוני חיפוש לפי שעה">
+              <table>
+                <thead>
+                  <tr>
+                    {['שעה', ...columns.map((c) => c.label), 'מצב'].map((c) => (
+                      <th scope="col">{c}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.hours.map((h) => (
+                    <tr>
+                      <th scope="row">
+                        <time datetime={h.time}>{h.time}</time>
+                      </th>
+                      {columns.map((c, k) => (
+                        <td>{format(h.values[k], c.unit)}</td>
+                      ))}
+                      <td>{h.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <p class="m-note">
+          הפילוחים מציגים עד 100 תוצאות מובילות מתוך השעות שדווחו. Google משמיט שאילתות נדירות. עמודים פרטיים ופרטי קשר
+          מסוננים. סכום השורות עשוי להיות שונה מסיכום הנכס.
+        </p>
+        {report.notes.map((n) => (
+          <p class="m-note">{n}</p>
+        ))}
+        <div class="m-tables">
+          {report.tables.map((table) => (
+            <DataTable table={table} />
+          ))}
+        </div>
+      </search-hour-labels>
+    )
+  }
+</section>
+<script>
+  class SearchHourLabels extends HTMLElement {
+    connectedCallback() {
+      const formatter = new Intl.DateTimeFormat('he-IL', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZoneName: 'shortOffset',
+      });
+      this.querySelector('[data-zone]')!.textContent = formatter.resolvedOptions().timeZone;
+      for (const t of this.querySelectorAll('time')) t.textContent = formatter.format(new Date(t.dateTime));
+    }
+  }
+  if (!customElements.get('search-hour-labels')) customElements.define('search-hour-labels', SearchHourLabels);
+</script>
+<style>
+  search-hour-labels {
+    display: block;
+    min-width: 0;
+  }
+  time {
+    unicode-bidi: isolate;
+  }
+</style>

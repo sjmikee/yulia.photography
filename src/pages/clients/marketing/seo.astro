@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import Layout from '../../../layouts/ClientLayout.astro';
+import SearchHours from '../../../components/marketing/SearchHours.astro';
 import Panel from '../../../components/marketing/Panel.astro';
 import DateFilter from '../../../components/marketing/DateFilter.astro';
 import { periodFor, previous, dayIn, shift } from '../../../lib/marketing/dates';
@@ -11,20 +12,22 @@ const q = Astro.url.searchParams,
   selected = q.get('preset') || 'complete28',
   zone = 'America/Los_Angeles',
   today = dayIn(zone);
-let data,
+let data: Awaited<ReturnType<typeof searchPerformance>> | undefined,
   invalid = false;
-try {
-  const p = selected === 'complete28' ? { start: shift(today, -31), end: shift(today, -4) } : periodFor(q, zone);
-  data = await searchPerformance(demo, p, previous(p, q.get('compare') || 'previous', selected));
-} catch {
-  invalid = true;
-}
+if (selected !== '24h')
+  try {
+    const p = selected === 'complete28' ? { start: shift(today, -31), end: shift(today, -4) } : periodFor(q, zone);
+    data = await searchPerformance(demo, p, previous(p, q.get('compare') || 'previous', selected));
+  } catch {
+    invalid = true;
+  }
 ---
 
 <Layout title="חיפוש בגוגל" subtitle="מה אנשים חיפשו, אילו עמודים הופיעו בתוצאות ואיפה כדאי לשפר את התוכן.">
   <div class="marketing">
     {demo && <p class="m-demo">סביבת הדגמה · נתונים לדוגמה בלבד</p>}
     <DateFilter selected={selected} period={data?.period} search />
+    {selected === '24h' && <SearchHours demo={demo} />}
     {invalid && <p role="alert">טווח תאריכים לא תקין.</p>}
     {data && <Panel panel={data} demo={demo} />}
     <section class="m-box">

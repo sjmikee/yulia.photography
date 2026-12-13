@@ -8,12 +8,14 @@ interface Props {
 }
 const { selected, period, search } = Astro.props,
   q = Astro.url.searchParams;
-const options: Record<string, string> = search ? { complete28: '28 ימים לאחר השהיית דיווח', ...presets } : presets;
+const options: Record<string, string> = search
+  ? { '24h': '24 השעות האחרונות', complete28: '28 ימים לאחר השהיית דיווח', ...presets }
+  : presets;
 ---
 
 <details class="m-range">
   <summary>בחירת תקופה · {options[selected as keyof typeof options] || 'מותאם אישית'}</summary>
-  <form method="get" class="m-filter">
+  <form method="get" class="m-filter" data-search-filter={search || undefined}>
     <label>
       תקופה
       <select name="preset">
@@ -50,3 +52,9 @@ const options: Record<string, string> = search ? { complete28: '28 ימים לא
     </>
   </form>
 </details>
+
+<style>
+  form[data-search-filter]:has(option[value='24h']:checked) label:has(input[type='date'], select[name='compare']) {
+    display: none;
+  }
+</style>

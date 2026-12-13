@@ -279,3 +279,24 @@ export async function inspect(raw: string, prop = site(), client = searchClient(
   const r = data.inspectionResult?.indexStatusResult;
   return { verdict: r?.verdict || '—', coverage: r?.coverageState || '—', lastCrawl: r?.lastCrawlTime || '—' };
 }
+
+export async function searchHoursQuery(period: Period, dimension: string, siteUrl: string, client = searchClient()) {
+  const { data } = await searchRead(() =>
+    client.searchanalytics.query(
+      {
+        siteUrl,
+        requestBody: {
+          startDate: period.start,
+          endDate: period.end,
+          type: 'web',
+          dataState: 'hourly_all',
+          aggregationType: dimension === 'page' ? 'byPage' : 'byProperty',
+          dimensions: dimension ? ['hour', dimension] : ['hour'],
+          rowLimit: dimension ? 2500 : 100,
+        },
+      },
+      options
+    )
+  );
+  return data;
+}
