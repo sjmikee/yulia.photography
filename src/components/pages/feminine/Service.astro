@@ -49,7 +49,7 @@ const breadcrumbs = [
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={feminineService} />
-  <section class="studio-hero" data-editorial>
+  <section class="studio-hero" data-editorial data-feminine-session={locale === 'he' || undefined}>
     <div>
       <p class="studio-kicker">{t('byline')}</p>
       <h1 class="mb-5">

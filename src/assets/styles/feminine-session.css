@@ -1,0 +1,122 @@
+@font-face {
+  font-family: 'Miriam Libre';
+  src: url('../fonts/miriam-libre/hebrew-600.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+}
+
+/* The portrait's denim, silver vest and sunlit skin guide the page palette. */
+html[lang='he'] body.public-site:has(main [data-feminine-session]) {
+  --denim: #203c5d;
+  --ink: #192f46;
+  --apricot: #efc2a3;
+  --pearl: #fffaf4;
+  --aw-color-bg-page: #fcfaf8;
+  --aw-color-bg-header: #fcfaf8;
+  --aw-color-bg-footer: var(--ink);
+  --aw-color-text-heading: var(--ink);
+  --aw-color-text-default: #243341;
+  --aw-color-text-muted: #485869;
+  --aw-color-primary: var(--denim);
+  --aw-color-secondary: var(--ink);
+  --aw-color-accent: #285590;
+  --studio-button: var(--denim);
+  --studio-paper: var(--pearl);
+  --site-surface: #edf1f5;
+  --site-border: #b8c3cf;
+  --site-radius-image: 14px;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) main :is(h1, h2) {
+  font-family: 'Miriam Libre', var(--site-font);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) main :is(.btn-primary, .btn-secondary) {
+  border-radius: 8px;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) main .btn-primary:hover {
+  background: var(--ink);
+  color: var(--pearl);
+  border-color: var(--ink);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) main .studio-hero {
+  background: var(--ink);
+  color: var(--pearl);
+  --aw-color-accent: var(--apricot);
+  --aw-color-text-heading: var(--pearl);
+  --aw-color-text-default: var(--pearl);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero h1 {
+  color: var(--pearl);
+  font-size: clamp(2.15rem, 4.2vw, 4.5rem);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-kicker {
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .studio-photo {
+  border-radius: 0 18px 18px 0;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero :is(.btn-primary, .btn-secondary) {
+  color: var(--pearl);
+  border: 1px solid #99abbd;
+  background: transparent;
+  font-weight: 500;
+}
+html[lang='he']
+  body.public-site:has(main [data-feminine-session])
+  .studio-hero
+  :is(.btn-primary, .btn-secondary):hover {
+  background: var(--denim);
+  border-color: var(--pearl);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .btn-primary {
+  color: var(--ink);
+  background: var(--apricot);
+  border-color: var(--apricot);
+  font-weight: 600;
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .btn-primary:hover {
+  color: var(--ink);
+  background: var(--pearl);
+  border-color: var(--pearl);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .underline {
+  text-decoration-color: var(--apricot);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .underline:hover {
+  color: var(--apricot);
+}
+html[lang='he'] body.public-site:has(main [data-feminine-session]) main :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--aw-color-accent);
+  outline-offset: 4px;
+}
+@media (max-width: 767px) {
+  html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero h1 {
+    font-size: clamp(1.75rem, 9.6vw, 3.25rem);
+  }
+  html[lang='he'] body.public-site:has(main [data-feminine-session]) .studio-hero .studio-photo {
+    border-radius: 0 0 16px 16px;
+  }
+}
+html.dark[lang='he'] body.public-site:has(main [data-feminine-session]) {
+  --aw-color-bg-page: #111f2e;
+  --aw-color-bg-header: #111f2e;
+  --aw-color-text-heading: var(--pearl);
+  --aw-color-text-default: #edf1f5;
+  --aw-color-text-muted: #cacfd6;
+  --aw-color-accent: var(--apricot);
+  --site-surface: var(--ink);
+  --site-border: #586f85;
+  --studio-button: var(--apricot);
+  --studio-paper: var(--ink);
+}
+
+html.dark[lang='he']
+  body.public-site:has(main [data-feminine-session])
+  :is(.header-inquiry, .nav-children a:hover, .nav-children a[aria-current]) {
+  color: var(--ink);
+}
