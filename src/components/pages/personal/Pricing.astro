@@ -18,7 +18,7 @@ const hero = personalGalleryImages[0];
 const personalFeaturedImages = personalGalleryImages.slice(0, 3);
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
@@ -27,6 +27,9 @@ import Gallery from '~/components/photoshoots/Gallery.astro';
 import Button from '~/components/ui/Button.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import { getPersonalGalleryImages } from '~/lib/personal-gallery';
+const cover = personalGalleryImages.find((photo) => photo.filename === 'בחור_במשקפיים_צילומים_אישיים.jpg');
+if (!cover) throw new Error('Missing personal pricing photograph');
+
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', personalPackages.map((p) => p.price).join(', ')),
@@ -51,7 +54,9 @@ const breadcrumbs = [
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={personalService} />
   <LeadTracking service="personal">
-    <HeroText
+    <PricingHero
+      photo={cover}
+      focus="36% 50%"
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', personalPackages[0].price)}

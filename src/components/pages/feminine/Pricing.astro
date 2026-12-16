@@ -15,16 +15,19 @@ const {
   whatsapp: feminineWhatsApp,
   cards: femininePricingCards,
 } = getFeminine(locale);
-const { featured: feminineFeaturedImages } = getFeminineGallery(locale);
+const { images, featured: feminineFeaturedImages } = getFeminineGallery(locale);
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import preview from '~/assets/feminine_gallery/feminine_pricing.jpg';
+const cover = images.find((photo) => photo.filename === 'Hela-133.jpg');
+if (!cover) throw new Error('Missing feminine pricing photograph');
+
 const metadata = {
   title: t('metaTitle', femininePackages[0].price),
   description: t('metaDescription', femininePackages.map((p) => p.price).join(', ')),
@@ -48,7 +51,9 @@ const breadcrumbs = [
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={feminineService} />
-  <HeroText
+  <PricingHero
+    photo={cover}
+    focus="50% 6%"
     tagline={t('tagline')}
     title={t('title')}
     subtitle={t('subtitle', femininePackages[0].price)}
@@ -57,7 +62,7 @@ const breadcrumbs = [
     callToAction2={{ text: t('dateAction'), href: feminineWhatsApp(), target: '_blank' }}
   >
     <ReviewJumpLink slot="afterSubtitle" reviewer="hila" />
-  </HeroText>
+  </PricingHero>
   <Breadcrumbs
     items={[
       { label: t('homeLabel'), href: link('/') },

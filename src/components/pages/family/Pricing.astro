@@ -7,13 +7,17 @@ const locale = localeFromPath(Astro.url.pathname);
 const t = familyMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 import Layout from '~/layouts/PageLayout.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Prices from '~/components/widgets/Pricing.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import Steps from '~/components/widgets/Steps.astro';
 import WhatssapCallToAction from '~/components/widgets/WhatssapCallToAction.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { PRICES } from '~/lib/pricing';
+
+import { firstYearMessages } from '~/i18n/first-year';
+import children from '~/assets/family_gallery/ילד_ולידה_יושבים_מחובקים_ביער_צילומי_משפחה.jpg';
+const cover = { image: children, alt: firstYearMessages('service', locale)('childrenAlt') };
 
 const metadata = {
   title: t('metaTitle'),
@@ -32,7 +36,9 @@ const session_type = FAMILY_PRICE_KEY;
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <!-- HeroText Widget ******************* -->
 
-  <HeroText
+  <PricingHero
+    photo={cover}
+    focus="100% 50%"
     tagline={t('tagline')}
     title={t('title')}
     subtitle={t('subtitle')}
