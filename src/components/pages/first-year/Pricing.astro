@@ -7,7 +7,7 @@ const locale = localeFromPath(Astro.url.pathname);
 const t = firstYearMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 import Layout from '~/layouts/PageLayout.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Prices from '~/components/widgets/Pricing.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import Steps from '~/components/widgets/Steps.astro';
@@ -16,6 +16,9 @@ import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { PRICES } from '~/lib/pricing';
 
 const session_type = FIRST_YEAR_PRICE_KEY;
+import fatherSon from '~/assets/images/blog/צילומי-משפחה-אבא-ובן-מחייכים.jpg';
+const cover = { image: fatherSon, alt: firstYearMessages('service', locale)('fatherSonAlt') };
+
 const metadata = {
   title: t('metaTitle', PRICES[session_type][1]),
   description: t('metaDescription', PRICES[session_type][1], PRICES[session_type][2], PRICES[session_type][3]),
@@ -31,7 +34,9 @@ const breadcrumbs = [
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <!-- HeroText Widget ******************* -->
 
-  <HeroText
+  <PricingHero
+    photo={cover}
+    portrait
     tagline={t('tagline')}
     title={t('title')}
     subtitle={t('subtitle', PRICES[session_type][1])}
@@ -230,7 +235,6 @@ const breadcrumbs = [
         icon: 'tabler:number-8',
       },
     ]}
-    image={{ src: '~/assets/images/pricing/first_year_pricing.jpg', alt: t('imageAlt') }}
   />
 
   <!-- FAQs Widget ******************* -->

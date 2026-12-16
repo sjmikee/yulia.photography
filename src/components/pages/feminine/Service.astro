@@ -48,7 +48,7 @@ const breadcrumbs = [
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={feminineService} />
-  <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:gap-12 md:py-12">
+  <section class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-4 max-md:!pt-4 md:grid-cols-2 md:gap-12 md:py-12">
     <div>
       <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
       <h1 class="mb-5 text-4xl font-bold leading-tight md:text-5xl">
@@ -76,7 +76,7 @@ const breadcrumbs = [
       sizes="(min-width: 768px) 50vw, 100vw"
       loading="eager"
       fetchpriority="high"
-      class="aspect-[4/5] w-full rounded-2xl object-cover"
+      class="order-first md:order-none aspect-[3/2] md:aspect-[4/5] w-full rounded-2xl object-cover object-[center_5%] md:object-[center_25%]"
     />
   </section>
   <Breadcrumbs

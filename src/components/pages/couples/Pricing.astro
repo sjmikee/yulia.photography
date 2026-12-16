@@ -1,4 +1,5 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
@@ -18,15 +19,24 @@ const couplesFeaturedImages = getCouplesSessionImages(locale, 'couples');
 const hero = couplesFeaturedImages[0];
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesSessionImages } from '~/lib/couples-gallery';
+import { getCouplesGalleryImages, getCouplesSessionImages } from '~/lib/couples-gallery';
 // Keep the established pricing URL, title and H1.
+import outdoor from '~/assets/couples_landing/couple-1.jpg';
+const gallery = getCouplesGalleryImages(locale);
+const showcase = [
+  ...selectPhotos(gallery, ['צילומי_זוגיות_זוג_במדרגות.jpg', 'זוג_ברקע_לוח_ירוק_צילומי_זוגיות.jpg']),
+  { image: outdoor, alt: locale === 'he' ? 'זוג מחייך באור צבעוני' : 'Улыбающаяся пара в цветном свете' },
+];
+const cover = gallery.find((photo) => photo.filename === 'צילומי_זוגיות_בים.jpg');
+if (!cover) throw new Error('Missing couples pricing photograph');
+
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', couplesPackages.map((p) => p.price).join(', ')),
@@ -51,7 +61,9 @@ const breadcrumbs = [
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={couplesService} />
   <LeadTracking service="couples">
-    <HeroText
+    <PricingHero
+      photo={cover}
+      focus="50% 18%"
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', couplesPackages[0].price)}
@@ -65,7 +77,7 @@ const breadcrumbs = [
       }}
     >
       <ReviewJumpLink slot="afterSubtitle" reviewer="iryna" />
-    </HeroText>
+    </PricingHero>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -135,7 +147,7 @@ const breadcrumbs = [
     <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
-      <Gallery images={couplesFeaturedImages} />
+      <Gallery images={showcase} />
       <p>
         <a class="font-semibold underline" href={link('/gallery/couples')}>{t('galleryLink')}</a> · <a
           class="underline"

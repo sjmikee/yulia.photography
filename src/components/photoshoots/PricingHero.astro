@@ -1,0 +1,75 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+import HeroText from '~/components/widgets/HeroText.astro';
+
+interface Props extends ComponentProps<typeof HeroText> {
+  photo: { image: ImageMetadata; alt: string };
+  focus?: string;
+  portrait?: boolean;
+}
+const { photo, portrait, focus = 'center', ...intro } = Astro.props;
+---
+
+<div class="pricing-hero">
+  <Image
+    class:list={{ portrait }}
+    src={photo.image}
+    alt={photo.alt}
+    widths={[360, 540, 720, 900, 1080]}
+    sizes={portrait
+      ? '(min-width: 768px) 342px, 214px'
+      : '(min-width: 1152px) 486px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)'}
+    loading="eager"
+    fetchpriority="high"
+    style={{ objectPosition: focus }}
+  />
+  <HeroText {...intro}>
+    <slot name="afterSubtitle" slot="afterSubtitle" />
+    <slot name="afterActions" slot="afterActions" />
+  </HeroText>
+</div>
+
+<style>
+  .pricing-hero {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--site-radius-image, 6px);
+  }
+  img.portrait {
+    aspect-ratio: 2 / 3;
+    max-height: 32rem;
+    width: auto;
+    max-width: 100%;
+    justify-self: center;
+  }
+  @media (max-width: 767px) {
+    img.portrait {
+      height: 20rem;
+    }
+  }
+  :global(main) .pricing-hero :global(.page-introduction) {
+    padding: 0;
+  }
+  @media (min-width: 768px) {
+    .pricing-hero {
+      grid-template-columns: 9fr 11fr;
+      gap: 2rem;
+      padding-block: 2rem;
+    }
+    img {
+      aspect-ratio: 1;
+    }
+  }
+</style>
