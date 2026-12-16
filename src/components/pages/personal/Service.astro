@@ -1,4 +1,5 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { personalMessages } from '~/i18n/personal';
@@ -15,6 +16,11 @@ const {
 } = getPersonal(locale);
 const personalGalleryImages = getPersonalGalleryImages(locale);
 const hero = personalGalleryImages[0];
+const showcase = selectPhotos(personalGalleryImages, [
+  'א_פנים_של_גבר_שעומד_בין_עלים_של_שיח_בוק_אישי.jpg',
+  'בחורה_יושבת_בכיתה_צילום_אישי.jpg',
+  'צילומי_פורטרט_בחור_יושב_בכיתה.jpg',
+]);
 const personalFeaturedImages = personalGalleryImages.slice(0, 3);
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
@@ -98,7 +104,7 @@ const breadcrumbs = [
     <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
-      <Gallery images={personalFeaturedImages} />
+      <Gallery images={showcase} />
       <Button href={link('/gallery/solo')}>{t('galleryAction')}</Button>
     </section>
     <ImageSection image={personalFeaturedImages[2].image} alt={personalFeaturedImages[2].alt}>

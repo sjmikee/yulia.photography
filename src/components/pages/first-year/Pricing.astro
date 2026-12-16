@@ -16,8 +16,8 @@ import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { PRICES } from '~/lib/pricing';
 
 const session_type = FIRST_YEAR_PRICE_KEY;
-import motherChild from '~/assets/family_gallery/צילומי_משפחה_במרכז_בטבע.jpg';
-const cover = { image: motherChild, alt: firstYearMessages('service', locale)('motherChildAlt') };
+import fatherSon from '~/assets/images/blog/צילומי-משפחה-אבא-ובן-מחייכים.jpg';
+const cover = { image: fatherSon, alt: firstYearMessages('service', locale)('fatherSonAlt') };
 
 const metadata = {
   title: t('metaTitle', PRICES[session_type][1]),
@@ -36,7 +36,7 @@ const breadcrumbs = [
 
   <PricingHero
     photo={cover}
-    focus="85% 50%"
+    portrait
     tagline={t('tagline')}
     title={t('title')}
     subtitle={t('subtitle', PRICES[session_type][1])}
@@ -235,7 +235,6 @@ const breadcrumbs = [
         icon: 'tabler:number-8',
       },
     ]}
-    image={{ src: '~/assets/images/pricing/first_year_pricing.jpg', alt: t('imageAlt') }}
   />
 
   <!-- FAQs Widget ******************* -->

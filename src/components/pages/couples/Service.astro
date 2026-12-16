@@ -1,4 +1,5 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { couplesMessages } from '~/i18n/couples';
@@ -14,6 +15,13 @@ const {
   facts: couplesFacts,
 } = getCouples(locale);
 const couplesFeaturedImages = getCouplesSessionImages(locale, 'couples');
+const gallery = getCouplesGalleryImages(locale);
+const showcase = selectPhotos(gallery, [
+  'קמפיין_צילומי_זוגיות_זוג_על_רקע_חול.jpg',
+  'זוג_ליד_קיר_צילומי_זוגיות.jpg',
+  'גבר_בחולצה_לבנה_ובחורה_עם_חצאית_אדומה_צלמת_מומלצת_במרכז.jpg',
+]);
+const [location] = selectPhotos(gallery, ['צילומי_זוגיות_זוג_ליד_דלת_יפה.jpg']);
 const hero = couplesFeaturedImages[0];
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
@@ -26,7 +34,7 @@ import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesSessionImages } from '~/lib/couples-gallery';
+import { getCouplesGalleryImages, getCouplesSessionImages } from '~/lib/couples-gallery';
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', couplesPackages[0].price),
@@ -97,7 +105,7 @@ const breadcrumbs = [
     <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
-      <Gallery images={couplesFeaturedImages} />
+      <Gallery images={showcase} />
       <Button href={link('/gallery/couples')}>{t('galleryAction')}</Button>
     </section>
     <ImageSection image={couplesFeaturedImages[1].image} alt={couplesFeaturedImages[1].alt}>
@@ -120,7 +128,7 @@ const breadcrumbs = [
         </div>
       </div>
     </section>
-    <ImageSection image={couplesFeaturedImages[2].image} alt={couplesFeaturedImages[2].alt} imageFirst={false}>
+    <ImageSection image={location.image} alt={location.alt} imageFirst={false}>
       <h2 class="text-3xl font-bold">{t('locationsTitle')}</h2>
       <p>{t('locationsBody')}</p>
       <p>{t('studioBody')}</p>

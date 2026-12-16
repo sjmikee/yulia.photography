@@ -1,10 +1,24 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
-import { getCouplesSessionImages } from '~/lib/couples-gallery';
+import { getCouplesGalleryImages } from '~/lib/couples-gallery';
 import { overviewMessages } from '~/i18n/overview';
 const locale = localeFromPath(Astro.url.pathname);
-const couplesImage = getCouplesSessionImages(locale, 'couples')[0];
-const intimateImage = getCouplesSessionImages(locale, 'intimate')[0];
+import intimate from '~/assets/family_gallery/צילומי_משפחה_בטבע.jpg';
+import { getPersonalGalleryImages } from '~/lib/personal-gallery';
+import { getPregnancyGalleryImages, pregnancyGallerySelection } from '~/lib/pregnancy-gallery';
+import { getFeminineGallery } from '~/lib/feminine-gallery';
+const [couplesImage] = selectPhotos(getCouplesGalleryImages(locale), [
+  'בחור_ובחורה_עומדים_ליד_חלון_בכיתה_צילומי_זוגיות.jpg',
+]);
+const [personal] = selectPhotos(getPersonalGalleryImages(locale), [
+  'בחורה_עם_מששקפי_שמש_עומדת_מאחורי_חלון_עם_סורגים_צילומי_תדמית.jpg',
+]);
+const [feminine] = selectPhotos(getFeminineGallery(locale).images, [
+  'בחורה_יושבת_על_הרצפה_בתוך_מבנה_נטוש_אור_שמש_נכנס_מהחלון_צילומי_תדמית.jpg',
+]);
+const pregnancy = getPregnancyGalleryImages(locale)[pregnancyGallerySelection.indexOf('Zehava&Idan-23.jpg')];
+if (!pregnancy) throw new Error('Missing pregnancy card photograph');
 const t = overviewMessages('services', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 import Layout from '~/layouts/PageLayout.astro';
@@ -35,10 +49,7 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <ServiceCard
         href={link('/services/feminine-photography')}
-        image={{
-          src: '~/assets/feminine_gallery/feminine_pricing.jpg',
-          alt: t('feminineAlt'),
-        }}
+        image={{ src: feminine.image, alt: feminine.alt, position: '75% center' }}
       >
         <Fragment slot="title">{t('feminineTitle')}</Fragment>
         <Fragment slot="subtitle"> {t('feminineDescription')} </Fragment>
@@ -46,11 +57,7 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
 
       <ServiceCard
         href={link('/services/couples-photography')}
-        image={{
-          src: couplesImage.image,
-          alt: couplesImage.alt,
-          position: '25% center',
-        }}
+        image={{ src: couplesImage.image, alt: couplesImage.alt, position: 'center' }}
       >
         <Fragment slot="title"> {t('couplesTitle')} </Fragment>
 
@@ -60,9 +67,9 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
       <ServiceCard
         href={link('/services/intimate-couples-photography')}
         image={{
-          src: intimateImage.image,
-          alt: intimateImage.alt,
-          position: 'center 30%',
+          src: intimate,
+          alt: locale === 'he' ? 'זוג מתחבק ליד גשר עץ וצמחייה' : 'Пара обнимается у деревянного мостика среди зелени',
+          position: '75% center',
         }}
       >
         <Fragment slot="title">{t('intimateTitle')}</Fragment>
@@ -71,11 +78,7 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
 
       <ServiceCard
         href={link('/services/personal-photography')}
-        image={{
-          src: '~/assets/images/services/personal-hero.jpg',
-          alt: t('personalAlt'),
-          position: 'center 15%',
-        }}
+        image={{ src: personal.image, alt: personal.alt, position: 'right center' }}
       >
         <Fragment slot="title"> {t('personalTitle')} </Fragment>
 
@@ -84,39 +87,26 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
 
       <ServiceCard
         href={link('/services/pregnancy-photography')}
-        image={{
-          src: '~/assets/images/services/pregnancy-hero.jpg',
-          alt: t('pregnancyAlt'),
-        }}
+        image={{ src: pregnancy.image, alt: pregnancy.alt, position: 'center 10%' }}
       >
         <Fragment slot="title"> {t('pregnancyTitle')} </Fragment>
 
         <Fragment slot="subtitle"> {t('pregnancyDescription')} </Fragment>
       </ServiceCard>
 
-      <ServiceCard
-        href={link('/services/family-photography')}
-        image={{
-          src: '~/assets/family_gallery/צילומי_משפחה_במרכז_בטבע.jpg',
-          alt: t('familyAlt'),
-          position: '85% center',
-        }}
-      >
-        <Fragment slot="title"> {t('familyTitle')} </Fragment>
+      <!-- Keep the limited set of published children's portraits on the detail pages. -->
+      <div class="grid content-start gap-6">
+        <ServiceCard href={link('/services/family-photography')}>
+          <Fragment slot="title"> {t('familyTitle')} </Fragment>
 
-        <Fragment slot="subtitle"> {t('familyDescription')} </Fragment>
-      </ServiceCard>
+          <Fragment slot="subtitle"> {t('familyDescription')} </Fragment>
+        </ServiceCard>
 
-      <ServiceCard
-        href={link('/services/first-year-photography')}
-        image={{
-          src: '~/assets/images/pricing/first_year_pricing.jpg',
-          alt: t('firstYearAlt'),
-        }}
-      >
-        <Fragment slot="title">{t('firstYearTitle')}</Fragment>
-        <Fragment slot="subtitle"> {t('firstYearDescription')} </Fragment>
-      </ServiceCard>
+        <ServiceCard href={link('/services/first-year-photography')}>
+          <Fragment slot="title">{t('firstYearTitle')}</Fragment>
+          <Fragment slot="subtitle"> {t('firstYearDescription')} </Fragment>
+        </ServiceCard>
+      </div>
     </div>
   </section>
 </Layout>

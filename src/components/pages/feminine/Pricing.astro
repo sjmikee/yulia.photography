@@ -1,4 +1,5 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
@@ -15,7 +16,12 @@ const {
   whatsapp: feminineWhatsApp,
   cards: femininePricingCards,
 } = getFeminine(locale);
-const { images, featured: feminineFeaturedImages } = getFeminineGallery(locale);
+const { images } = getFeminineGallery(locale);
+const feminineFeaturedImages = selectPhotos(images, [
+  'בחורה_ליד_מסגרת_עץ_שחור_לבן_פורטר_בוק_אישי_צילום_תדמית.jpg',
+  'Hela-97.jpg',
+  'בחורה_יושבת_ביער_על_ספסל_עץ_אור_שמש_נכנס_בין_העצים_בוק_אישי.jpg',
+]);
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
@@ -128,7 +134,7 @@ const breadcrumbs = [
     <h2 class="mb-4 text-3xl font-bold">{t('galleryTitle')}</h2>
     <div class="grid gap-5 sm:grid-cols-3">
       {
-        feminineFeaturedImages.map(({ image, alt }) => (
+        feminineFeaturedImages.map(({ image, alt }, index) => (
           <figure>
             <Image
               src={image}
@@ -136,7 +142,10 @@ const breadcrumbs = [
               widths={[320, 480, 640]}
               sizes="(min-width: 1024px) 310px, (min-width: 640px) 30vw, 92vw"
               loading="lazy"
-              class="aspect-[4/5] w-full rounded-2xl object-cover"
+              class:list={[
+                'aspect-[4/5] w-full rounded-2xl object-cover',
+                { 'object-top': index === 0, 'object-[75%_center]': index === 2 },
+              ]}
             />
           </figure>
         ))

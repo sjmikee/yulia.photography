@@ -24,7 +24,15 @@ import Steps from '~/components/widgets/Steps.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 
 import { getPregnancyGalleryImages, pregnancyGallerySelection } from '~/lib/pregnancy-gallery';
-const cover = getPregnancyGalleryImages(locale)[pregnancyGallerySelection.indexOf('rotem&bar-3.jpg')];
+const gallery = getPregnancyGalleryImages(locale);
+const stepsPhoto = gallery[pregnancyGallerySelection.indexOf('Inbal-17.jpg')];
+if (!stepsPhoto) throw new Error('Missing pregnancy steps photograph');
+const stepsImage = {
+  src: '~/assets/pregnancy_gallery/Inbal-17.jpg',
+  alt: stepsPhoto.alt,
+  objectPosition: '85% center',
+};
+const cover = gallery[pregnancyGallerySelection.indexOf('rotem&bar-3.jpg')];
 if (!cover) throw new Error('Missing pregnancy pricing photograph');
 
 const metadata = {
@@ -170,7 +178,7 @@ const breadcrumbs = [
         icon: 'tabler:number-8',
       },
     ]}
-    image={{ src: '~/assets/images/pricing/pregnancy_pricing.jpg', alt: t('stepsImageAlt') }}
+    image={stepsImage}
   />
 
   <!-- FAQs Widget ******************* -->

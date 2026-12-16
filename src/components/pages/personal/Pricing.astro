@@ -1,4 +1,5 @@
 ---
+import { selectPhotos } from '~/lib/select-photos';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { personalMessages } from '~/i18n/personal';
@@ -15,7 +16,11 @@ const {
 } = getPersonal(locale);
 const personalGalleryImages = getPersonalGalleryImages(locale);
 const hero = personalGalleryImages[0];
-const personalFeaturedImages = personalGalleryImages.slice(0, 3);
+const personalFeaturedImages = selectPhotos(personalGalleryImages, [
+  'אור_שמש_נופל_על_בחורה_שעומדת_בתוך_מבנה_האור_עובר_דרך_תריסים_צילום_תדמית.jpg',
+  'בחור_עומד ליד_קיר_עץ_צילומים_אישיים.jpg',
+  'בחורה_עם_משקםי_שמש_מציצה_מתוך_צמיג_ישן_של_מכונית_בוק.jpg',
+]);
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import PricingHero from '~/components/photoshoots/PricingHero.astro';

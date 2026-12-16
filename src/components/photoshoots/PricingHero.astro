@@ -7,16 +7,20 @@ import HeroText from '~/components/widgets/HeroText.astro';
 interface Props extends ComponentProps<typeof HeroText> {
   photo: { image: ImageMetadata; alt: string };
   focus?: string;
+  portrait?: boolean;
 }
-const { photo, focus = 'center', ...intro } = Astro.props;
+const { photo, portrait, focus = 'center', ...intro } = Astro.props;
 ---
 
 <div class="pricing-hero">
   <Image
+    class:list={{ portrait }}
     src={photo.image}
     alt={photo.alt}
     widths={[360, 540, 720, 900, 1080]}
-    sizes="(min-width: 1152px) 486px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)"
+    sizes={portrait
+      ? '(min-width: 768px) 342px, 214px'
+      : '(min-width: 1152px) 486px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)'}
     loading="eager"
     fetchpriority="high"
     style={{ objectPosition: focus }}
@@ -42,6 +46,18 @@ const { photo, focus = 'center', ...intro } = Astro.props;
     aspect-ratio: 3 / 2;
     object-fit: cover;
     border-radius: var(--site-radius-image, 6px);
+  }
+  img.portrait {
+    aspect-ratio: 2 / 3;
+    max-height: 32rem;
+    width: auto;
+    max-width: 100%;
+    justify-self: center;
+  }
+  @media (max-width: 767px) {
+    img.portrait {
+      height: 20rem;
+    }
   }
   :global(main) .pricing-hero :global(.page-introduction) {
     padding: 0;
