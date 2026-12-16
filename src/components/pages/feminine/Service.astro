@@ -1,4 +1,5 @@
 ---
+import '~/assets/styles/editorial.css';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { feminineMessages } from '~/i18n/feminine';
@@ -48,15 +49,14 @@ const breadcrumbs = [
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={feminineService} />
-  <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:gap-12 md:py-12">
+  <section class="studio-hero" data-editorial>
     <div>
-      <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-      <h1 class="mb-5 text-4xl font-bold leading-tight md:text-5xl">
+      <p class="studio-kicker">{t('byline')}</p>
+      <h1 class="mb-5">
         {t('heroTitle')}<br /><span class="text-accent">{t('heroAccent')}</span>
       </h1>
-      <p class="mb-5 text-xl leading-relaxed">{t('heroIntro')}</p>
+      <p class="mb-4 leading-relaxed">{t('heroIntro')}</p>
       <p class="mb-6">
-        {t('guidanceIntro')}
         <strong>{t('startingPricePrefix')}{femininePackages[0].price} {t('currency')}</strong>
       </p>
       <div class="flex flex-wrap gap-3">
@@ -65,6 +65,7 @@ const breadcrumbs = [
         >
         <Button class="w-full" href={link('/gallery/feminine')}>{t('galleryAction')}</Button>
       </div>
+      <p class="mt-4">{t('guidanceIntro')}</p>
       <p class="mt-5">
         <a href={link('/pricing/feminine')} class="underline underline-offset-4">{t('pricingAction')}</a>
       </p>
@@ -76,7 +77,7 @@ const breadcrumbs = [
       sizes="(min-width: 768px) 50vw, 100vw"
       loading="eager"
       fetchpriority="high"
-      class="aspect-[4/5] w-full rounded-2xl object-cover"
+      class="studio-photo"
     />
   </section>
   <Breadcrumbs
