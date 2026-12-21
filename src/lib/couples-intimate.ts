@@ -19,7 +19,7 @@ export const intimatePackageFacts = [
 export const intimatePackages: PhotoshootPackage[] = [
   {
     id: 'basic',
-    title: 'חבילת בסיס',
+    title: 'חבילת היכרות',
     price: PRICES['זוגיות-אינטימי'][1],
     duration: '45 דקות',
     photos: `לפחות ${intimatePackageFacts[0].photosFrom}–${intimatePackageFacts[0].photosTo}`,
@@ -122,7 +122,7 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
   const whatsapp = (message = 'Здравствуйте, Юлия! Хотим узнать об интимной фотосессии для пары и свободных датах.') =>
     intimateWhatsApp(message);
   const copy = [
-    { title: 'Базовый', duration: '45 минут', fit: 'Небольшая коллекция взглядов и моментов близости', extra: '' },
+    { title: 'Знакомство', duration: '45 минут', fit: 'Небольшая коллекция взглядов и моментов близости', extra: '' },
     {
       title: 'Классический',
       duration: 'Полтора часа',

@@ -20,7 +20,7 @@ export const couplesPackageFacts = [
 export const couplesPackages: PhotoshootPackage[] = [
   {
     id: 'basic',
-    title: 'חבילת בסיס',
+    title: 'חבילת היכרות',
     price: PRICES['זוגיות'][1],
     duration: '45 דקות',
     photos: `לפחות ${couplesPackageFacts[0].photosFrom}–${couplesPackageFacts[0].photosTo}`,
@@ -120,7 +120,7 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
   const whatsapp = (message = 'Здравствуйте, Юлия! Хотим узнать о фотосессии для пары и свободных датах.') =>
     couplesWhatsApp(message);
   const copy = [
-    { title: 'Базовый', duration: '45 минут', fit: 'Короткая съёмка на память о вас двоих', extra: '' },
+    { title: 'Знакомство', duration: '45 минут', fit: 'Короткая съёмка на память о вас двоих', extra: '' },
     {
       title: 'Классический',
       duration: 'Полтора часа',

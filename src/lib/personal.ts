@@ -20,7 +20,7 @@ export const personalPackageFacts = [
 export const personalPackages: PhotoshootPackage[] = [
   {
     id: 'basic',
-    title: 'חבילת בסיס',
+    title: 'חבילת היכרות',
     price: PRICES['בוק-אישי'][1],
     duration: '45 דקות',
     photos: `לפחות ${personalPackageFacts[0].photosFrom}–${personalPackageFacts[0].photosTo}`,
@@ -120,7 +120,7 @@ export function getPersonal(locale: import('~/i18n/routes').Locale) {
   const whatsapp = (message = 'Здравствуйте, Юлия! Хочу узнать об индивидуальной фотосессии и свободных датах.') =>
     personalWhatsApp(message);
   const copy = [
-    { title: 'Базовый', duration: '45 минут', fit: 'Короткая съёмка для себя или новых фото профиля', extra: '' },
+    { title: 'Знакомство', duration: '45 минут', fit: 'Короткая съёмка для себя или новых фото профиля', extra: '' },
     {
       title: 'Классический',
       duration: 'Полтора часа',

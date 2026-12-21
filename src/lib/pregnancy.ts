@@ -22,7 +22,7 @@ export const pregnancyPackageFacts = [
 export const pregnancyPackages: PhotoshootPackage[] = [
   {
     id: 'basic',
-    title: 'חבילת בסיס',
+    title: 'חבילת היכרות',
     price: PRICES['הריון'][1],
     duration: '45 דקות',
     photos: `לפחות ${pregnancyPackageFacts[0].photosFrom}–${pregnancyPackageFacts[0].photosTo}`,
@@ -109,7 +109,12 @@ export function getPregnancy(locale: Locale) {
   const whatsapp = (message = 'Здравствуйте, Юлия! Хочу узнать о съёмке беременности и свободных датах.') =>
     `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
   const copy = [
-    { title: 'Базовый', duration: '45 минут', fit: 'Небольшая коллекция памятных кадров в спокойном темпе', extra: '' },
+    {
+      title: 'Знакомство',
+      duration: '45 минут',
+      fit: 'Небольшая коллекция памятных кадров в спокойном темпе',
+      extra: '',
+    },
     {
       title: 'Классический',
       duration: 'Полтора часа',

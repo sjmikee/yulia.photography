@@ -25,6 +25,11 @@ import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 
 import { getPregnancyGalleryImages, pregnancyGallerySelection } from '~/lib/pregnancy-gallery';
 const gallery = getPregnancyGalleryImages(locale);
+const packagePhotos = ['Zehava&Idan-58.jpg', 'rotem&bar-50.jpg', 'Inbal-18.jpg'].map((filename) => {
+  const photo = gallery[pregnancyGallerySelection.indexOf(filename)];
+  if (!photo) throw new Error(`Missing pregnancy package photograph: ${filename}`);
+  return photo;
+});
 const stepsPhoto = gallery[pregnancyGallerySelection.indexOf('Inbal-17.jpg')];
 if (!stepsPhoto) throw new Error('Missing pregnancy steps photograph');
 const stepsImage = {
@@ -81,7 +86,12 @@ const breadcrumbs = [
     <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
     <p class="mb-4 text-center text-sm">{t('durationNote')}</p>
 
-    <PricingCards fees={t('extrasBody', pregnancyChildSupplement)} prices={pregnancyPricingCards} />
+    <PricingCards
+      photos={packagePhotos}
+      focus={['60% 50%', '50% 32%', '50% 45%']}
+      fees={t('extrasBody', pregnancyChildSupplement)}
+      prices={pregnancyPricingCards}
+    />
   </section>
   <ClientReview reviewer="zehava" />
 
