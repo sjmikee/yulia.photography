@@ -1,4 +1,5 @@
 ---
+import FaqItem from './FaqItem.astro';
 import type { Faqs as Props } from '~/types';
 const { title = '', subtitle = '', items = [], id } = Astro.props;
 ---
@@ -7,20 +8,10 @@ const { title = '', subtitle = '', items = [], id } = Astro.props;
   <div class="faq-introduction"><h2 set:html={title} />{subtitle && <p set:html={subtitle} />}</div>
   <div class="faq-list">
     {
-      items.map(({ title: question, description }) => (
-        <details>
-          <>
-            <summary>
-              <>
-                <span set:html={question} />
-                <span class="faq-symbol" aria-hidden="true">
-                  +
-                </span>
-              </>
-            </summary>
-            <div class="faq-answer" set:html={description} />
-          </>
-        </details>
+      items.map(({ title: question = '', description }) => (
+        <FaqItem question={question}>
+          <div class="faq-answer" set:html={description} />
+        </FaqItem>
       ))
     }
   </div>
@@ -43,34 +34,15 @@ const { title = '', subtitle = '', items = [], id } = Astro.props;
     color: var(--aw-color-text-muted);
     line-height: 1.8;
   }
-  details {
+  .faq-list > :global(details) {
     border-bottom: 1px solid var(--site-border, #d8ddda);
   }
-  details:first-child {
+  .faq-list > :global(details:first-child) {
     border-top: 1px solid var(--site-border, #d8ddda);
   }
-  summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1.5rem;
+  .faq-list :global(summary) {
     padding: 1.25rem 0;
-    cursor: pointer;
-    list-style: none;
     font-weight: 500;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  .faq-symbol {
-    color: var(--aw-color-accent);
-    font-size: 1.4rem;
-    font-weight: 400;
-    flex-shrink: 0;
-  }
-  details[open] .faq-symbol {
-    color: var(--aw-color-accent);
-    transform: rotate(45deg);
   }
   .faq-answer {
     padding: 0 0 1.5rem;

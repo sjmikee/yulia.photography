@@ -1,0 +1,85 @@
+---
+interface Props {
+  question: string;
+  open?: boolean;
+  class?: string;
+  summaryClass?: string;
+}
+
+const { question, open, class: className, summaryClass } = Astro.props;
+---
+
+<details class={className} open={open} data-faq-item>
+  <summary class={summaryClass}>
+    <span set:html={question} />
+    <span class="faq-symbol" aria-hidden="true">+</span>
+  </summary>
+  <div class="faq-content"><slot /></div>
+</details>
+
+<style>
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-symbol {
+    color: var(--aw-color-accent);
+    font-size: 1.4rem;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+  details[open]:not([data-closing]) .faq-symbol {
+    transform: rotate(45deg);
+  }
+  .faq-content {
+    display: flow-root;
+    overflow: clip;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-symbol {
+      transition: transform 260ms ease-in-out;
+    }
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    const summary = event.target.closest('details[data-faq-item] > summary');
+    const item = summary?.parentElement;
+    const content = summary?.nextElementSibling;
+    if (!(item instanceof HTMLDetailsElement) || !content || reducedMotion.matches) return;
+
+    event.preventDefault();
+    const closing = item.open && !item.hasAttribute('data-closing');
+    item.toggleAttribute('data-closing', closing);
+
+    // Keep native details open until collapse finishes, even when taps reverse direction.
+    const active = content.getAnimations()[0];
+    if (active) {
+      active.reverse();
+      return;
+    }
+
+    item.open = true;
+    const expanded = { height: content.getBoundingClientRect().height + 'px', opacity: 1 };
+    const collapsed = { height: '0px', opacity: 0 };
+    const animation = content.animate(closing ? [expanded, collapsed] : [collapsed, expanded], {
+      duration: 260,
+      easing: 'ease-in-out',
+    });
+    animation.onfinish = () => {
+      item.open = !item.hasAttribute('data-closing');
+      item.removeAttribute('data-closing');
+    };
+  });
+</script>

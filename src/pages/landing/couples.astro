@@ -1,4 +1,5 @@
 ---
+import FaqItem from '~/components/widgets/FaqItem.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { couplesPackages } from '~/lib/couples';
 import RichSeo from "~/components/common/RichSeo.astro";
@@ -237,49 +238,43 @@ const metadata = {
     <section class="bg-gray-50 py-16 px-6" id="faq">
       <h2 class="text-3xl font-bold text-center mb-10">שאלות נפוצות</h2>
       <div class="max-w-4xl mx-auto space-y-6 text-lg">
-        <details class="p-4 bg-white rounded-lg shadow" open>
-          <summary class="font-semibold cursor-pointer">כמה עולה סשן צילומי זוגיות במרכז?</summary>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="כמה עולה סשן צילומי זוגיות במרכז?" open>
           <p class="mt-2">
             מחיר סשן צילומי זוגיות במרכז <strong>מתחיל מ־{couplesPackages[0].price} ₪</strong>,
             וכולל גלריה דיגיטלית עם תמונות ערוכות. ניתן לשדרג לצילומי זוגיות אינטימיים או להוסיף אלבום מודפס.
           </p>
-        </details>
-        <details class="p-4 bg-white rounded-lg shadow">
-            <summary class="font-semibold cursor-pointer">מה אם אנחנו לא יודעים איך להצטלם?</summary>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מה אם אנחנו לא יודעים איך להצטלם?">
             <p class="mt-2">
                 זה ממש בסדר – רוב הזוגות שמגיעים אליי לא דוגמנים ולא רגילים לעמוד מול מצלמה 😊  
                 אני נותנת לכם כיוון, ואתם מביאים את הדינמיקה שלכם — הליכה משותפת, מבט מוכר וצחוק שרק שניכם מבינים.
                 אחרי כמה דקות האווירה משתחררת לגמרי, ואתם מרגישים טבעיים – וזה מה שהופך את התמונות לכל כך אמיתיות ומרגשות.
             </p>
-        </details>
-        <details class="p-4 bg-white rounded-lg shadow">
-          <summary class="font-semibold cursor-pointer">אפשר לבחור צילומי זוגיות אינטימיים?</summary>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="אפשר לבחור צילומי זוגיות אינטימיים?">
           <p class="mt-2">
             בהחלט! אני מציעה גם <strong>צילומי זוגיות אינטימיים</strong>, עם דיסקרטיות מלאה,
             באווירה רגועה ובטוחה שתאפשר לכם להרגיש בנוח מול המצלמה.
           </p>
-        </details>
-        <details class="p-4 bg-white rounded-lg shadow">
-          <summary class="font-semibold cursor-pointer">כמה זמן נמשך הסשן?</summary>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="כמה זמן נמשך הסשן?">
           <p class="mt-2">
             סשן סטנדרטי נמשך כשעה עד שעה וחצי. צילומי זוגיות אינטימיים עשויים לקחת מעט יותר זמן,
             תלוי באווירה ובנוחות שלכם.
           </p>
-        </details>
-        <details class="p-4 bg-white rounded-lg shadow">
-          <summary class="font-semibold cursor-pointer">מה כדאי ללבוש?</summary>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מה כדאי ללבוש?">
           <p class="mt-2">
             מומלץ לבחור בגדים נוחים בצבעים שמתאימים אחד לשני,
             בלי הדפסים גדולים שיסיחו את הדעת. חשוב שתאהבו את מה שאתם לובשים ותרגישו בנוח.
           </p>
-        </details>
-        <details class="p-4 bg-white rounded-lg shadow">
-          <summary class="font-semibold cursor-pointer">מתי מקבלים את התמונות?</summary>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מתי מקבלים את התמונות?">
           <p class="mt-2">
             הגלריה הדיגיטלית נמסרת עד 14 ימי עסקים – לרוב אפילו מהר יותר,
             כדי שתוכלו לשתף את הרגעים המיוחדים שלכם כמה שיותר מהר.
           </p>
-        </details>
+        </FaqItem>
       </div>
     </section>
 <!-- הצעה מיוחדת -->
