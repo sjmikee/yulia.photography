@@ -54,13 +54,8 @@ export const couplesPricingCards: Price[] = [...couplesPackages].reverse().map((
   highlight: `${p.photos} תמונות בעריכה מוקפדת ומלאה`,
   hasRibbon: p.id === 'classic',
   ribbonTitle: 'מומלצת',
-  items: [
-    { description: `משך צילום משוער: ${p.duration}` },
-    { description: 'הכוונה מלאה לפני הצילום וטיפים ללבוש' },
-    { description: 'ליווי והכוונה לאורך הסשן, בקצב שלכם' },
-    { description: 'גלריה דיגיטלית באיכות גבוהה להורדה' },
-    ...(p.extra ? [{ description: p.extra }] : []),
-  ],
+  period: p.duration,
+  description: p.extra,
   callToAction: {
     text: 'לבדיקת תאריך בוואטסאפ',
     href: couplesWhatsApp(`היי יוליה, נשמח לשמוע על צילומי זוגיות — ${p.title}, ולבדוק תאריך.`),
@@ -152,13 +147,8 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
     highlight: `${p.photos} фотографий в полной тщательной обработке`,
     hasRibbon: p.id === 'classic',
     ribbonTitle: 'Рекомендую',
-    items: [
-      { description: `Примерная продолжительность: ${p.duration}` },
-      { description: 'Подготовка к съёмке и рекомендации по одежде' },
-      { description: 'Подсказки в течение всей съёмки, в вашем темпе' },
-      { description: 'Онлайн-галерея для скачивания в высоком качестве' },
-      ...(p.extra ? [{ description: p.extra }] : []),
-    ],
+    period: p.duration,
+    description: p.extra,
     callToAction: {
       text: 'Узнать даты в WhatsApp',
       href: whatsapp(`Здравствуйте, Юлия! Интересует фотосессия для пары, пакет «${p.title}». Какие даты свободны?`),

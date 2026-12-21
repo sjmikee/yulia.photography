@@ -58,12 +58,8 @@ export const femininePricingCards: Price[] = [...femininePackages]
     price: p.price,
     hasRibbon: p.id === 'classic',
     ribbonTitle: 'הכי משתלם',
-    items: [
-      { description: `משך צילום משוער: ${p.duration}`, classes: { description: 'text-sm' } },
-      { description: 'הכוונה לפני הצילום וטיפים ללבוש' },
-      { description: 'גלריה דיגיטלית באיכות גבוהה להורדה' },
-      ...(p.extra ? [{ description: p.extra }] : []),
-    ],
+    period: p.duration,
+    description: p.extra,
     callToAction: {
       text: `לבדיקת תאריך — ${p.title}`,
       href: feminineWhatsApp(`היי יוליה, אשמח לפרטים ולבדיקת תאריך לצילומי נשיות — ${p.title}.`),
@@ -151,12 +147,8 @@ export function getFeminine(locale: Locale) {
       price: p.price,
       hasRibbon: p.id === 'classic',
       ribbonTitle: 'Выгодно',
-      items: [
-        { description: `Примерная продолжительность: ${p.duration}`, classes: { description: 'text-sm' } },
-        { description: 'Подготовка к съёмке и рекомендации по одежде' },
-        { description: 'Онлайн-галерея для скачивания в высоком качестве' },
-        ...(p.extra ? [{ description: p.extra }] : []),
-      ],
+      period: p.duration,
+      description: p.extra,
       callToAction: {
         text: `Узнать даты — ${p.title}`,
         href: whatsapp(
