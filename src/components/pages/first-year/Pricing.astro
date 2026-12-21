@@ -1,9 +1,11 @@
 ---
+import { ui } from '~/i18n/ui';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { firstYearMessages } from '~/i18n/first-year';
 import { FIRST_YEAR_PRICE_KEY, firstYearWhatsApp } from '~/lib/first-year';
 const locale = localeFromPath(Astro.url.pathname);
+const labels = ui(locale);
 const t = firstYearMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 import Layout from '~/layouts/PageLayout.astro';
@@ -82,6 +84,7 @@ const breadcrumbs = [
   <!-- Pricing Widget ******************* -->
 
   <Prices
+    fees={labels.outdoorRental}
     id="packages"
     title={t('packagesTitle')}
     subtitle=""
@@ -89,26 +92,11 @@ const breadcrumbs = [
     prices={[
       {
         title: t('premiumName'),
-        subtitle: t('premiumSubtitle'),
+        subtitle: t('premiumPeriod'),
         price: PRICES[session_type][3],
-        period: t('premiumPeriod'),
-        items: [
-          {
-            description: t('premiumPreparation'),
-          },
-          {
-            description: t('premiumDuration'),
-          },
-          {
-            description: t('premiumOutfits'),
-          },
-          {
-            description: t('premiumPhotos'),
-          },
-          {
-            description: t('premiumGallery'),
-          },
-        ],
+        period: t('premiumDuration'),
+        highlight: t('premiumPhotos'),
+        description: t('premiumOutfits'),
         callToAction: {
           target: '_blank',
           text: t('premiumAction'),
@@ -117,23 +105,10 @@ const breadcrumbs = [
       },
       {
         title: t('classicName'),
-        subtitle: t('classicSubtitle'),
+        subtitle: t('classicPeriod'),
         price: PRICES[session_type][2],
-        period: t('classicPeriod'),
-        items: [
-          {
-            description: t('classicPreparation'),
-          },
-          {
-            description: t('classicDuration'),
-          },
-          {
-            description: t('classicPhotos'),
-          },
-          {
-            description: t('classicGallery'),
-          },
-        ],
+        period: t('classicDuration'),
+        highlight: t('classicPhotos'),
         callToAction: {
           target: '_blank',
           text: t('classicAction'),
@@ -144,23 +119,10 @@ const breadcrumbs = [
       },
       {
         title: t('basicName'),
-        subtitle: t('basicSubtitle'),
+        subtitle: t('basicPeriod'),
         price: PRICES[session_type][1],
-        period: t('basicPeriod'),
-        items: [
-          {
-            description: t('basicPreparation'),
-          },
-          {
-            description: t('basicDuration'),
-          },
-          {
-            description: t('basicPhotos'),
-          },
-          {
-            description: t('basicGallery'),
-          },
-        ],
+        period: t('basicDuration'),
+        highlight: t('basicPhotos'),
         callToAction: {
           target: '_blank',
           text: t('basicAction'),

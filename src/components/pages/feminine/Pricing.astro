@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/i18n/ui';
 import { selectPhotos } from '~/lib/select-photos';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
@@ -7,6 +8,7 @@ import { feminineMessages } from '~/i18n/feminine';
 import { getFeminine } from '~/lib/feminine';
 import { getFeminineGallery } from '~/lib/feminine-gallery';
 const locale = localeFromPath(Astro.url.pathname);
+const labels = ui(locale);
 const t = feminineMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -22,7 +24,6 @@ const feminineFeaturedImages = selectPhotos(images, [
   'Hela-97.jpg',
   'בחורה_יושבת_ביער_על_ספסל_עץ_אור_שמש_נכנס_בין_העצים_בוק_אישי.jpg',
 ]);
-import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
@@ -79,9 +80,13 @@ const breadcrumbs = [
   <Journey journey={feminineJourney} current="pricing" />
   <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 py-12">
     <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
-    <p class="mb-8 text-center">{t('packagesNote')}</p>
 
-    <PricingCards prices={femininePricingCards} />
+    <PricingCards
+      fees={labels.outdoorRental}
+      focus={['50% 10%', '50% 15%', '50% 35%']}
+      photos={feminineFeaturedImages}
+      prices={femininePricingCards}
+    />
   </section>
   <ClientReview
     reviewer="hila"
@@ -132,25 +137,6 @@ const breadcrumbs = [
   </section>
   <section class="mx-auto max-w-5xl px-4 py-10">
     <h2 class="mb-4 text-3xl font-bold">{t('galleryTitle')}</h2>
-    <div class="grid gap-5 sm:grid-cols-3">
-      {
-        feminineFeaturedImages.map(({ image, alt }, index) => (
-          <figure>
-            <Image
-              src={image}
-              alt={alt}
-              widths={[320, 480, 640]}
-              sizes="(min-width: 1024px) 310px, (min-width: 640px) 30vw, 92vw"
-              loading="lazy"
-              class:list={[
-                'aspect-[4/5] w-full rounded-2xl object-cover',
-                { 'object-top': index === 0, 'object-[75%_center]': index === 2 },
-              ]}
-            />
-          </figure>
-        ))
-      }
-    </div>
     <p class="mt-6">
       <a class="font-semibold underline" href={link('/gallery/feminine')}>{t('allGalleryLink')}</a> · <a
         class="underline"

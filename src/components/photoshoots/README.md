@@ -7,7 +7,7 @@ Keep photoshoot-specific wording, links, package data and schema offers in `src/
 - `Gallery`: takes an ordered array of `{ image: ImageMetadata, alt: string }`. Load and validate the image manifest in the photoshoot data module. Each instance manages its own lightbox and cleanup.
 - `ImageSection`: takes an image, alt text and `imageFirst`; write rich page-specific content in its default slot.
 
-Use `ui/PricingCards.astro` for cards inside an existing section, or the existing `widgets/Pricing.astro` when a heading and section wrapper are also needed. Both use the same renderer and `Price` type. Optional `id` supports comparison links; `highlight` emphasizes photo quantities; `hasRibbon` and `ribbonTitle` identify the featured package. A period is optional. Supply cards in the desired display order without reordering the underlying package data.
+Use `ui/PricingCards.astro` inside an existing section, or `widgets/Pricing.astro` for a heading and wrapper. Both render `Price` entries in the supplied order. Use `highlight` for edited photo quantities, `period` for duration, `subtitle` for whom the package suits and `description` for tier-specific extras. Keep shared inclusions and fees in the localized `inclusions` and `fees` props. Preserve the featured package with `hasRibbon` and `ribbonTitle`. When a page has three unique showcase images, move them into `photos` in display order and set crop positions with `focus`. Otherwise omit both props.
 
 The existing HeroText, FAQs, Steps and Breadcrumbs components remain available for page composition. Keep editorial prose in pages; do not duplicate layout, lightbox or schema logic for each photoshoot.
 

@@ -19,7 +19,7 @@ export const intimatePackageFacts = [
 export const intimatePackages: PhotoshootPackage[] = [
   {
     id: 'basic',
-    title: 'חבילת בסיס',
+    title: 'חבילת היכרות',
     price: PRICES['זוגיות-אינטימי'][1],
     duration: '45 דקות',
     photos: `לפחות ${intimatePackageFacts[0].photosFrom}–${intimatePackageFacts[0].photosTo}`,
@@ -53,13 +53,8 @@ export const intimatePricingCards: Price[] = [...intimatePackages].reverse().map
   highlight: `${p.photos} תמונות בעריכה מוקפדת ומלאה`,
   hasRibbon: p.id === 'classic',
   ribbonTitle: 'מומלצת',
-  items: [
-    { description: `משך צילום משוער: ${p.duration}` },
-    { description: 'הכוונה מלאה לפני הצילום וטיפים ללבוש' },
-    { description: 'ליווי והכוונה לאורך הסשן, בקצב שלכם' },
-    { description: 'גלריה דיגיטלית פרטית באיכות גבוהה להורדה' },
-    ...(p.extra ? [{ description: p.extra }] : []),
-  ],
+  period: p.duration,
+  description: p.extra,
   callToAction: {
     text: 'לבדיקת התאמה בוואטסאפ',
     href: intimateWhatsApp(`היי יוליה, נשמח לשמוע על צילומי זוגיות אינטימיים — ${p.title}, ולבדוק תאריך.`),
@@ -127,7 +122,7 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
   const whatsapp = (message = 'Здравствуйте, Юлия! Хотим узнать об интимной фотосессии для пары и свободных датах.') =>
     intimateWhatsApp(message);
   const copy = [
-    { title: 'Базовый', duration: '45 минут', fit: 'Небольшая коллекция взглядов и моментов близости', extra: '' },
+    { title: 'Знакомство', duration: '45 минут', fit: 'Небольшая коллекция взглядов и моментов близости', extra: '' },
     {
       title: 'Классический',
       duration: 'Полтора часа',
@@ -154,13 +149,8 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
     highlight: `${p.photos} фотографий в полной тщательной обработке`,
     hasRibbon: p.id === 'classic',
     ribbonTitle: 'Рекомендую',
-    items: [
-      { description: `Примерная продолжительность: ${p.duration}` },
-      { description: 'Подготовка к съёмке и рекомендации по одежде' },
-      { description: 'Подсказки в течение всей съёмки, в вашем темпе' },
-      { description: 'Приватная онлайн-галерея для скачивания в высоком качестве' },
-      ...(p.extra ? [{ description: p.extra }] : []),
-    ],
+    period: p.duration,
+    description: p.extra,
     callToAction: {
       text: 'Обсудить съёмку в WhatsApp',
       href: whatsapp(
