@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, readdir, access } from 'node:fs/promises';
 import { test } from 'node:test';
 const root = new URL('../dist/client/', import.meta.url);
 let built = true;
@@ -29,6 +29,7 @@ for (const path of [
   'services/couples-photography',
   'pricing/couples',
   'gallery/couples',
+  'gallery/couples-intimate',
   'services/personal-photography',
   'pricing/personal',
   'gallery/solo',
@@ -342,6 +343,59 @@ test(
           assert.doesNotMatch(visible, /[\u0590-\u05ff]/);
         }
       }
+    }
+  }
+);
+
+test(
+  'intimate galleries show the privacy note before the reviewed photos and link to localized offers',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    for (const prefix of ['', 'ru/']) {
+      const route = `${prefix}gallery/couples-intimate`;
+      const html = await read(`${route}/index.html`);
+      const note = html.indexOf('role="note"');
+      assert.ok(note >= 0 && note < html.indexOf('<photoshoot-gallery'));
+      const gallery = html.split('<photoshoot-gallery')[1].split('</photoshoot-gallery>')[0];
+      const ids = [...gallery.matchAll(/href="\/_astro\/Intimate-couples-(\d+)\./g)].map((m) => Number(m[1]));
+      assert.deepEqual(
+        ids.sort((a, b) => a - b),
+        Array.from({ length: 19 }, (_, i) => i + 1)
+      );
+      assert.equal((gallery.match(/<img\b[^>]*alt="[^"]+"/g) ?? []).length, ids.length);
+      for (const page of ['services/intimate-couples-photography', 'pricing/couples-intimate']) {
+        const offer = await read(`${prefix}${page}/index.html`);
+        assert.ok(offer.split('<main')[1].split('</main>')[0].includes(`href="/${route}"`));
+        assert.ok(html.includes(`href="/${prefix}${page}"`));
+      }
+    }
+  }
+);
+
+test(
+  'intimate photos are published only as metadata-free gallery and preview assets',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    const { default: sharp } = await import('sharp');
+    const html = (
+      await Promise.all(
+        [
+          '',
+          'services/',
+          'pricing/',
+          'gallery/couples-intimate/',
+          'services/intimate-couples-photography/',
+          'pricing/couples-intimate/',
+        ].map((route) => read(route + 'index.html'))
+      )
+    ).join('');
+    const referenced = new Set(html.match(/Intimate-couples-\d+\.[\w-]+\.(?:webp|jpg)/g));
+    const published = (await readdir(new URL('_astro/', root))).filter((file) => file.startsWith('Intimate-couples-'));
+    assert.ok(referenced.size > 19);
+    assert.deepEqual(new Set(published), referenced);
+    for (const file of published) {
+      const metadata = await sharp(await readFile(new URL('_astro/' + file, root))).metadata();
+      assert.ok(!metadata.exif && !metadata.iptc && !metadata.xmp, file);
     }
   }
 );

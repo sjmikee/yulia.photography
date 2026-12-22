@@ -1,3 +1,4 @@
+import { readdir, readFile, unlink } from 'node:fs/promises';
 import vercel from '@astrojs/vercel';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -38,6 +39,22 @@ export default defineConfig({
   ],
 
   integrations: [
+    {
+      name: 'private-intimate-originals',
+      hooks: {
+        // Astro emits source JPEGs with embedded metadata alongside the optimized public images.
+        'astro:build:done': async ({ dir }) => {
+          const assets = new URL('_astro/', dir);
+          for (const file of await readdir(assets)) {
+            const match = /^(Intimate-couples-\d+)\.[^.]+\.jpg$/.exec(file);
+            if (!match) continue;
+            const source = path.join(__dirname, 'src/assets/intimate_couples_gallery', match[1] + '.jpg');
+            const output = new URL(file, assets);
+            if ((await readFile(output)).equals(await readFile(source))) await unlink(output);
+          }
+        },
+      },
+    },
     sitemap({ filter: isIndexableSitemapPage }),
     mdx(),
     icon({

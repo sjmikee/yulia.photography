@@ -10,6 +10,7 @@ Implemented on `russian_translation`: language infrastructure plus the pregnancy
 - `/ru/services/couples-photography`
 - `/ru/pricing/couples`
 - `/ru/gallery/couples`
+- `/ru/gallery/couples-intimate`
 - `/ru/services/intimate-couples-photography`
 - `/ru/pricing/couples-intimate`
 - `/ru/services/personal-photography`

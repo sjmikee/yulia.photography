@@ -1,6 +1,6 @@
 ---
 import { ui } from '~/i18n/ui';
-import { selectPhotos } from '~/lib/select-photos';
+import { getIntimatePhotos } from '~/lib/intimate-gallery';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
@@ -17,8 +17,6 @@ const {
   whatsapp: intimateWhatsApp,
   cards: intimatePricingCards,
 } = getIntimate(locale);
-const couplesFeaturedImages = getCouplesSessionImages(locale, 'intimate');
-const hero = couplesFeaturedImages[0];
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import PricingHero from '~/components/photoshoots/PricingHero.astro';
@@ -27,19 +25,7 @@ import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesGalleryImages, getCouplesSessionImages } from '~/lib/couples-gallery';
-// Keep the established pricing URL, title and H1 while improving the buying information.
-import studioPortrait from '~/assets/couples_landing/family_2025-01.jpg';
-const gallery = getCouplesGalleryImages(locale);
-const showcase = [
-  ...selectPhotos(gallery, [
-    'גבר_ואישה_מתחבקים_על_רקע_קיר_לבנים_צילומי_זוגיות.jpg',
-    'זוג_בכיתה_עם_לוח_ירוק_צילומי_זוגיות.jpg',
-  ]),
-  { image: studioPortrait, alt: locale === 'he' ? 'דיוקן זוגי בישיבה' : 'Парный портрет в помещении' },
-];
-const cover = gallery.find((photo) => photo.filename === 'זוג_עומדים_ליד_קיר_לבנים_בקיסריה_צלמת_זוגיות_מומלצת.jpg');
-if (!cover) throw new Error('Missing intimate pricing photograph');
+const [hero, ...showcase] = getIntimatePhotos(locale, [8, 4, 16, 19]);
 
 const metadata = {
   title: t('metaTitle'),
@@ -48,7 +34,7 @@ const metadata = {
   openGraph: {
     images: [
       {
-        url: `~/assets/couples_gallery/${hero.filename}`,
+        url: `~/assets/intimate_couples_gallery/${hero.filename}`,
         width: hero.image.width,
         height: hero.image.height,
         alt: hero.alt,
@@ -66,8 +52,7 @@ const breadcrumbs = [
   <ServiceSchema service={intimateService} />
   <LeadTracking service="couples_intimate">
     <PricingHero
-      photo={cover}
-      focus="50% 40%"
+      photo={hero}
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', intimatePackages[0].price)}
@@ -98,7 +83,7 @@ const breadcrumbs = [
 
       <PricingCards
         inclusions={labels.intimateIncluded}
-        focus={['50% 16%', '50% 22%', '50% 25%']}
+        focus={['center', 'center', 'center']}
         photos={showcase}
         prices={intimatePricingCards}
       />
@@ -147,7 +132,7 @@ const breadcrumbs = [
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
       <p>
-        <a class="font-semibold underline" href={link('/gallery/couples')}>{t('galleryLink')}</a> · <a
+        <a class="font-semibold underline" href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a> · <a
           class="underline"
           href={link('/about')}>{t('aboutLink')}</a
         >

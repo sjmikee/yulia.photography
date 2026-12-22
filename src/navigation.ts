@@ -43,6 +43,7 @@ export const headerData = {
           text: 'צילומי זוגיות',
           href: getPermalink('/gallery/couples'),
         },
+        { text: 'צילומי זוגיות אינטימיים', href: getPermalink('/gallery/couples-intimate') },
         {
           text: 'צילומים אישיים',
           href: getPermalink('/gallery/solo'),
@@ -143,6 +144,7 @@ export const footerData = {
       title: 'גלריה',
       links: [
         { text: 'צילומי זוגיות', href: getPermalink('/gallery/couples') },
+        { text: 'צילומי זוגיות אינטימיים', href: getPermalink('/gallery/couples-intimate') },
         { text: 'צילומים אישיים', href: getPermalink('/gallery/solo') },
         { text: 'צילומי נשיות', href: getPermalink('/gallery/feminine') },
         { text: 'צילומי הריון', href: getPermalink('/gallery/pregnancy') },

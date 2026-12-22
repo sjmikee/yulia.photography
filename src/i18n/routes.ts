@@ -31,6 +31,7 @@ export const translatedRoutes = {
   couplesPricing: '/pricing/couples',
   couplesGallery: '/gallery/couples',
   intimateService: '/services/intimate-couples-photography',
+  intimateGallery: '/gallery/couples-intimate',
   intimatePricing: '/pricing/couples-intimate',
   personalService: '/services/personal-photography',
   personalPricing: '/pricing/personal',

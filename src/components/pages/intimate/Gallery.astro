@@ -1,0 +1,58 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import Gallery from '~/components/photoshoots/Gallery.astro';
+import Journey from '~/components/photoshoots/Journey.astro';
+import Button from '~/components/ui/Button.astro';
+import { localeFromPath, translatedPath } from '~/i18n/routes';
+import { intimateMessages } from '~/i18n/intimate';
+import { getIntimate, intimateLinks } from '~/lib/couples-intimate';
+import { getIntimateGallery } from '~/lib/intimate-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const t = intimateMessages('gallery', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const { journey, packages } = getIntimate(locale);
+const images = getIntimateGallery(locale);
+const metadata = {
+  title: t('metaTitle'),
+  description: t('metaDescription'),
+  ignoreTitleTemplate: true,
+  openGraph: {
+    images: [
+      {
+        url: '~/assets/intimate_couples_gallery/Intimate-couples-17.jpg',
+        width: images[0].image.width,
+        height: images[0].image.height,
+        alt: images[0].alt,
+      },
+    ],
+  },
+};
+const breadcrumbs = [
+  { url: link(intimateLinks.service), name: t('serviceLabel') },
+  { url: link(intimateLinks.gallery), name: t('title') },
+];
+---
+
+<Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
+  <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="gallery-title">
+    <div class="mb-6 text-center">
+      <h1 id="gallery-title" class="text-balance text-3xl font-bold md:text-5xl">{t('title')}</h1>
+      <p role="note" class="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed">{t('privacyNote')}</p>
+      <p class="mt-3 text-sm text-muted">{t('galleryHint')}</p>
+    </div>
+    <Gallery eager images={images} />
+  </section>
+  <div class="px-4 py-6 text-center">
+    <Button href={link(intimateLinks.pricing)}>{t('pricingAction', packages[0].price)}</Button>
+  </div>
+  <Breadcrumbs
+    items={[
+      { label: t('homeLabel'), href: link('/') },
+      { label: t('serviceLabel'), href: link(intimateLinks.service) },
+      { label: t('pageLabel') },
+    ]}
+  />
+  <Journey journey={journey} current="gallery" cta />
+</Layout>

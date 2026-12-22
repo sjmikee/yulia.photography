@@ -31,7 +31,7 @@ Values below are a review fixture. Runtime values come from the existing package
 | family | family · `src/components/pages/family/Pricing.astro`, `src/lib/family.ts` | 1300 / 900 / 700 | 50–70 / 40–50 / 30–40 | Up to two adults and two children. Each additional child is ₪100. |
 | first-year | first-year · `src/components/pages/first-year/Pricing.astro`, `src/lib/first-year.ts` | 1200 / 900 / 700 | 50–70 / 40–50 / 30–40 | Existing page explains cake and set design are arranged separately if requested. Keep this close to the pricing choice. |
 
-Public links use `/pricing/<suffix>` and `/ru/pricing/<suffix>`. Service slugs generally append `-photography`, except intimate is `intimate-couples-photography`. The only standalone galleries in this checkout are `/gallery/couples` (serves both couples offers), `/gallery/solo`, `/gallery/feminine` and `/gallery/pregnancy`, plus Russian counterparts. Use locale-aware links. In case of drift, check the current pages and data before applying this fixture.
+Public links use `/pricing/<suffix>` and `/ru/pricing/<suffix>`. Service slugs generally append `-photography`, except intimate is `intimate-couples-photography`. The only standalone galleries in this checkout are `/gallery/couples`, `/gallery/couples-intimate`, `/gallery/solo`, `/gallery/feminine` and `/gallery/pregnancy`, plus Russian counterparts. Use locale-aware links. In case of drift, check the current pages and data before applying this fixture.
 
 ## 3. Work tickets
 

@@ -1,20 +1,103 @@
-# יוליה קורנסקי צילומי משפחה, זוגיות, בוק אישי, לייף סטייל
+# יוליה קורנסקי | Юлия Коренская
 
-> פורטפוליו מקצועי המציג צילומים טבעיים ומלאי רגש לזוגות, משפחות וצילומים אישיים, האתר מכיל מחירון, בלוג ועוד
+> צלמת בחולון ובמרכז הארץ. סוגי צילומים, חבילות ומחירים, גלריות וטיפים לקראת הצילומים.
+>
+> Фотограф в Холоне и центре Израиля. Виды фотосессий, цены и пакеты, портфолио и советы по подготовке к съёмке.
 
-## Core Content
+## מידע ויצירת קשר
 
-- [Home](https://yulia.photography): עמוד ראשי, הפניות לגלריה, מחירון, טיפים ושאלות נפוצות
-- [Gallery/solo](https://yulia.photography/gallery/solo): גלריה, צילומי תדמית, בוק אישי ופורטרטים
-- [Gallery/couples](https://yulia.photography/gallery/couples): גלריית צילומי זוגיות טבעיים ומרגשים
-- [Blog](https://yulia.photography/blog): כתבות עם טיפים חשובים בבחירת צלמת ומידע שימושי על צילומים כמו בחירת בגדים ועוד
-- [Pricing](https://yulia.photography/pricing): מחירון מדויק שמכיל חבילות מותאמות לצרכים שונים
-- [Contact](https://yulia.photography/contact): עמוד יצירת קשר, מכיל את כל פרטי הקשר האפשריים
+- [דף הבית](https://yulia.photography/)
+- [על יוליה קורנסקי](https://yulia.photography/about)
+- [יצירת קשר ותיאום צילומים](https://yulia.photography/contact)
 
-## Optional
+## סוגי צילומים
 
-- [About](https://yulia.photography/about): עמוד מידע על הצלמת, העדפות וסגנונות צילום.
-- [Blog/how-to-choose-family-photographer](https://yulia.photography/how-to-choose-family-photographer): כתבה על בחירת צלמת לצילומי משפחה, טיפים חשובים
-- [Blog/how-to-prepare-kids-to-family-photoshot](https://yulia.photography/how-to-prepare-kids-to-family-photoshot): כתבה על שילוב ילדים בצילומי משפחה - איך לגרום לשתף פעולה ועוד.
-- [Blog/natural-couple-photos](https://yulia.photography/natural-couple-photos): כתבה על צילומי זוגיות, איך לקבל תוצאות טבעיות ומרגשות.
-- [Blog/prepare-to-family-photoshot](https://yulia.photography/prepare-to-family-photoshot): כתבה על איך להתכונן לצילומי משפחה, איך לבחור בגדים, מקומות ועוד.
+- [כל סוגי הצילומים](https://yulia.photography/services)
+- [צילומי זוגיות](https://yulia.photography/services/couples-photography)
+- [צילומי זוגיות אינטימיים](https://yulia.photography/services/intimate-couples-photography)
+- [צילומי נשיות ובודואר](https://yulia.photography/services/feminine-photography)
+- [בוק אישי ופורטרטים](https://yulia.photography/services/personal-photography)
+- [צילומי הריון](https://yulia.photography/services/pregnancy-photography)
+- [צילומי משפחה](https://yulia.photography/services/family-photography)
+- [צילומי גיל שנה](https://yulia.photography/services/first-year-photography)
+
+## מחירים וחבילות
+
+- [מחירון לכל סוגי הצילומים](https://yulia.photography/pricing)
+- [מחירון צילומי זוגיות](https://yulia.photography/pricing/couples)
+- [מחירון צילומי זוגיות אינטימיים](https://yulia.photography/pricing/couples-intimate)
+- [מחירון צילומי נשיות ובודואר](https://yulia.photography/pricing/feminine)
+- [מחירון בוק אישי ופורטרטים](https://yulia.photography/pricing/personal)
+- [מחירון צילומי הריון](https://yulia.photography/pricing/pregnancy)
+- [מחירון צילומי משפחה](https://yulia.photography/pricing/family)
+- [מחירון צילומי גיל שנה](https://yulia.photography/pricing/first-year)
+
+## גלריות
+
+- [גלריית צילומי זוגיות](https://yulia.photography/gallery/couples)
+- [גלריית צילומי זוגיות אינטימיים](https://yulia.photography/gallery/couples-intimate)
+- [גלריית צילומי נשיות ובודואר](https://yulia.photography/gallery/feminine)
+- [גלריית בוק אישי ופורטרטים](https://yulia.photography/gallery/solo)
+- [גלריית צילומי הריון](https://yulia.photography/gallery/pregnancy)
+
+## מאמרים וטיפים
+
+- [איך יוצרים תמונות זוגיות טבעיות ולא מבוימות](https://yulia.photography/natural-couple-photos)
+- [למה כל אחד צריך סשן צילומים אישי לפחות פעם בחיים](https://yulia.photography/why-everbody-needs-a-personal-photoshot)
+- [איך לבחור את הצלמת המושלמת לצילומי משפחה](https://yulia.photography/how-to-choose-family-photographer)
+- [לצילומי משפחה – טיפים לבחירת בגדים, לוקיישנים ועוד](https://yulia.photography/prepare-to-family-photoshot)
+- [איך לגרום לילדים לשתף פעולה בצילומי משפחה](https://yulia.photography/how-to-prepare-kids-to-family-photoshot)
+
+## פרטיות ונגישות
+
+- [מדיניות הפרטיות](https://yulia.photography/privacy)
+- [הצהרת נגישות](https://yulia.photography/terms)
+
+## Информация и контакты
+
+- [Главная](https://yulia.photography/ru)
+- [О фотографе Юлии Коренской](https://yulia.photography/ru/about)
+- [Контакты и запись на фотосессию](https://yulia.photography/ru/contact)
+
+## Виды фотосессий
+
+- [Все виды фотосессий](https://yulia.photography/ru/services)
+- [Фотосессия для пары](https://yulia.photography/ru/services/couples-photography)
+- [Интимная фотосессия для пары](https://yulia.photography/ru/services/intimate-couples-photography)
+- [Женская и будуарная съёмка](https://yulia.photography/ru/services/feminine-photography)
+- [Индивидуальная фотосессия и портреты](https://yulia.photography/ru/services/personal-photography)
+- [Фотосессия беременности](https://yulia.photography/ru/services/pregnancy-photography)
+- [Семейная фотосессия](https://yulia.photography/ru/services/family-photography)
+- [Фотосессия на годик](https://yulia.photography/ru/services/first-year-photography)
+
+## Цены и пакеты
+
+- [Цены на все виды фотосессий](https://yulia.photography/ru/pricing)
+- [Фотосессия для пары — цены и пакеты](https://yulia.photography/ru/pricing/couples)
+- [Интимная фотосессия для пары — цены и пакеты](https://yulia.photography/ru/pricing/couples-intimate)
+- [Женская и будуарная съёмка — цены и пакеты](https://yulia.photography/ru/pricing/feminine)
+- [Индивидуальная фотосессия и портреты — цены и пакеты](https://yulia.photography/ru/pricing/personal)
+- [Фотосессия беременности — цены и пакеты](https://yulia.photography/ru/pricing/pregnancy)
+- [Семейная фотосессия — цены и пакеты](https://yulia.photography/ru/pricing/family)
+- [Фотосессия на годик — цены и пакеты](https://yulia.photography/ru/pricing/first-year)
+
+## Галереи
+
+- [Фотосессия для пары — галерея](https://yulia.photography/ru/gallery/couples)
+- [Интимная фотосессия для пары — галерея](https://yulia.photography/ru/gallery/couples-intimate)
+- [Женская и будуарная съёмка — галерея](https://yulia.photography/ru/gallery/feminine)
+- [Индивидуальная фотосессия и портреты — галерея](https://yulia.photography/ru/gallery/solo)
+- [Фотосессия беременности — галерея](https://yulia.photography/ru/gallery/pregnancy)
+
+## Статьи и советы
+
+- [Как получить естественные фотографии пары без постановки](https://yulia.photography/ru/natural-couple-photos)
+- [Почему стоит хотя бы раз в жизни устроить индивидуальную фотосессию](https://yulia.photography/ru/why-everbody-needs-a-personal-photoshot)
+- [Как выбрать фотографа для семейной съёмки](https://yulia.photography/ru/how-to-choose-family-photographer)
+- [Подготовка к семейной фотосессии: одежда, место и другие советы](https://yulia.photography/ru/prepare-to-family-photoshot)
+- [Как помочь детям освоиться на семейной фотосессии](https://yulia.photography/ru/how-to-prepare-kids-to-family-photoshot)
+
+## Конфиденциальность и доступность
+
+- [Политика конфиденциальности](https://yulia.photography/ru/privacy)
+- [Заявление о доступности](https://yulia.photography/ru/terms)

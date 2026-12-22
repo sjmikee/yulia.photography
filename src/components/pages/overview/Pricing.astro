@@ -4,7 +4,9 @@ import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { getCouplesGalleryImages } from '~/lib/couples-gallery';
 import { overviewMessages } from '~/i18n/overview';
 const locale = localeFromPath(Astro.url.pathname);
-import intimate from '~/assets/couples_landing/OLBC0630.jpg';
+import { Image } from 'astro:assets';
+import { getIntimatePhotos } from '~/lib/intimate-gallery';
+const [intimate] = getIntimatePhotos(locale, [18]);
 import { getPersonalGalleryImages } from '~/lib/personal-gallery';
 import { getPregnancyGalleryImages, pregnancyGallerySelection } from '~/lib/pregnancy-gallery';
 import { getFeminineGallery } from '~/lib/feminine-gallery';
@@ -67,14 +69,17 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
         <Fragment slot="subtitle"> {t('couplesDescription')} </Fragment>
       </ServiceCard>
 
-      <ServiceCard
-        href={link('/pricing/couples-intimate')}
-        image={{
-          src: intimate,
-          alt: locale === 'he' ? 'זוג יושב יחד במבנה עץ' : 'Пара сидит в деревянной беседке',
-          position: '15% center',
-        }}
-      >
+      <ServiceCard href={link('/pricing/couples-intimate')}>
+        <Image
+          slot="image"
+          src={intimate.image}
+          alt={intimate.alt}
+          widths={[320, 480, 720, 1000]}
+          sizes="(min-width: 1024px) 32vw, (min-width: 768px) 48vw, 100vw"
+          class="w-full h-64 md:h-72 lg:h-80 object-cover"
+          style="object-position: center;"
+          loading="lazy"
+        />
         <Fragment slot="title"> {t('intimateTitle')} </Fragment>
 
         <Fragment slot="subtitle"> {t('intimateDescription')} </Fragment>

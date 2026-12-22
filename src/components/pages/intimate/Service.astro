@@ -13,8 +13,7 @@ const {
   whatsapp: intimateWhatsApp,
   facts: intimateFacts,
 } = getIntimate(locale);
-const couplesFeaturedImages = getCouplesSessionImages(locale, 'intimate');
-const hero = couplesFeaturedImages[0];
+const [hero, hands, embrace] = getIntimatePhotos(locale, [9, 17, 7]);
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Button from '~/components/ui/Button.astro';
@@ -25,7 +24,7 @@ import SessionFacts from '~/components/photoshoots/SessionFacts.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesSessionImages } from '~/lib/couples-gallery';
+import { getIntimatePhotos } from '~/lib/intimate-gallery';
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', intimatePackages[0].price),
@@ -33,7 +32,7 @@ const metadata = {
   openGraph: {
     images: [
       {
-        url: `~/assets/couples_gallery/${hero.filename}`,
+        url: `~/assets/intimate_couples_gallery/${hero.filename}`,
         width: hero.image.width,
         height: hero.image.height,
         alt: hero.alt,
@@ -82,7 +81,7 @@ const breadcrumbs = [
           sizes="(min-width: 768px) 50vw, 100vw"
           loading="eager"
           fetchpriority="high"
-          class="aspect-[5/4] md:aspect-[4/5] w-full rounded-2xl object-cover object-[center_12%] md:object-center"
+          class="aspect-[5/4] md:aspect-[4/5] w-full rounded-2xl object-cover object-center"
         />
         <figcaption class="mt-3 text-sm text-muted">{t('heroCaption')}</figcaption>
       </figure>
@@ -111,7 +110,7 @@ const breadcrumbs = [
       </div>
       <p class="mt-6"><a href={link('/about')} class="underline">{t('aboutLink')}</a></p>
     </section>
-    <ImageSection image={couplesFeaturedImages[1].image} alt={couplesFeaturedImages[1].alt}>
+    <ImageSection image={hands.image} alt={hands.alt}>
       <h2 class="text-3xl font-bold">{t('intimacyTitle')}</h2>
       <p>{t('intimacyBody')}</p>
       <p>{t('boudoirBody')}</p>
@@ -124,9 +123,9 @@ const breadcrumbs = [
       <h2 class="text-3xl font-bold">{t('privacyTitle')}</h2>
       <p>{t('privacyPreparation')}</p>
       <p>{t('privacyLocation')}</p>
-      <Button href={link('/gallery/couples')}>{t('galleryAction')}</Button>
+      <Button href={link('/gallery/couples-intimate')}>{t('galleryAction')}</Button>
     </section>
-    <ImageSection image={couplesFeaturedImages[2].image} alt={couplesFeaturedImages[2].alt} imageFirst={false}>
+    <ImageSection image={embrace.image} alt={embrace.alt} imageFirst={false}>
       <h2 class="text-3xl font-bold">{t('locationTitle')}</h2>
       <p>{t('locationBody')}</p>
       <p>{t('rentalBody')}</p>

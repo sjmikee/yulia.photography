@@ -4,7 +4,7 @@ import { PRICES } from './pricing';
 export const intimateLinks = {
   service: '/services/intimate-couples-photography',
   pricing: '/pricing/couples-intimate',
-  gallery: '/gallery/couples',
+  gallery: '/gallery/couples-intimate',
 };
 export const intimateWhatsApp = (
   message = 'היי יוליה, נשמח לשמוע על צילומי זוגיות אינטימיים ולבדוק אם הסשן מתאים לנו.'
@@ -67,7 +67,7 @@ export const intimateJourney: PhotoshootJourney = {
   links: [
     { id: 'service', href: intimateLinks.service, label: 'איך נראה הסשן' },
     { id: 'pricing', href: intimateLinks.pricing, label: 'מחירון וחבילות' },
-    { id: 'gallery', href: intimateLinks.gallery, label: 'גלריית הזוגיות המשותפת' },
+    { id: 'gallery', href: intimateLinks.gallery, label: 'גלריית צילומי זוגיות אינטימיים' },
   ],
   contact: {
     title: 'אפשר להתחיל רק בשאלה',
@@ -165,7 +165,7 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
     links: [
       { id: 'service', href: '/ru' + intimateLinks.service, label: 'Как проходит съёмка' },
       { id: 'pricing', href: '/ru' + intimateLinks.pricing, label: 'Цены и пакеты' },
-      { id: 'gallery', href: '/ru' + intimateLinks.gallery, label: 'Общая галерея парных съёмок' },
+      { id: 'gallery', href: '/ru' + intimateLinks.gallery, label: 'Галерея интимных съёмок для пар' },
     ],
     contact: {
       title: 'Можно начать с вопроса',

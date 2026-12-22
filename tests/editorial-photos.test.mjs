@@ -83,3 +83,46 @@ test(
     }
   }
 );
+
+test(
+  'intimate service and pricing use only the dedicated session photos, including link previews',
+  { skip: !existsSync(new URL('pricing/index.html', root)) },
+  async () => {
+    for (const prefix of ['', 'ru/']) {
+      for (const route of ['services/intimate-couples-photography', 'pricing/couples-intimate']) {
+        const photos = await editorial(prefix + route);
+        assert.equal(photos.length, route.startsWith('services/') ? 3 : 4);
+        for (const src of photos) assert.match(src, /^\/_astro\/Intimate-couples-\d+\./);
+        const html = await readFile(new URL(prefix + route + '/index.html', root), 'utf8');
+        assert.match(html, /<meta\b(?=[^>]*property="og:image")[^>]*Intimate-couples-\d+\./);
+      }
+    }
+  }
+);
+
+test(
+  'intimate thumbnails use distinct, optimized session photos in both languages',
+  { skip: !existsSync(new URL('pricing/index.html', root)) },
+  async () => {
+    const used = new Set();
+    for (const route of ['', 'services/', 'pricing/']) {
+      const target = route === 'pricing/' ? 'pricing/couples-intimate' : 'services/intimate-couples-photography';
+      const thumbnails = [];
+      for (const prefix of ['', 'ru/']) {
+        const html = await readFile(new URL(prefix + route + 'index.html', root), 'utf8');
+        const images = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+          .filter(([, attrs, body]) => attrs.includes(`href="/${prefix}${target}"`) && body.includes('<img'))
+          .map(([, , body]) => body);
+        assert.equal(images.length, 1, prefix + route);
+        const src = images[0].match(/\ssrc="(\/_astro\/Intimate-couples-\d+\.[\w-]+\.webp)"/)?.[1];
+        assert.ok(src, prefix + route);
+        assert.match(images[0], /\salt="[^"]+"/);
+        assert.ok(existsSync(new URL(src.slice(1), root)));
+        thumbnails.push(src);
+      }
+      assert.equal(thumbnails[0], thumbnails[1]);
+      used.add(thumbnails[0].split('.')[0]);
+    }
+    assert.equal(used.size, 3);
+  }
+);

@@ -20,12 +20,13 @@ const mobileHeroSrcset = mobileHeroSources.map((image, index) => `${image.src} $
 import portrait from '~/assets/images/about_photo.jpg';
 import family from '~/assets/family_gallery/צילומי_משפחה_במרכז_בטבע.jpg';
 import firstYear from '~/assets/images/pricing/first_year_pricing.jpg';
-import intimate from '~/assets/images/pricing/couples_intimate_pricing_2.jpg';
+import { getIntimatePhotos } from '~/lib/intimate-gallery';
 const locale = localeFromPath(Astro.url.pathname);
 const t = homeMessages('home', locale);
 const s = overviewMessages('services', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const photos = getHomepageImages(locale);
+const [intimate] = getIntimatePhotos(locale, [5]);
 const whatsapp = `https://wa.me/972525836940?text=${encodeURIComponent(t('whatsappMessage'))}`;
 const sessions = [
   {
@@ -46,7 +47,7 @@ const sessions = [
     key: 'intimate',
     slug: 'intimate-couples-photography',
     priceSlug: 'couples-intimate',
-    image: intimate,
+    image: intimate.image,
     price: PRICES['זוגיות-אינטימי'][1],
   },
   {
@@ -133,7 +134,7 @@ const metadata = {
                 <Image
                   src={session.image}
                   style={session.key === 'family' ? 'object-position: 85% center' : undefined}
-                  alt={s(`${session.key}Alt`)}
+                  alt={session.key === 'intimate' ? intimate.alt : s(`${session.key}Alt`)}
                   widths={[320, 480, 720]}
                   sizes="(min-width: 1000px) 30vw, (min-width: 600px) 46vw, 90vw"
                   loading="lazy"
