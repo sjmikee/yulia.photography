@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '~/assets/images/about_photo.jpg';
+import { localeFromPath, translatedPath } from '~/i18n/routes';
+import { intimateMessages } from '~/i18n/intimate';
+
+const locale = localeFromPath(Astro.url.pathname);
+const t = intimateMessages('service', locale);
+---
+
+<aside class="photographer">
+  <Image src={portrait} widths={[72, 144, 216]} sizes="64px" alt="" loading="lazy" class="rounded-full" />
+  <a href={translatedPath('/about', locale)} class="underline underline-offset-4 font-medium">{t('byline')}</a>
+  <p>{t('introduction')}</p>
+</aside>
+
+<style>
+  .photographer {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    max-width: 36rem;
+    margin: 1.25rem auto;
+    text-align: start;
+    line-height: 1.45;
+  }
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  img {
+    grid-row: span 2;
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  p {
+    font-size: 0.9375rem;
+  }
+</style>

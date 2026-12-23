@@ -22,8 +22,8 @@ export const intimatePackages: PhotoshootPackage[] = [
     title: 'חבילת היכרות',
     price: PRICES['זוגיות-אינטימי'][1],
     duration: '45 דקות',
-    photos: `לפחות ${intimatePackageFacts[0].photosFrom}–${intimatePackageFacts[0].photosTo}`,
-    fit: 'אוסף ממוקד של מבטים ורגעי קרבה',
+    photos: `${intimatePackageFacts[0].photosFrom}–${intimatePackageFacts[0].photosTo}`,
+    fit: 'יש לכם כבר תמונה בראש? נתמקד באווירה אחת, מהחיבוק הראשון ועד לפרטים הקטנים.',
     extra: '',
   },
   {
@@ -31,17 +31,17 @@ export const intimatePackages: PhotoshootPackage[] = [
     title: 'החבילה הקלאסית',
     price: PRICES['זוגיות-אינטימי'][2],
     duration: 'שעה וחצי',
-    photos: `לפחות ${intimatePackageFacts[1].photosFrom}–${intimatePackageFacts[1].photosTo}`,
-    fit: 'זמן להתרגל למצלמה ולגוון בתמונות',
+    photos: `${intimatePackageFacts[1].photosFrom}–${intimatePackageFacts[1].photosTo}`,
+    fit: 'בפעם הראשונה יחד מול מצלמה, נעים להתחיל לאט. יש זמן להתרגל, לצחוק ולנסות עוד משהו כשכבר מרגישים בנוח.',
     extra: '',
   },
   {
     id: 'premium',
     title: 'חבילת פרימיום',
     price: PRICES['זוגיות-אינטימי'][3],
-    duration: 'כשעתיים',
-    photos: `לפחות ${intimatePackageFacts[2].photosFrom}–${intimatePackageFacts[2].photosTo}`,
-    fit: 'אוסף רחב יותר ומקום לשינוי הלבוש',
+    duration: 'שעתיים',
+    photos: `${intimatePackageFacts[2].photosFrom}–${intimatePackageFacts[2].photosTo}`,
+    fit: 'רוצים גם רגעים רכים באור טבעי וגם צילומים דרמטיים יותר? נוכל להחליף לבוש ולשנות את התאורה בין הסדרות.',
     extra: 'עד שתי תלבושות והפסקות לפי הצורך',
   },
 ];
@@ -50,14 +50,14 @@ export const intimatePricingCards: Price[] = [...intimatePackages].reverse().map
   title: p.title,
   price: p.price,
   subtitle: p.fit,
-  highlight: `${p.photos} תמונות בעריכה מוקפדת ומלאה`,
+  highlight: `${p.photos} תמונות בעריכה מלאה`,
   hasRibbon: p.id === 'classic',
   ribbonTitle: 'מומלצת',
   period: p.duration,
   description: p.extra,
   callToAction: {
     text: 'לבדיקת התאמה בוואטסאפ',
-    href: intimateWhatsApp(`היי יוליה, נשמח לשמוע על צילומי זוגיות אינטימיים — ${p.title}, ולבדוק תאריך.`),
+    href: intimateWhatsApp(`היי יוליה, ראינו את ${p.title} לצילומי זוגיות אינטימיים. נשמח להבין אם היא מתאימה לנו.`),
     target: '_blank',
     'data-lead-source': `intimate-package-${p.id}`,
   },
@@ -74,7 +74,7 @@ export const intimateJourney: PhotoshootJourney = {
     description:
       'לא צריך לבחור חבילה כדי לדבר. כתבו לי מה מסקרן אתכם ומה חשוב לכם לדעת, ונבדוק יחד אם הסשן מתאים לשניכם — בלי התחייבות.',
     action: {
-      text: 'לשאלות ובדיקת תאריך בוואטסאפ',
+      text: 'לדבר עם יוליה בוואטסאפ',
       href: intimateWhatsApp(),
       target: '_blank',
       icon: 'tabler:brand-whatsapp',
@@ -119,43 +119,47 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
       whatsapp: intimateWhatsApp,
       facts: intimateFacts,
     };
-  const whatsapp = (message = 'Здравствуйте, Юлия! Хотим узнать об интимной фотосессии для пары и свободных датах.') =>
-    intimateWhatsApp(message);
+  const whatsapp = (
+    message = 'Юлия, здравствуйте! Как проходит интимная съёмка для пары? Хотим понять, подойдёт ли она нам.'
+  ) => intimateWhatsApp(message);
   const copy = [
-    { title: 'Знакомство', duration: '45 минут', fit: 'Небольшая коллекция взглядов и моментов близости', extra: '' },
+    {
+      title: 'Знакомство',
+      duration: '45 минут',
+      fit: 'Уже есть идея для съёмки? Выберем один образ и сосредоточимся на деталях, от взгляда до прикосновения.',
+      extra: '',
+    },
     {
       title: 'Классический',
-      duration: 'Полтора часа',
-      fit: 'Больше времени привыкнуть к камере и разнообразить кадры',
+      duration: '1,5 часа',
+      fit: 'Впервые вдвоём перед камерой? Успеем освоиться, посмеяться и попробовать что-то новое, когда вы расслабитесь.',
       extra: '',
     },
     {
       title: 'Премиальный',
-      duration: 'Около двух часов',
-      fit: 'Более широкая коллекция и время для смены образа',
+      duration: '2 часа',
+      fit: 'Хотите и нежные кадры в мягком свете, и выразительные силуэты? Будет время переодеться и поменять свет.',
       extra: 'До двух образов и перерывы по необходимости',
     },
   ];
   const packages = intimatePackages.map((p, index) => ({
     ...p,
     ...copy[index],
-    photos: `не менее ${intimatePackageFacts[index].photosFrom}–${intimatePackageFacts[index].photosTo}`,
+    photos: `${intimatePackageFacts[index].photosFrom}–${intimatePackageFacts[index].photosTo}`,
   }));
   const cards: Price[] = [...packages].reverse().map((p) => ({
     id: p.id,
     title: p.title,
     price: p.price,
     subtitle: p.fit,
-    highlight: `${p.photos} фотографий в полной тщательной обработке`,
+    highlight: `${p.photos} обработанных фотографий`,
     hasRibbon: p.id === 'classic',
     ribbonTitle: 'Рекомендую',
     period: p.duration,
     description: p.extra,
     callToAction: {
       text: 'Обсудить съёмку в WhatsApp',
-      href: whatsapp(
-        `Здравствуйте, Юлия! Интересует интимная фотосессия для пары, пакет «${p.title}». Какие даты свободны?`
-      ),
+      href: whatsapp(`Юлия, здравствуйте! Можно спросить о пакете «${p.title}» для интимной съёмки вдвоём?`),
       target: '_blank',
       'data-lead-source': `intimate-package-${p.id}`,
     },
@@ -169,10 +173,9 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
     ],
     contact: {
       title: 'Можно начать с вопроса',
-      description:
-        'Не нужно выбирать пакет, чтобы поговорить. Напишите, что вам интересно и что важно узнать. Вместе обсудим, подходит ли съёмка вам обоим, без обязательств.',
+      description: 'Спрашивайте обо всём, что вас волнует. Пакет можно выбрать позже.',
       action: {
-        text: 'Задать вопрос и узнать даты в WhatsApp',
+        text: 'Написать Юлии в WhatsApp',
         href: whatsapp(),
         target: '_blank',
         icon: 'tabler:brand-whatsapp',

@@ -1,4 +1,6 @@
 ---
+import Photographer from './Photographer.astro';
+import PartnerShare from './PartnerShare.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { intimateMessages } from '~/i18n/intimate';
@@ -18,7 +20,6 @@ import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Button from '~/components/ui/Button.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import ImageSection from '~/components/photoshoots/ImageSection.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import SessionFacts from '~/components/photoshoots/SessionFacts.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
@@ -49,29 +50,26 @@ const breadcrumbs = [
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={intimateService} />
   <LeadTracking service="couples_intimate">
-    <section class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-4 max-md:!pt-4 md:grid-cols-2 md:gap-12 md:py-12">
+    <section class="mx-auto grid max-w-6xl items-center gap-4 px-4 max-md:!py-4 md:grid-cols-2 md:gap-12">
       <div>
-        <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-        <h1 class="mb-5 text-4xl font-bold leading-tight md:text-5xl">
-          {t('heroTitle')}<br /><span class="text-accent">{t('heroAccent')}</span>
-        </h1>
-        <p class="mb-5 text-xl leading-relaxed">{t('heroIntro')}</p>
-        <p class="mb-6">
-          {t('guidanceIntro')}
-          <strong>{t('startingPricePrefix')}{intimatePackages[0].price} {t('currencySentence')}</strong>
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <Button
-            class="w-full"
-            variant="primary"
-            href={intimateWhatsApp()}
-            target="_blank"
-            icon="tabler:brand-whatsapp"
-            data-lead-source="intimate-hero">{t('dateAction')}</Button
-          >
-          <Button class="w-full" href={link('/pricing/couples-intimate')}>{t('pricingAction')}</Button>
+        <p class="mb-2 text-sm font-medium text-accent">{t('byline')}</p>
+        <h1 class="text-3xl font-medium leading-tight md:text-5xl">{t('heroTitle')}</h1>
+        <p class="mt-3 text-lg leading-snug md:text-xl">{t('heroIntro')}</p>
+        <p class="mt-2">{t('guidanceIntro')}</p>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <Button class="!px-2" variant="primary" href={link('/pricing/couples-intimate#packages')}>
+            {t('pricingAction', intimatePackages[0].price)}
+          </Button>
+          <Button class="!px-2" href={link('/gallery/couples-intimate')}>{t('previewAction')}</Button>
         </div>
-        <p class="mt-5 text-sm">{t('comfortNote')}</p>
+        <Button
+          variant="link"
+          class="inline-flex items-center py-3 underline underline-offset-4"
+          href={intimateWhatsApp()}
+          target="_blank"
+          icon="tabler:brand-whatsapp"
+          data-lead-source="intimate-hero">{t('dateAction')}</Button
+        >
       </div>
       <figure class="order-first md:order-none">
         <Image
@@ -81,11 +79,33 @@ const breadcrumbs = [
           sizes="(min-width: 768px) 50vw, 100vw"
           loading="eager"
           fetchpriority="high"
-          class="aspect-[5/4] md:aspect-[4/5] w-full rounded-2xl object-cover object-center"
+          class="aspect-[3/2] md:aspect-[4/5] w-full rounded-2xl object-cover object-center"
         />
-        <figcaption class="mt-3 text-sm text-muted">{t('heroCaption')}</figcaption>
+        <figcaption class="mt-2 text-sm text-muted">{t('heroCaption')}</figcaption>
       </figure>
     </section>
+    <div class="mx-auto max-w-5xl px-5">
+      <a href={link('/gallery/couples-intimate')} class="grid grid-cols-2 gap-3" aria-label={t('galleryAction')}>
+        {
+          [hands, embrace].map((photo) => (
+            <Image
+              src={photo.image}
+              alt={photo.alt}
+              widths={[240, 400, 640, 900]}
+              sizes="(min-width: 1024px) 486px, 46vw"
+              loading="lazy"
+              class="w-full rounded-xl aspect-[3/2] object-cover"
+            />
+          ))
+        }
+      </a>
+      <Photographer />
+      <p class="mx-auto max-w-xl mb-8 text-sm text-pretty">
+        {t('publication')}
+        <a href="#privacy" class="underline underline-offset-4">{t('privacyTitle')}</a>
+      </p>
+      <PartnerShare />
+    </div>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -108,9 +128,8 @@ const breadcrumbs = [
           <h3 class="mb-3 text-xl font-bold">{t('deliveryTitle')}</h3><p>{t('deliveryBody')}</p>
         </div>
       </div>
-      <p class="mt-6"><a href={link('/about')} class="underline">{t('aboutLink')}</a></p>
     </section>
-    <ImageSection image={hands.image} alt={hands.alt}>
+    <section class="mx-auto max-w-4xl space-y-4 px-4 py-8">
       <h2 class="text-3xl font-bold">{t('intimacyTitle')}</h2>
       <p>{t('intimacyBody')}</p>
       <p>{t('boudoirBody')}</p>
@@ -118,25 +137,27 @@ const breadcrumbs = [
         {t('couplesPrompt')}
         <a class="font-semibold underline" href={link('/services/couples-photography')}>{t('couplesLink')}</a>.
       </p>
-    </ImageSection>
+    </section>
     <section id="privacy" class="scroll-mt-28 mx-auto max-w-4xl space-y-5 px-4 py-12">
       <h2 class="text-3xl font-bold">{t('privacyTitle')}</h2>
+      <h3 class="text-xl">{t('publicationQuestion')}</h3>
+      <p>{t('publication')}</p>
       <p>{t('privacyPreparation')}</p>
       <p>{t('privacyLocation')}</p>
       <Button href={link('/gallery/couples-intimate')}>{t('galleryAction')}</Button>
     </section>
-    <ImageSection image={embrace.image} alt={embrace.alt} imageFirst={false}>
+    <section class="mx-auto max-w-4xl space-y-4 px-4 py-8">
       <h2 class="text-3xl font-bold">{t('locationTitle')}</h2>
       <p>{t('locationBody')}</p>
       <p>{t('rentalBody')}</p>
       <h3 class="text-xl font-bold">{t('clothingTitle')}</h3>
       <p>{t('clothingBody')}</p>
-    </ImageSection>
+    </section>
     <ClientReview reviewer="lili" />
     <section class="mx-auto max-w-4xl space-y-4 px-4 py-12 text-center">
       <h2 class="text-3xl font-bold">{t('priceTitle')}</h2>
       <p>{t('pricesPrefix')}{intimatePackages.map((p) => p.price).join(', ')} {t('pricesSuffix')}</p>
-      <Button href={link('/pricing/couples-intimate')}>{t('compareAction')}</Button>
+      <Button href={link('/pricing/couples-intimate#packages')}>{t('compareAction')}</Button>
     </section>
     <FAQs
       title={t('faqTitle')}
@@ -145,10 +166,6 @@ const breadcrumbs = [
         {
           title: t('nudityQuestion'),
           description: t('nudityAnswer'),
-        },
-        {
-          title: t('hesitationQuestion'),
-          description: t('hesitationAnswer'),
         },
         {
           title: t('experienceQuestion'),

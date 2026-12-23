@@ -6,7 +6,7 @@ import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import 'photoswipe/style.css';
 interface Props {
-  layout?: 'masonry' | 'grid' | 'package';
+  layout?: 'story' | 'masonry' | 'grid' | 'package';
   eager?: boolean;
   images: Array<{ image: ImageMetadata; alt: string }>;
 }
@@ -29,17 +29,20 @@ const photos = await Promise.all(
     errorMsg: labels.imageError,
   })}
   class:list={[
-    layout === 'package'
-      ? 'block'
-      : layout === 'grid'
-        ? 'grid grid-cols-2 gap-4 md:grid-cols-4'
-        : 'block columns-2 gap-4 space-y-4 md:columns-3',
+    layout === 'story'
+      ? 'story'
+      : layout === 'package'
+        ? 'block'
+        : layout === 'grid'
+          ? 'grid grid-cols-2 gap-4 md:grid-cols-4'
+          : 'block columns-2 gap-4 space-y-4 md:columns-3',
   ]}
 >
   {
     photos.map(({ image, alt, full }, index) => (
       <a
         href={full.src}
+        style={layout === 'story' ? { '--ratio': image.width / image.height } : undefined}
         data-pswp-width={full.attributes.width}
         data-pswp-height={full.attributes.height}
         aria-label={`${labels.enlarge}: ${alt}`}
@@ -59,7 +62,7 @@ const photos = await Promise.all(
                 ? '(min-width: 1024px) 240px, (min-width: 768px) 23vw, 46vw'
                 : '(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw'
           }
-          loading={eager && index < 2 ? 'eager' : 'lazy'}
+          loading={eager && index < (layout === 'story' ? 3 : 2) ? 'eager' : 'lazy'}
           fetchpriority={eager && index === 0 ? 'high' : undefined}
           class:list={[
             'w-full transition duration-300 hover:scale-[1.02] motion-reduce:transition-none',
@@ -93,6 +96,23 @@ const photos = await Promise.all(
 </script>
 
 <style>
+  /* Read across each row in the same order as PhotoSwipe, without cropping thumbnails. */
+  .story {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .story a {
+    flex: var(--ratio) 0 0;
+    min-width: 33.333%;
+  }
+  @media (min-width: 768px) {
+    .story a {
+      flex-basis: calc(var(--ratio) * 20%);
+      min-width: 21%;
+    }
+  }
+
   :global(.pswp__counter) {
     direction: ltr;
   }

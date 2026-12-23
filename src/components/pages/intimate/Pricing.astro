@@ -5,9 +5,11 @@ import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { intimateMessages } from '~/i18n/intimate';
-import { getIntimate } from '~/lib/couples-intimate';
+import Photographer from './Photographer.astro';
+import { getIntimate, intimatePackageFacts } from '~/lib/couples-intimate';
 const locale = localeFromPath(Astro.url.pathname);
 const labels = ui(locale);
+const serviceCopy = intimateMessages('service', locale);
 const t = intimateMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -66,10 +68,11 @@ const breadcrumbs = [
       }}
     >
       <ReviewJumpLink slot="afterSubtitle" reviewer="lili" />
-      <Fragment slot="afterActions">
-        {locale === 'he' && <p class="mt-2 text-sm">לא צריך לבחור חבילה כדי לדבר. אפשר להתחיל בשאלה בוואטסאפ.</p>}
-      </Fragment>
+      <div slot="afterActions" class="mt-4 text-sm text-pretty max-w-xl mx-auto">
+        {serviceCopy('publication')}
+      </div>
     </PricingHero>
+    <div class="px-5"><Photographer /></div>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -78,10 +81,26 @@ const breadcrumbs = [
       ]}
     />
     <Journey journey={intimateJourney} current="pricing" />
-    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 py-12">
+    <section id="packages" class="scroll-mt-24 mx-auto max-w-6xl px-4 pt-6 pb-12">
       <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
 
+      <nav class="intimate-comparison" aria-label={t('comparisonLabel')}>
+        {
+          intimatePackages
+            .map((pkg, i) => (
+              <a href={`#${pkg.id}`}>
+                <span>
+                  <strong>{pkg.title}</strong>
+                  <small>{t('summary', intimatePackageFacts[i].minutes, `\u2066${pkg.photos}\u2069`)}</small>
+                </span>
+                <bdi dir="ltr">{pkg.price} ₪</bdi>
+              </a>
+            ))
+            .reverse()
+        }
+      </nav>
       <PricingCards
+        fees={t('fees')}
         inclusions={labels.intimateIncluded}
         focus={['center', 'center', 'center']}
         photos={showcase}
@@ -103,19 +122,10 @@ const breadcrumbs = [
         >
         {t('choiceIntro')}
       </p>
-      <p>{t('locationIntro')}</p>
+      <p>{t('example', intimatePackages[1].price, intimatePackages[1].price + 400)}</p>
     </section>
 
     <section class="mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-2xl font-bold">{t('selectionTitle')}</h2>
-      <p>
-        <strong>{t('basicName')}</strong>
-        {t('basicBody')}
-        <strong>{t('classicName')}</strong>
-        {t('classicBody')}
-        <strong>{t('premiumName')}</strong>
-        {t('premiumBody')}
-      </p>
       <h2 class="text-2xl font-bold">{t('inclusionsTitle')}</h2>
       <p>{t('inclusionsBody')}</p>
       <p>{t('exclusionsBody')}</p>
@@ -132,16 +142,17 @@ const breadcrumbs = [
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
       <p>
-        <a class="font-semibold underline" href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a> · <a
-          class="underline"
-          href={link('/about')}>{t('aboutLink')}</a
-        >
+        <a class="font-semibold underline" href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a>
       </p>
     </section>
     <FAQs
       title={t('faqTitle')}
       columns={1}
       items={[
+        {
+          title: serviceCopy('publicationQuestion'),
+          description: serviceCopy('publication'),
+        },
         {
           title: t('nudityQuestion'),
           description: t('nudityAnswer'),
@@ -179,3 +190,58 @@ const breadcrumbs = [
     <Journey journey={intimateJourney} current="pricing" cta />
   </LeadTracking>
 </Layout>
+
+<style>
+  .intimate-comparison {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .intimate-comparison {
+      display: block;
+      max-width: 560px;
+      margin: 0 auto 1.5rem;
+      border-block: 1px solid var(--site-border);
+    }
+    .intimate-comparison a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 2.5rem 0.6rem 0.5rem;
+      line-height: 1.4;
+    }
+    .intimate-comparison a + a {
+      border-top: 1px solid var(--site-border);
+    }
+    .intimate-comparison a:hover,
+    .intimate-comparison a:focus-visible {
+      background: var(--site-surface);
+    }
+    .intimate-comparison strong {
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .intimate-comparison small {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--aw-color-text-muted);
+    }
+    .intimate-comparison bdi {
+      font-size: 1.25rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    /* Keep the floating actions fixed. Leave room for them even while scrolling past a price. */
+    :global(body:has(#packages .intimate-comparison) :is(#whatsapp, #scrollToTop)) {
+      right: 0.5rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0.5rem;
+    }
+    #packages :global(.details),
+    #packages :global(.facts) {
+      padding-right: 1.25rem;
+    }
+  }
+</style>

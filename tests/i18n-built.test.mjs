@@ -354,10 +354,15 @@ test(
     for (const prefix of ['', 'ru/']) {
       const route = `${prefix}gallery/couples-intimate`;
       const html = await read(`${route}/index.html`);
-      const note = html.indexOf('role="note"');
-      assert.ok(note >= 0 && note < html.indexOf('<photoshoot-gallery'));
+      const intro = html.split('<main')[1].split('<photoshoot-gallery')[0];
+      const session = `/${prefix}services/intimate-couples-photography`;
+      assert.ok(intro.includes('role="note"'));
+      assert.ok(intro.includes(`href="${session}"`));
+      assert.ok(intro.includes(`href="${session}#privacy"`));
+      assert.ok(intro.includes(`href="/${prefix}pricing/couples-intimate#packages"`));
       const gallery = html.split('<photoshoot-gallery')[1].split('</photoshoot-gallery>')[0];
       const ids = [...gallery.matchAll(/href="\/_astro\/Intimate-couples-(\d+)\./g)].map((m) => Number(m[1]));
+      assert.deepEqual(ids.slice(0, 6), [17, 8, 19, 5, 16, 4]);
       assert.deepEqual(
         ids.sort((a, b) => a - b),
         Array.from({ length: 19 }, (_, i) => i + 1)
@@ -368,6 +373,25 @@ test(
         assert.ok(offer.split('<main')[1].split('</main>')[0].includes(`href="/${route}"`));
         assert.ok(html.includes(`href="/${prefix}${page}"`));
       }
+    }
+  }
+);
+
+test(
+  'intimate journeys link to the localized session and compare packages in premium-first order',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    for (const prefix of ['', 'ru/']) {
+      const session = `${prefix}services/intimate-couples-photography`;
+      const service = await read(`${session}/index.html`);
+      assert.ok(service.includes(`data-path="/${session}"`));
+      assert.ok(service.includes('id="privacy"'));
+      assert.ok(service.includes(`href="/${prefix}pricing/couples-intimate#packages"`));
+      const pricing = await read(`${prefix}pricing/couples-intimate/index.html`);
+      const comparison = pricing.split('class="intimate-comparison"')[1].split('</nav>')[0];
+      const ids = [...comparison.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(ids, ['premium', 'classic', 'basic']);
+      for (const id of ids) assert.ok(pricing.includes(`id="${id}"`));
     }
   }
 );
