@@ -81,7 +81,7 @@ const breadcrumbs = [
       ]}
     />
     <Journey journey={intimateJourney} current="pricing" />
-    <section id="packages" class="scroll-mt-24 mx-auto max-w-6xl px-4 pt-6 pb-12">
+    <section id="packages" class="mx-auto max-w-6xl px-4 !pt-5 pb-12">
       <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
 
       <nav class="intimate-comparison" aria-label={t('comparisonLabel')}>
@@ -114,12 +114,7 @@ const breadcrumbs = [
     <section class="mx-auto max-w-4xl space-y-4 px-4 py-8">
       <h2 class="text-2xl font-bold">{t('overviewTitle')}</h2>
       <p>
-        <strong
-          >{t('pricePrefix')}
-          {intimatePackages[0].price}
-          {t('priceSeparator')}{intimatePackages[2].price}
-          {t('currencySentence')}</strong
-        >
+        <strong>{t('priceRange', intimatePackages[0].price, intimatePackages[2].price)}</strong>{' '}
         {t('choiceIntro')}
       </p>
       <p>{t('example', intimatePackages[1].price, intimatePackages[1].price + 400)}</p>
@@ -132,7 +127,7 @@ const breadcrumbs = [
       <h2 class="text-2xl font-bold">{t('controlTitle')}</h2>
       <p>{t('controlBody')}</p>
       <p>
-        {t('servicePrompt')}
+        {t('servicePrompt')}{' '}
         <a class="font-semibold underline" href={link('/services/intimate-couples-photography')}>{t('serviceLink')}</a>.
       </p>
       <h2 class="text-2xl font-bold">{t('processTitle')}</h2>
