@@ -5,6 +5,7 @@ import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { intimateMessages } from '~/i18n/intimate';
+import PublicationNote from './PublicationNote.astro';
 import Photographer from './Photographer.astro';
 import { getIntimate, intimatePackageFacts } from '~/lib/couples-intimate';
 const locale = localeFromPath(Astro.url.pathname);
@@ -29,9 +30,10 @@ import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 const [hero, ...showcase] = getIntimatePhotos(locale, [8, 4, 16, 19]);
 
+const fit: Record<string, string> = { basic: t('basicFit'), classic: t('classicFit'), premium: t('premiumFit') };
 const metadata = {
   title: t('metaTitle'),
-  description: t('metaDescription', intimatePackages.map((p) => p.price).join(', ')),
+  description: t('metaDescription', intimatePackages[0].price),
   ignoreTitleTemplate: true,
   openGraph: {
     images: [
@@ -58,7 +60,7 @@ const breadcrumbs = [
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', intimatePackages[0].price)}
-      content={t('introduction')}
+      content={serviceCopy('publicationSummary')}
       callToAction={{ text: t('compareAction'), href: '#packages' }}
       callToAction2={{
         text: t('dateAction'),
@@ -68,9 +70,11 @@ const breadcrumbs = [
       }}
     >
       <ReviewJumpLink slot="afterSubtitle" reviewer="lili" />
-      <div slot="afterActions" class="mt-4 text-sm text-pretty max-w-xl mx-auto">
-        {serviceCopy('publication')}
-      </div>
+      <a
+        slot="afterActions"
+        class="mt-2 inline-block py-1 font-medium underline underline-offset-4"
+        href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a
+      >
     </PricingHero>
     <div class="px-5"><Photographer /></div>
     <Breadcrumbs
@@ -82,7 +86,8 @@ const breadcrumbs = [
     />
     <Journey journey={intimateJourney} current="pricing" />
     <section id="packages" class="mx-auto max-w-6xl px-4 !pt-5 pb-12">
-      <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
+      <h2 class="mb-2 text-center text-2xl font-bold md:text-3xl">{t('packagesTitle')}</h2>
+      <div class="mb-3"><PublicationNote /></div>
 
       <nav class="intimate-comparison" aria-label={t('comparisonLabel')}>
         {
@@ -91,6 +96,10 @@ const breadcrumbs = [
               <a href={`#${pkg.id}`}>
                 <span>
                   <strong>{pkg.title}</strong>
+                  {pkg.id === 'classic' && (
+                    <em>{intimatePricingCards.find((card) => card.id === pkg.id)?.ribbonTitle}</em>
+                  )}
+                  <span class="block text-sm">{fit[pkg.id]}</span>
                   <small>{t('summary', intimatePackageFacts[i].minutes, `\u2066${pkg.photos}\u2069`)}</small>
                 </span>
                 <bdi dir="ltr">{pkg.price} ₪</bdi>
@@ -105,38 +114,24 @@ const breadcrumbs = [
         focus={['center', 'center', 'center']}
         photos={showcase}
         prices={intimatePricingCards}
-      />
+      >
+        <div slot="targetNote">
+          <PublicationNote />
+        </div>
+      </PricingCards>
     </section>
     <ClientReview
       reviewer="lili"
       enquiry={{ href: intimateWhatsApp(t('postReviewMessage')), label: t('postReviewAction') }}
     />
-    <section class="mx-auto max-w-4xl space-y-4 px-4 py-8">
-      <h2 class="text-2xl font-bold">{t('overviewTitle')}</h2>
-      <p>
-        <strong>{t('priceRange', intimatePackages[0].price, intimatePackages[2].price)}</strong>{' '}
-        {t('choiceIntro')}
-      </p>
-    </section>
-
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-2xl font-bold">{t('inclusionsTitle')}</h2>
-      <p>{t('inclusionsBody')}</p>
+    <section class="mx-auto max-w-4xl space-y-3 px-4 py-8 text-center">
+      <h2 class="text-2xl font-bold">{t('exclusionsTitle')}</h2>
       <p>{t('exclusionsBody')}</p>
-      <h2 class="text-2xl font-bold">{t('controlTitle')}</h2>
-      <p>{t('controlBody')}</p>
       <p>
         {t('servicePrompt')}{' '}
-        <a class="font-semibold underline" href={link('/services/intimate-couples-photography')}>{t('serviceLink')}</a>.
-      </p>
-      <h2 class="text-2xl font-bold">{t('processTitle')}</h2>
-      <p>{t('processBody')}</p>
-    </section>
-    <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
-      <p>{t('galleryIntro')}</p>
-      <p>
-        <a class="font-semibold underline" href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a>
+        <a class="font-semibold underline underline-offset-4" href={link('/services/intimate-couples-photography')}
+          >{t('serviceLink')}</a
+        >
       </p>
     </section>
     <FAQs
@@ -175,10 +170,6 @@ const breadcrumbs = [
           title: t('bookingQuestion'),
           description: t('bookingAnswer'),
         },
-        {
-          title: t('galleryQuestion'),
-          description: t('galleryAnswer'),
-        },
       ]}
     />
     <Journey journey={intimateJourney} current="pricing" cta />
@@ -216,6 +207,17 @@ const breadcrumbs = [
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+    .intimate-comparison em {
+      font-style: normal;
+      font-size: 0.78rem;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: 1rem;
+      margin-inline-start: 0.4rem;
+      display: inline-block;
+      padding-inline: 0.45rem;
+      font-weight: 500;
+    }
     .intimate-comparison small {
       display: block;
       margin-top: 0.2rem;
@@ -226,9 +228,17 @@ const breadcrumbs = [
       font-weight: 500;
       white-space: nowrap;
     }
+    #packages :global(.included) {
+      padding-inline: 1.5rem;
+    }
     #packages :global(.details),
     #packages :global(.facts) {
       padding-right: 1.25rem;
+    }
+  }
+  @media (min-width: 900px) {
+    #packages :global(.package-grid) {
+      row-gap: 1.25rem;
     }
   }
   @media (max-width: 1250px) {

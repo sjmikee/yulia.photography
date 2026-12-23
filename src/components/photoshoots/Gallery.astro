@@ -8,13 +8,19 @@ import 'photoswipe/style.css';
 interface Props {
   layout?: 'story' | 'masonry' | 'grid' | 'package';
   eager?: boolean;
-  images: Array<{ image: ImageMetadata; alt: string }>;
+  breakAfter?: number;
+  images: Array<{
+    image: ImageMetadata;
+    alt: string;
+    enquiry?: { anchor: string; href: string; label: string };
+  }>;
 }
-const { images, layout = 'masonry', eager = false } = Astro.props;
+const { images, breakAfter, layout = 'masonry', eager = false } = Astro.props;
 const photos = await Promise.all(
-  images.map(async ({ image, alt }) => ({
+  images.map(async ({ image, alt, enquiry }) => ({
     image,
     alt,
+    enquiry,
     full: await getImage({ src: image, width: Math.min(1800, image.width) }),
   }))
 );
@@ -39,37 +45,43 @@ const photos = await Promise.all(
   ]}
 >
   {
-    photos.map(({ image, alt, full }, index) => (
-      <a
-        href={full.src}
-        style={layout === 'story' ? { '--ratio': image.width / image.height } : undefined}
-        data-pswp-width={full.attributes.width}
-        data-pswp-height={full.attributes.height}
-        aria-label={`${labels.enlarge}: ${alt}`}
-        class:list={[
-          'block break-inside-avoid overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4',
-          { 'rounded-xl': layout !== 'package' },
-        ]}
-      >
-        <Image
-          src={image}
-          alt={alt}
-          widths={[240, 400, 640, 800]}
-          sizes={
-            layout === 'package'
-              ? '(min-width: 1152px) 360px, (min-width: 900px) 31vw, (min-width: 600px) 560px, 94vw'
-              : layout === 'grid'
-                ? '(min-width: 1024px) 240px, (min-width: 768px) 23vw, 46vw'
-                : '(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw'
-          }
-          loading={eager && index < (layout === 'story' ? 3 : 2) ? 'eager' : 'lazy'}
-          fetchpriority={eager && index === 0 ? 'high' : undefined}
+    photos.map(({ image, alt, full, enquiry }, index) => (
+      <Fragment>
+        <a
+          href={full.src}
+          id={enquiry?.anchor}
+          data-enquiry-url={enquiry?.href}
+          data-enquiry-label={enquiry?.label}
+          style={layout === 'story' ? { '--ratio': image.width / image.height } : undefined}
+          data-pswp-width={full.attributes.width}
+          data-pswp-height={full.attributes.height}
+          aria-label={`${labels.enlarge}: ${alt}`}
           class:list={[
-            'w-full transition duration-300 hover:scale-[1.02] motion-reduce:transition-none',
-            layout === 'grid' ? 'aspect-[2/3] h-full object-cover' : 'h-auto',
+            'block break-inside-avoid overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4',
+            { 'rounded-xl': layout !== 'package' },
           ]}
-        />
-      </a>
+        >
+          <Image
+            src={image}
+            alt={alt}
+            widths={[240, 400, 640, 800]}
+            sizes={
+              layout === 'package'
+                ? '(min-width: 1152px) 360px, (min-width: 900px) 31vw, (min-width: 600px) 560px, 94vw'
+                : layout === 'grid'
+                  ? '(min-width: 1024px) 240px, (min-width: 768px) 23vw, 46vw'
+                  : '(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw'
+            }
+            loading={eager && index < (layout === 'story' ? 3 : 2) ? 'eager' : 'lazy'}
+            fetchpriority={eager && index === 0 ? 'high' : undefined}
+            class:list={[
+              'w-full transition duration-300 hover:scale-[1.02] motion-reduce:transition-none',
+              layout === 'grid' ? 'aspect-[2/3] h-full object-cover' : 'h-auto',
+            ]}
+          />
+        </a>
+        {index + 1 === breakAfter && <slot name="interlude" />}
+      </Fragment>
     ))
   }
 </photoshoot-gallery>
@@ -79,12 +91,40 @@ const photos = await Promise.all(
     lightbox?: PhotoSwipeLightbox;
     connectedCallback() {
       if (this.lightbox) return;
+      const hasEnquiries = !!this.querySelector('[data-enquiry-url]');
       this.lightbox = new PhotoSwipeLightbox({
         gallery: this,
-        children: 'a',
+        // Links in an editorial break are not slides.
+        children: 'a[data-pswp-width]',
+        ...(hasEnquiries && { bgOpacity: 0.96, padding: { top: 48, bottom: 76, left: 0, right: 0 } }),
         pswpModule: () => import('photoswipe'),
         ...JSON.parse(this.dataset.labels || '{}'),
       });
+      if (hasEnquiries) {
+        this.lightbox.on('uiRegister', () => {
+          this.lightbox?.pswp?.ui?.registerElement({
+            name: 'photo-enquiry',
+            tagName: 'a',
+            appendTo: 'root',
+            onInit: (link, viewer) => {
+              if (!(link instanceof HTMLAnchorElement)) return;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.dataset.leadSource = 'intimate-gallery-photo';
+              const syncLink = () => {
+                const data = viewer.currSlide?.data.element?.dataset;
+                link.hidden = !data?.enquiryUrl;
+                if (data?.enquiryUrl) {
+                  link.href = data.enquiryUrl;
+                  link.textContent = data.enquiryLabel ?? '';
+                }
+              };
+              viewer.on('change', syncLink);
+              syncLink();
+            },
+          });
+        });
+      }
       this.lightbox.init();
     }
     disconnectedCallback() {
@@ -102,15 +142,40 @@ const photos = await Promise.all(
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  .story a {
+  .story > a {
     flex: var(--ratio) 0 0;
     min-width: 33.333%;
   }
   @media (min-width: 768px) {
-    .story a {
+    .story > a {
       flex-basis: calc(var(--ratio) * 20%);
       min-width: 21%;
     }
+  }
+
+  .story > a:target {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    scroll-margin-top: 7rem;
+  }
+
+  :global(.pswp .pswp__photo-enquiry) {
+    position: absolute;
+    left: 50%;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.7rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 2rem;
+    background: rgba(12, 12, 12, 0.82);
+    color: white;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   :global(.pswp__counter) {

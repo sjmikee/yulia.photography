@@ -1,6 +1,11 @@
 ---
-import { localeFromPath, translatedPath } from '~/i18n/routes';
+import { basePath, localeFromPath, translatedPath, translatedRoutes } from '~/i18n/routes';
 import { ui } from '~/i18n/ui';
+const intimate = [
+  translatedRoutes.intimateGallery,
+  translatedRoutes.intimatePricing,
+  translatedRoutes.intimateService,
+].some((path) => path === basePath(Astro.url.pathname));
 const locale = localeFromPath(Astro.url.pathname);
 const he = translatedPath(Astro.url.pathname, 'he');
 const ru = translatedPath(Astro.url.pathname, 'ru');
@@ -32,7 +37,10 @@ const ru = translatedPath(Astro.url.pathname, 'ru');
         aria-current={locale === 'ru' ? 'page' : undefined}
         class:list={[
           'rounded px-2 py-3 text-[10px] leading-5 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2',
-          { 'font-bold underline': locale === 'ru' },
+          {
+            'font-bold underline': locale === 'ru',
+            'font-medium text-heading min-w-16 text-center': intimate && locale !== 'ru',
+          },
         ]}
         data-language-switch
         data-astro-reload
@@ -46,7 +54,9 @@ const ru = translatedPath(Astro.url.pathname, 'ru');
   function preserveSection() {
     const hash = window.location.hash;
     // Both translations share these section IDs. Do not copy query parameters.
-    const section = /^#(?:sessions|preparation|reviews|packages|basic|classic|premium|booking|privacy)$/.test(hash)
+    const section = /^#(?:sessions|preparation|reviews|packages|basic|classic|premium|booking|privacy|photo-\d+)$/.test(
+      hash
+    )
       ? hash
       : '';
 

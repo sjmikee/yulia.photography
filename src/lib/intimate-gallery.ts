@@ -35,7 +35,7 @@ export function getIntimateGallery(locale: Locale) {
     const filename = `Intimate-couples-${id}.jpg`;
     const image = photos[`../assets/intimate_couples_gallery/${filename}`];
     if (!image) throw new Error(`Missing intimate gallery photo: ${filename}`);
-    return { filename, image, alt: locale === 'he' ? he : ru };
+    return { id, filename, image, alt: locale === 'he' ? he : ru };
   });
 }
 

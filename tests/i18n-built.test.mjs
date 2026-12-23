@@ -397,6 +397,58 @@ test(
 );
 
 test(
+  'intimate galleries link every enquiry to its original photo across the mid-gallery break',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    for (const prefix of ['', 'ru/']) {
+      const route = `/${prefix}gallery/couples-intimate`;
+      const page = await read(`${route.slice(1)}/index.html`);
+      const gallery = page.split('<photoshoot-gallery')[1].split('</photoshoot-gallery>')[0];
+      const [before, interlude] = gallery.split('<aside');
+      assert.equal((before.match(/data-pswp-width=/g) ?? []).length, 8);
+      const invitation = interlude.split('</aside>')[0];
+      assert.ok(invitation.includes(`href="/${prefix}pricing/couples-intimate#packages"`));
+      assert.ok(invitation.includes('data-lead-source="intimate-gallery-mid"'));
+      assert.ok(!invitation.includes('data-pswp-width'));
+      const photos = gallery.match(/<a\b[^>]*data-pswp-width[^>]*>/g) ?? [];
+      assert.equal(photos.length, 19);
+      for (const photo of photos) {
+        const id = photo.match(/Intimate-couples-(\d+)\./)[1];
+        assert.ok(photo.includes(`id="photo-${id}"`));
+        const enquiry = new URL(photo.match(/data-enquiry-url="([^"]+)"/)[1]);
+        assert.equal(enquiry.origin + enquiry.pathname, 'https://wa.me/972525836940');
+        const message = enquiry.searchParams.get('text');
+        assert.match(message, prefix ? /[а-я]/i : /[א-ת]/);
+        assert.ok(message.endsWith(`https://yulia.photography${route}#photo-${id}`));
+      }
+    }
+  }
+);
+
+test(
+  'intimate journeys surface publication terms, recommended package and a gentler partner preview',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    for (const prefix of ['', 'ru/']) {
+      const session = `/${prefix}services/intimate-couples-photography`;
+      const service = await read(`${session.slice(1)}/index.html`);
+      assert.match(tag(service, 'meta', 'property', 'og:image'), /Intimate-couples-17\./);
+      assert.match(tag(service.split('<main')[1], 'img', 'fetchpriority', 'high'), /Intimate-couples-9\./);
+      const pricing = await read(`${prefix}pricing/couples-intimate/index.html`);
+      const [intro, packages] = pricing.split('<main')[1].split('id="packages"');
+      assert.ok(intro.includes(`href="/${prefix}gallery/couples-intimate"`));
+      assert.ok(packages.split('<article')[0].includes(`href="${session}#privacy"`));
+      const comparison = packages.split('class="intimate-comparison"')[1].split('</nav>')[0];
+      assert.match(comparison.split('href="#classic"')[1].split('</a>')[0], /<em\b/);
+      for (const id of ['basic', 'classic', 'premium']) {
+        const card = packages.split(`id="${id}"`)[1].split('</article>')[0];
+        assert.ok(card.includes(`href="${session}#privacy"`));
+      }
+    }
+  }
+);
+
+test(
   'intimate photos are published only as metadata-free gallery and preview assets',
   { skip: !built && 'Run npm run build first' },
   async () => {

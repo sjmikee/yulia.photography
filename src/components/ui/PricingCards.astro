@@ -52,6 +52,11 @@ const { prices, photos, focus, inclusions = labels.included, fees = labels.renta
             {description && <p>{description}</p>}
             {callToAction?.href && (
               <div class="package-action">
+                {Astro.slots.has('targetNote') && (
+                  <div class="target-note">
+                    <slot name="targetNote" />
+                  </div>
+                )}
                 <Button
                   variant={hasRibbon ? 'primary' : 'secondary'}
                   {...callToAction}
@@ -169,6 +174,14 @@ const { prices, photos, focus, inclusions = labels.included, fees = labels.renta
     margin-block-start: 0.85rem;
     border-block-start: 1px solid var(--site-border, #d8ddda);
     padding-block-start: 0.75rem;
+  }
+  /* Direct links and comparison jumps can skip the common package notes. */
+  .target-note {
+    display: none;
+  }
+  .package:target .target-note {
+    display: block;
+    margin-bottom: 0.75rem;
   }
   .package-action {
     margin-top: auto;

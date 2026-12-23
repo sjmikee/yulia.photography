@@ -56,7 +56,7 @@ export const intimatePricingCards: Price[] = [...intimatePackages].reverse().map
   period: p.duration,
   description: p.extra,
   callToAction: {
-    text: 'לבדיקת התאמה בוואטסאפ',
+    text: 'לשאול את יוליה על החבילה',
     href: intimateWhatsApp(`היי יוליה, ראינו את ${p.title} לצילומי זוגיות אינטימיים. נשמח להבין אם היא מתאימה לנו.`),
     target: '_blank',
     'data-lead-source': `intimate-package-${p.id}`,
@@ -158,7 +158,7 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
     period: p.duration,
     description: p.extra,
     callToAction: {
-      text: 'Обсудить съёмку в WhatsApp',
+      text: 'Спросить Юлию о пакете',
       href: whatsapp(`Юлия, здравствуйте! Можно спросить о пакете «${p.title}» для интимной съёмки вдвоём?`),
       target: '_blank',
       'data-lead-source': `intimate-package-${p.id}`,

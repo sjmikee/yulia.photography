@@ -9,14 +9,16 @@ const t = intimateMessages('service', locale);
 const path = translatedPath(intimateLinks.service, locale) ?? intimateLinks.service;
 ---
 
-<div class="mx-auto max-w-xl text-center">
+<div
+  class="mx-auto my-8 max-w-2xl rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] px-5 py-6 text-center"
+>
   <h2 class="text-xl">{t('hesitationQuestion')}</h2>
-  <p class="my-2">{t('hesitationAnswer')}</p>
+  <p class="mx-auto my-2 max-w-lg text-pretty">{t('hesitationAnswer')}</p>
   <partner-share data-path={path} data-copied={t('copied')}>
     <button
       type="button"
       hidden
-      class="cursor-pointer items-center gap-2 py-2 font-medium underline underline-offset-4"
+      class="cursor-pointer items-center justify-center gap-2 rounded-full border border-current px-5 py-3 mt-2 font-medium hover:text-accent"
     >
       <Icon name="tabler:share" width={18} height={18} aria-hidden="true" />
       {t('share')}
