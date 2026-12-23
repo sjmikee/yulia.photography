@@ -227,6 +227,12 @@ const breadcrumbs = [
       font-weight: 500;
       white-space: nowrap;
     }
+    #packages :global(.details),
+    #packages :global(.facts) {
+      padding-right: 1.25rem;
+    }
+  }
+  @media (max-width: 1250px) {
     /* Keep the floating actions fixed. Leave room for them even while scrolling past a price. */
     :global(body:has(#packages .intimate-comparison) :is(#whatsapp, #scrollToTop)) {
       right: 0.5rem;
@@ -234,9 +240,11 @@ const breadcrumbs = [
       height: 2.75rem;
       padding: 0.5rem;
     }
-    #packages :global(.details),
-    #packages :global(.facts) {
-      padding-right: 1.25rem;
+  }
+  @media (min-width: 900px) and (max-width: 1250px) {
+    /* On three-column tablets the rightmost card sits beside the controls. */
+    #packages {
+      padding-inline: 3rem;
     }
   }
 </style>
