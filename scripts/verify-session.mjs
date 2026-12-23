@@ -120,7 +120,12 @@ async function inspectPage(page, lang, path, routes, config, kind) {
     if (url.hostname === 'wa.me') whatsapp(href, path);
     if (url.origin !== origin) continue;
     if (url.pathname.startsWith('/_astro/')) {
-      check(existsSync(join(root, url.pathname)), path + ' missing viewer asset ' + href);
+      // URL paths percent-encode Hebrew names. Match serve() and check the actual file.
+      const asset = resolve(root, '.' + decodeURIComponent(url.pathname));
+      check(
+        asset.startsWith(join(root, '_astro') + sep) && existsSync(asset) && statSync(asset).isFile(),
+        path + ' missing viewer asset ' + href
+      );
       continue;
     }
     if (args.includes('--session-only') && !routes.includes(url.pathname)) continue;
@@ -236,6 +241,23 @@ async function interaction(page, path, kind, config) {
     check(new URL(page.url()).hash === '#' + id, path + ' direct package link');
     if (config.publicationNote)
       check(await page.locator('article:target [role="note"]').isVisible(), path + ' direct package notice');
+    if (config.recommendedPackage) {
+      const hash = '#' + config.recommendedPackage;
+      await page.locator(`[data-package-comparison] a[href="${hash}"]`).click();
+      await page.waitForURL((url) => url.hash === hash);
+      // Put the inline action at the height of the floating controls on a phone.
+      const action = page.locator('article:target a[href^="https://wa.me/"]');
+      await action.evaluate((a) =>
+        window.scrollBy({ top: a.getBoundingClientRect().bottom - innerHeight + 75, behavior: 'instant' })
+      );
+      await page.waitForFunction(() => {
+        const link = document.querySelector('article:target a[href^="https://wa.me/"]');
+        const rect = link.getBoundingClientRect();
+        return [rect.left + 12, rect.right - 12].every((x) =>
+          link.contains(document.elementFromPoint(x, rect.top + rect.height / 2))
+        );
+      });
+    }
   }
   if (kind === 'Gallery' && config.gallery?.photoEnquiries) {
     const photos = page.locator('main a[data-pswp-width]');

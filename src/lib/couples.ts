@@ -1,68 +1,31 @@
-import type { Price } from '~/types';
-import type { PhotoshootPackage, PhotoshootJourney, PhotoshootService } from './photoshoots';
-import { PRICES } from './pricing';
+import he from '../i18n/couples/packages.he.json';
+import ru from '../i18n/couples/packages.ru.json';
+import { translatedRoutes } from '../i18n/routes';
+import { buildPackages } from './session-packages';
+import { session } from './sessions/couples';
+import type { PhotoshootJourney, PhotoshootService } from './photoshoots';
 
 export const couplesLinks = {
-  service: '/services/couples-photography',
-  pricing: '/pricing/couples',
-  gallery: '/gallery/couples',
+  service: translatedRoutes.couplesService,
+  pricing: translatedRoutes.couplesPricing,
+  gallery: translatedRoutes.couplesGallery,
 };
 export const couplesWhatsApp = (message = 'היי יוליה, נשמח לשמוע על צילומי זוגיות ולבדוק תאריך שמתאים לנו.') =>
   `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
 
-export const couplesPackageFacts = [
-  { minutes: 45, photosFrom: 30, photosTo: 40 },
-  { minutes: 90, photosFrom: 40, photosTo: 50 },
-  { minutes: 120, photosFrom: 50, photosTo: 70 },
-] as const;
+export const couplesPackageFacts = session.packages;
 
-// Preserve published regular-couples prices, quantities, durations and premium inclusions.
-export const couplesPackages: PhotoshootPackage[] = [
-  {
-    id: 'basic',
-    title: 'חבילת היכרות',
-    price: PRICES['זוגיות'][1],
-    duration: '45 דקות',
-    photos: `לפחות ${couplesPackageFacts[0].photosFrom}–${couplesPackageFacts[0].photosTo}`,
-    fit: 'סשן קצר וממוקד למזכרת משותפת',
-    extra: '',
-  },
-  {
-    id: 'classic',
-    title: 'החבילה הקלאסית',
-    price: PRICES['זוגיות'][2],
-    duration: 'שעה וחצי',
-    photos: `לפחות ${couplesPackageFacts[1].photosFrom}–${couplesPackageFacts[1].photosTo}`,
-    fit: 'יותר זמן להתרגל למצלמה ולגוון בתמונות',
-    extra: '',
-  },
-  {
-    id: 'premium',
-    title: 'חבילת פרימיום',
-    price: PRICES['זוגיות'][3],
-    duration: 'כשעתיים',
-    photos: `לפחות ${couplesPackageFacts[2].photosFrom}–${couplesPackageFacts[2].photosTo}`,
-    fit: 'אוסף רחב יותר עם מקום להחלפת לבוש',
-    extra: 'עד שתי תלבושות והפסקות לפי הצורך',
-  },
-];
-export const couplesPricingCards: Price[] = [...couplesPackages].reverse().map((p) => ({
-  id: p.id,
-  title: p.title,
-  price: p.price,
-  subtitle: p.fit,
-  highlight: `${p.photos} תמונות בעריכה מוקפדת ומלאה`,
-  hasRibbon: p.id === 'classic',
-  ribbonTitle: 'מומלצת',
-  period: p.duration,
-  description: p.extra,
-  callToAction: {
-    text: 'לבדיקת תאריך בוואטסאפ',
-    href: couplesWhatsApp(`היי יוליה, נשמח לשמוע על צילומי זוגיות — ${p.title}, ולבדוק תאריך.`),
-    target: '_blank',
-    'data-lead-source': `couples-package-${p.id}`,
-  },
-}));
+function offers(copy: typeof he, whatsapp: (message: string) => string) {
+  const { packages, cards } = buildPackages(session, copy, whatsapp);
+  return {
+    packages: packages.map((p, i) => ({
+      ...p,
+      shortFit: copy.packages[session.packages[i].id].shortFit,
+    })),
+    cards,
+  };
+}
+export const { packages: couplesPackages, cards: couplesPricingCards } = offers(he, couplesWhatsApp);
 export const couplesJourney: PhotoshootJourney = {
   label: 'עוד על צילומי זוגיות',
   links: [
@@ -71,11 +34,10 @@ export const couplesJourney: PhotoshootJourney = {
     { id: 'gallery', href: couplesLinks.gallery, label: 'גלריית הזוגיות' },
   ],
   contact: {
-    title: 'איזה רגע תרצו לזכור יחד?',
-    description:
-      'כתבו לי אם יש תאריך או מקום שחשבתם עליו, או פשוט שאלה שמעסיקה אתכם. נחשוב יחד על הסשן שלכם — בלי צורך לבחור חבילה לפני שמדברים.',
+    title: 'יש לכם שאלה לפני שקובעים?',
+    description: 'כתבו לי מה אתם מדמיינים, גם אם עוד אין לכם תאריך או מקום. נחשוב יחד מה יתאים לשניכם.',
     action: {
-      text: 'לשאלות ובדיקת תאריך בוואטסאפ',
+      text: 'לדבר עם יוליה בוואטסאפ',
       href: couplesWhatsApp(),
       target: '_blank',
       icon: 'tabler:brand-whatsapp',
@@ -92,7 +54,8 @@ export const couplesService: PhotoshootService = {
   offers: couplesPackages.map((p) => ({
     name: p.title,
     price: p.price,
-    description: `${p.photos} תמונות בעריכה מלאה, הכוונה וגלריה דיגיטלית להורדה. משך משוער: ${p.duration}. מקום הצילום ועלויות לוקיישן, אם נדרשות, בתיאום מראש.`,
+    description:
+      `${p.photos} תמונות בעריכה מלאה, הכוונה וגלריה דיגיטלית להורדה. משך משוער: ${p.duration}. מקום הצילום ועלויות לוקיישן, אם נדרשות, בתיאום מראש. ${p.extra}`.trim(),
     url: `${couplesLinks.pricing}#${p.id}`,
   })),
 };
@@ -100,9 +63,9 @@ export const couplesFacts = [
   { label: 'מי מצלמת ואיפה?', value: 'יוליה קורנסקי · חולון ומרכז הארץ. בים, בטבע, בעיר או בסטודיו בתיאום.' },
   {
     label: 'כמה עולה סשן זוגי?',
-    value: `חבילות ב־${couplesPackages.map((p) => p.price).join(', ')} ש״ח, כולל הכוונה ועריכה מלאה.`,
+    value: `חבילות ב־${couplesPackages.map((p) => p.price).join(', ')} ₪, כולל הכוונה ועריכה מלאה.`,
   },
-  { label: 'צריך ניסיון מול המצלמה?', value: 'לא. נתחיל בהליכה, בשיחה ובפעולות פשוטות יחד, עם הכוונה לאורך הצילום.' },
+  { label: 'צריך ניסיון מול המצלמה?', value: 'לא. אני אכוון אתכם לאורך הצילום בקצב שנוח לשניכם.' },
   { label: 'מתי מקבלים תמונות?', value: 'עד 14 ימי עסקים מיום הצילום, בגלריה דיגיטלית באיכות גבוהה להורדה.' },
 ];
 
@@ -119,43 +82,7 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
     };
   const whatsapp = (message = 'Здравствуйте, Юлия! Хотим узнать о фотосессии для пары и свободных датах.') =>
     couplesWhatsApp(message);
-  const copy = [
-    { title: 'Знакомство', duration: '45 минут', fit: 'Короткая съёмка на память о вас двоих', extra: '' },
-    {
-      title: 'Классический',
-      duration: 'Полтора часа',
-      fit: 'Больше времени привыкнуть к камере и разнообразить кадры',
-      extra: '',
-    },
-    {
-      title: 'Премиальный',
-      duration: 'Около двух часов',
-      fit: 'Большая коллекция кадров и время для смены образа',
-      extra: 'До двух образов и перерывы по необходимости',
-    },
-  ];
-  const packages = couplesPackages.map((p, index) => ({
-    ...p,
-    ...copy[index],
-    photos: `не менее ${couplesPackageFacts[index].photosFrom}–${couplesPackageFacts[index].photosTo}`,
-  }));
-  const cards: Price[] = [...packages].reverse().map((p) => ({
-    id: p.id,
-    title: p.title,
-    price: p.price,
-    subtitle: p.fit,
-    highlight: `${p.photos} фотографий в полной тщательной обработке`,
-    hasRibbon: p.id === 'classic',
-    ribbonTitle: 'Рекомендую',
-    period: p.duration,
-    description: p.extra,
-    callToAction: {
-      text: 'Узнать даты в WhatsApp',
-      href: whatsapp(`Здравствуйте, Юлия! Интересует фотосессия для пары, пакет «${p.title}». Какие даты свободны?`),
-      target: '_blank',
-      'data-lead-source': `couples-package-${p.id}`,
-    },
-  }));
+  const { packages, cards } = offers(ru, whatsapp);
   const journey: PhotoshootJourney = {
     label: 'Подробнее о фотосессии для пары',
     links: [
@@ -164,11 +91,11 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
       { id: 'gallery', href: '/ru' + couplesLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Какой момент вы хотите сохранить вместе?',
+      title: 'Остались вопросы?',
       description:
-        'Напишите, если уже выбрали дату или место, или просто задайте вопрос. Вместе подумаем о вашей съёмке — выбирать пакет до разговора не обязательно.',
+        'Напишите, какой вы представляете вашу съёмку. Даже если вы ещё не выбрали дату и место, мы можем обсудить, что подойдёт вам обоим.',
       action: {
-        text: 'Задать вопрос и узнать даты в WhatsApp',
+        text: 'Написать Юлии в WhatsApp',
         href: whatsapp(),
         target: '_blank',
         icon: 'tabler:brand-whatsapp',
@@ -185,7 +112,8 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
     offers: packages.map((p) => ({
       name: p.title,
       price: p.price,
-      description: `${p.photos} фотографий в полной обработке, помощь с позированием и онлайн-галерея для скачивания. Примерная продолжительность: ${p.duration}. Место съёмки и возможная оплата локации согласовываются заранее.`,
+      description:
+        `${p.photos} фотографий в полной обработке, помощь с позированием и онлайн-галерея для скачивания. Примерная продолжительность: ${p.duration}. Место съёмки и возможная оплата локации согласовываются заранее. ${p.extra}`.trim(),
       url: `/ru${couplesLinks.pricing}#${p.id}`,
     })),
   };
@@ -200,8 +128,7 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
     },
     {
       label: 'Нужен опыт перед камерой?',
-      value:
-        'Нет. Начнём с прогулки, разговора и простых действий вдвоём. Я буду подсказывать на протяжении всей съёмки.',
+      value: 'Нет. Я подскажу, что делать в кадре, и подстроюсь под ваш темп.',
     },
     {
       label: 'Когда будут готовы фотографии?',

@@ -52,7 +52,7 @@ const ru = translatedPath(Astro.url.pathname, 'ru');
     const hash = window.location.hash;
     // Both translations share these section IDs. Do not copy query parameters.
     const section =
-      /^#(?:sessions|preparation|reviews|packages|basic|classic|premium|booking|privacy|photo-[a-zA-Z0-9_-]+)$/.test(
+      /^#(?:sessions|preparation|guidance|reviews|packages|basic|classic|premium|booking|privacy|photo-[a-zA-Z0-9_-]+)$/.test(
         hash
       )
         ? hash

@@ -12,9 +12,17 @@ interface Props {
   focus?: string[];
   inclusions?: string;
   fees?: string;
+  currency?: string;
 }
 const labels = ui(localeFromPath(Astro.url.pathname));
-const { prices, photos, focus, inclusions = labels.included, fees = labels.rental } = Astro.props;
+const {
+  prices,
+  photos,
+  focus,
+  currency = labels.currency,
+  inclusions = labels.included,
+  fees = labels.rental,
+} = Astro.props;
 ---
 
 <div class="package-grid">
@@ -34,7 +42,7 @@ const { prices, photos, focus, inclusions = labels.included, fees = labels.renta
             </header>
             <div class="details">
               <p class="package-price">
-                <span>{price}</span> {labels.currency}
+                <span>{price}</span> {currency}
               </p>
               {hasRibbon && <p class="recommendation">{ribbonTitle}</p>}
             </div>

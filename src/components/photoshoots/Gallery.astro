@@ -23,12 +23,18 @@ function thumbnail(index: number) {
     // Flex rows vary with the aspect ratios, and the final photo can span the entire row.
     // Lazy images can use their measured width. Eager images need a size before layout.
     const last = index === images.length - 1;
+    const { width, height } = images[index].image;
     const fallback = last ? 'min(100vw, 72rem)' : '(min-width: 768px) min(54vw, 38rem), 67vw';
     return {
       width: 800,
       quality: 88,
       widths: [240, 320, 400, 480, 640, 800, 960, 1200, 1800, ...(last ? [2400] : [])],
-      sizes: index < eagerCount ? '(min-width: 768px) min(34vw, 24rem), 50vw' : `auto, ${fallback}`,
+      sizes:
+        index >= eagerCount
+          ? `auto, ${fallback}`
+          : last || width > height
+            ? fallback
+            : '(min-width: 768px) min(34vw, 24rem), 50vw',
     };
   }
   return {

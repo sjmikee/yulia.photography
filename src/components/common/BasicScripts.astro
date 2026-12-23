@@ -273,9 +273,15 @@ import { UI } from 'astrowind:config';
       const controller = new AbortController();
       const observers = [];
       const hiddenTargets = new Map();
+      // On smaller screens an inline enquiry should take precedence over the floating controls.
+      const compact = window.matchMedia('(max-width: 1250px)');
+      const visibleEnquiries = new Set();
       const update = (button) => {
         if (!button) return;
-        const hidden = window.scrollY < 300 || (hiddenTargets.get(button)?.size || 0) > 0;
+        const hidden =
+          window.scrollY < 300 ||
+          (compact.matches && visibleEnquiries.size > 0) ||
+          (hiddenTargets.get(button)?.size || 0) > 0;
         for (const name of ['scale-0', 'opacity-0', 'pointer-events-none']) button.classList.toggle(name, hidden);
         button.tabIndex = hidden ? -1 : 0;
         button.setAttribute('aria-hidden', String(hidden));
@@ -296,6 +302,18 @@ import { UI } from 'astrowind:config';
       observe(whatsapp, document.querySelector('#footer'), 0);
       observe(top, document.querySelector('#footer'), 0);
       const updateAll = () => { update(whatsapp); update(top); };
+      if (document.querySelector('[data-package-comparison]')) {
+        const inline = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) visibleEnquiries.add(entry.target);
+            else visibleEnquiries.delete(entry.target);
+          }
+          updateAll();
+        });
+        document.querySelectorAll('main a[href^="https://wa.me/"]').forEach((link) => inline.observe(link));
+        observers.push(inline);
+        compact.addEventListener('change', updateAll, { signal: controller.signal });
+      }
       window.addEventListener('scroll', updateAll, { passive: true, signal: controller.signal });
       const scrollUp = () => window.scrollTo({
         top: 0,
