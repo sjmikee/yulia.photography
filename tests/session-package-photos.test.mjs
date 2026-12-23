@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 test('CRM photo quantities follow the Hebrew pricing packages for each stored type and tier', async () => {
   const vite = await createServer({
     configFile: false,
+    resolve: { alias: { '~': fileURLToPath(new URL('../src', import.meta.url)) } },
     server: { middlewareMode: true, hmr: false },
     appType: 'custom',
   });

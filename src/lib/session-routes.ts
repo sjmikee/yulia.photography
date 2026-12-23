@@ -1,3 +1,4 @@
+import { couplesLinks, getCouples } from './couples';
 import { basePath, localeFromPath, type Locale } from '~/i18n/routes';
 import { getIntimate, intimateLinks } from './couples-intimate';
 
@@ -7,7 +8,10 @@ interface SessionRoutes {
 }
 
 // Add one entry per migrated session. Unregistered routes keep their existing controls.
-const sessions: SessionRoutes[] = [{ links: intimateLinks, localize: getIntimate }];
+const sessions: SessionRoutes[] = [
+  { links: couplesLinks, localize: getCouples },
+  { links: intimateLinks, localize: getIntimate },
+];
 
 export function sessionFor(pathname: string) {
   const path = basePath(pathname);

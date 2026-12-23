@@ -1,28 +1,12 @@
 ---
-import { selectPhotos } from '~/lib/select-photos';
+import { session } from '~/lib/sessions/couples';
+import { presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { couplesMessages } from '~/i18n/couples';
-import { getCouples } from '~/lib/couples';
-const locale = localeFromPath(Astro.url.pathname);
-const t = couplesMessages('service', locale);
-const link = (path: string) => translatedPath(path, locale) ?? path;
-const {
-  packages: couplesPackages,
-  journey: couplesJourney,
-  service: couplesService,
-  whatsapp: couplesWhatsApp,
-  facts: couplesFacts,
-} = getCouples(locale);
-const couplesFeaturedImages = getCouplesSessionImages(locale);
-const gallery = getCouplesGalleryImages(locale);
-const showcase = selectPhotos(gallery, [
-  'קמפיין_צילומי_זוגיות_זוג_על_רקע_חול.jpg',
-  'זוג_ליד_קיר_צילומי_זוגיות.jpg',
-  'גבר_בחולצה_לבנה_ובחורה_עם_חצאית_אדומה_צלמת_מומלצת_במרכז.jpg',
-]);
-const [location] = selectPhotos(gallery, ['צילומי_זוגיות_זוג_ליד_דלת_יפה.jpg']);
-const hero = couplesFeaturedImages[0];
+import { couplesLinks, getCouples } from '~/lib/couples';
+import PartnerShare from '~/components/photoshoots/PartnerShare.astro';
 import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import Button from '~/components/ui/Button.astro';
@@ -34,7 +18,23 @@ import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesGalleryImages, getCouplesSessionImages } from '~/lib/couples-gallery';
+import { getCouplesGalleryImages, selectCouplesPhotos } from '~/lib/couples-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
+const t = couplesMessages('service', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const {
+  packages: couplesPackages,
+  journey: couplesJourney,
+  service: couplesService,
+  whatsapp: couplesWhatsApp,
+  facts: couplesFacts,
+} = getCouples(locale);
+const [hero, candid, location, ...showcase] = selectCouplesPhotos(
+  getCouplesGalleryImages(locale),
+  session.photos.service
+);
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', couplesPackages[0].price),
@@ -52,7 +52,7 @@ const metadata = {
 };
 const breadcrumbs = [
   { url: link('/services'), name: t('servicesLabel') },
-  { url: link('/services/couples-photography'), name: t('serviceLabel') },
+  { url: link(couplesLinks.service), name: t('serviceLabel') },
 ];
 ---
 
@@ -62,12 +62,11 @@ const breadcrumbs = [
     <section class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-4 max-md:!pt-4 md:grid-cols-2 md:gap-12 md:py-12">
       <div>
         <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-        <h1 class="mb-5 text-4xl font-bold leading-tight md:text-5xl">
-          {t('heroTitle')}<br /><span class="text-accent">{t('heroAccent')}</span>
+        <h1 class="mb-3 text-3xl font-bold leading-tight md:mb-5 md:text-5xl">
+          {t('heroTitle')}
         </h1>
-        <p class="mb-5 text-xl leading-relaxed">{t('heroIntro')}</p>
-        <p class="mb-6">
-          {t('guidanceIntro')}
+        <p class="mb-3 text-base leading-relaxed md:mb-4 md:text-xl">{t('heroIntro')}</p>
+        <p class="mb-4 md:mb-6">
           <strong>{t('startingPricePrefix')}{couplesPackages[0].price} {t('currencySentence')}</strong>
         </p>
         <div class="flex flex-wrap gap-3">
@@ -79,15 +78,18 @@ const breadcrumbs = [
             icon="tabler:brand-whatsapp"
             data-lead-source="couples-service-hero">{t('dateAction')}</Button
           >
-          <Button class="w-full" href={link('/pricing/couples')}>{t('pricingAction')}</Button>
+          <Button class="flex-1 max-md:!px-2" href={link(couplesLinks.pricing + '#packages')}
+            >{t('pricingAction')}</Button
+          >
+          <Button class="flex-1 max-md:!px-2" href={link(couplesLinks.gallery)}>{t('galleryShortcut')}</Button>
         </div>
         <p class="mt-5 text-sm">{t('noCommitment')}</p>
       </div>
       <Image
         src={hero.image}
         alt={hero.alt}
-        widths={[400, 640, 900, 1200]}
-        sizes="(min-width: 768px) 50vw, 100vw"
+        widths={[400, 640, 900, 1200, 1600, 2100]}
+        sizes="(min-width: 1152px) 1000px, (min-width: 768px) 88vw, calc(100vw - 2rem)"
         loading="eager"
         fetchpriority="high"
         class="order-first md:order-none aspect-[3/2] md:aspect-[4/5] w-full rounded-2xl object-cover object-[25%_center]"
@@ -100,20 +102,19 @@ const breadcrumbs = [
         { label: t('serviceBreadcrumb') },
       ]}
     />
-    <Journey journey={couplesJourney} current="service" />
-    <SessionFacts title={t('factsTitle')} facts={couplesFacts} />
+    <ImageSection image={candid.image} alt={candid.alt}>
+      <h2 class="text-3xl font-bold">{t('posingTitle')}</h2>
+      <p>{t('posingBody')}</p>
+      <p>{t('guidanceBody')}</p>
+      {extras.photographer && <Photographer {...extras.photographer} />}
+    </ImageSection>
+    <div class="mx-auto max-w-4xl px-4">{extras.share && <PartnerShare {...extras.share} />}</div>
     <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
       <Gallery images={showcase} />
-      <Button href={link('/gallery/couples')}>{t('galleryAction')}</Button>
+      <Button href={link(couplesLinks.gallery)}>{t('galleryAction')}</Button>
     </section>
-    <ImageSection image={couplesFeaturedImages[1].image} alt={couplesFeaturedImages[1].alt}>
-      <h2 class="text-3xl font-bold">{t('posingTitle')}</h2>
-      <p>{t('posingBody')}</p>
-      <p>{t('guidanceBody')}</p>
-      <p><a class="underline" href={link('/about')}>{t('aboutLink')}</a></p>
-    </ImageSection>
     <section class="mx-auto max-w-5xl px-4 py-12">
       <h2 class="mb-8 text-3xl font-bold">{t('audienceTitle')}</h2>
       <div class="grid gap-6 md:grid-cols-3">
@@ -152,11 +153,12 @@ const breadcrumbs = [
         </li>
       </ol>
     </section>
+    <SessionFacts title={t('factsTitle')} facts={couplesFacts} />
     <ClientReview reviewer="row" />
     <section class="mx-auto max-w-4xl space-y-4 px-4 py-12 text-center">
       <h2 class="text-3xl font-bold">{t('priceTitle')}</h2>
       <p>{t('pricesPrefix')}{couplesPackages.map((p) => p.price).join(', ')} {t('pricesSuffix')}</p>
-      <Button href={link('/pricing/couples')}>{t('compareAction')}</Button>
+      <Button href={link(couplesLinks.pricing + '#packages')}>{t('compareAction')}</Button>
     </section>
     <FAQs
       title={t('faqTitle')}

@@ -120,7 +120,12 @@ async function inspectPage(page, lang, path, routes, config, kind) {
     if (url.hostname === 'wa.me') whatsapp(href, path);
     if (url.origin !== origin) continue;
     if (url.pathname.startsWith('/_astro/')) {
-      check(existsSync(join(root, url.pathname)), path + ' missing viewer asset ' + href);
+      // URL paths percent-encode Hebrew names. Match serve() and check the actual file.
+      const asset = resolve(root, '.' + decodeURIComponent(url.pathname));
+      check(
+        asset.startsWith(join(root, '_astro') + sep) && existsSync(asset) && statSync(asset).isFile(),
+        path + ' missing viewer asset ' + href
+      );
       continue;
     }
     if (args.includes('--session-only') && !routes.includes(url.pathname)) continue;

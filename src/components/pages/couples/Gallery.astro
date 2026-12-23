@@ -1,21 +1,40 @@
 ---
+import { session } from '~/lib/sessions/couples';
+import { presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { couplesMessages } from '~/i18n/couples';
-import { getCouples } from '~/lib/couples';
-const locale = localeFromPath(Astro.url.pathname);
-const t = couplesMessages('gallery', locale);
-const link = (path: string) => translatedPath(path, locale) ?? path;
-const { packages: couplesPackages } = getCouples(locale);
-const couplesGalleryImages = getCouplesGalleryImages(locale);
-const hero = couplesGalleryImages[0];
+import { couplesLinks, getCouples } from '~/lib/couples';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import Button from '~/components/ui/Button.astro';
-import type { PhotoshootJourney } from '~/lib/photoshoots';
+import { withPhotoEnquiries } from '~/lib/session-gallery';
+import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
 import { intimatePackages } from '~/lib/couples-intimate';
 import { getCouplesGalleryImages } from '~/lib/couples-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
+const t = couplesMessages('gallery', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const { packages: couplesPackages, journey, whatsapp } = getCouples(locale);
+const pricing = link(couplesLinks.pricing + '#packages');
+const priceLabel = t('pricingLink', couplesPackages[0].price);
+const couplesGalleryImages = withPhotoEnquiries(
+  getCouplesGalleryImages(locale),
+  session.gallery.photoEnquiries
+    ? {
+        gallery: new URL(link(couplesLinks.gallery), Astro.site ?? 'https://yulia.photography'),
+        label: t('photoAction'),
+        source: session.id + '-gallery-photo',
+        message: (id) => t('photoMessage', id),
+        whatsapp,
+      }
+    : undefined
+);
+const hero = couplesGalleryImages[0];
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -32,52 +51,52 @@ const metadata = {
   },
 };
 const breadcrumbs = [
-  { url: link('/services/couples-photography'), name: t('serviceLabel') },
-  { url: link('/gallery/couples'), name: t('pageLabel') },
+  { url: link(couplesLinks.service), name: t('serviceLabel') },
+  { url: link(couplesLinks.gallery), name: t('pageLabel') },
 ];
-const journey: PhotoshootJourney = {
-  label: t('journeyLabel'),
-  links: [
-    { id: 'couples-service', href: link('/services/couples-photography'), label: t('serviceLink') },
-    { id: 'couples-pricing', href: link('/pricing/couples'), label: t('pricingLink') },
-    { id: 'intimate-service', href: link('/services/intimate-couples-photography'), label: t('intimateServiceLink') },
-    { id: 'intimate-pricing', href: link('/pricing/couples-intimate'), label: t('intimatePricingLink') },
-  ],
+const galleryJourney = {
+  ...journey,
   contact: {
+    ...journey.contact,
     title: t('contactTitle'),
     description: t('contactBody'),
-    action: {
-      text: t('contactAction'),
-      href: `https://wa.me/972525836940?text=${encodeURIComponent(t('whatsappMessage'))}`,
-      target: '_blank',
-      icon: 'tabler:brand-whatsapp',
-    },
-    phone: { href: 'tel:+972525836940', label: t('phoneLabel') },
+    action: { ...journey.contact.action, text: t('contactAction'), href: whatsapp(t('whatsappMessage')) },
   },
 };
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
-  <section class="gallery-heading"><h1 class="mb-5 text-4xl font-bold md:text-5xl">{t('title')}</h1></section>
-  <section class="mx-auto max-w-6xl px-4 py-8" aria-label={t('galleryLabel')}>
-    <p class="mb-5 text-center text-sm">{t('galleryHint')}</p>
-    <Gallery eager images={couplesGalleryImages} />
+  <section class="mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
+    <div class="mb-5 text-center">
+      {extras.photographer && <p class="mb-2 text-sm font-medium">{extras.photographer.byline}</p>}
+      <h1 class="text-balance text-3xl font-bold md:text-5xl">{t('title')}</h1>
+      <nav aria-label={journey.label} class="mt-3 flex flex-wrap justify-center gap-x-6 font-medium">
+        <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
+        <a class="py-2 underline underline-offset-4" href={link(couplesLinks.service)}>{t('serviceLink')}</a>
+      </nav>
+      <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
+    </div>
+    <Gallery eager layout="story" images={couplesGalleryImages} breakAfter={session.gallery.invitationAfter}>
+      <GalleryInvitation
+        slot="interlude"
+        title={t('invitationTitle')}
+        body={t('invitationBody')}
+        pricing={pricing}
+        pricingLabel={priceLabel}
+        whatsapp={whatsapp(t('invitationMessage'))}
+        messageLabel={t('invitationAction')}
+        source={session.id + '-gallery-mid'}
+      />
+    </Gallery>
+    {extras.photographer && <Photographer {...extras.photographer} />}
   </section>
-  <section class="mx-auto max-w-4xl px-4 pt-12 pb-6 text-center">
-    <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-
-    <p class="mb-5 text-xl leading-relaxed">{t('introduction')}</p>
-    <p>{t('guidanceIntro')}</p>
-  </section>
-
   <Breadcrumbs
     items={[
       { label: t('homeLabel'), href: link('/') },
-      { label: t('serviceBreadcrumb'), href: link('/services/couples-photography') },
+      { label: t('serviceBreadcrumb'), href: link(couplesLinks.service) },
       { label: t('pageBreadcrumb') },
     ]}
   />
-  <Journey journey={journey} current="gallery" />
 
   <section class="mx-auto max-w-5xl px-4 py-12">
     <h2 class="mb-8 text-center text-3xl font-bold">{t('optionsTitle')}</h2>
@@ -85,10 +104,8 @@ const journey: PhotoshootJourney = {
       <article class="space-y-5 rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
         <h3 class="text-2xl font-bold">{t('couplesTitle')}</h3>
         <p>{t('couplesBody')}</p>
-        <p><a class="underline" href={link('/services/couples-photography')}>{t('couplesAction')}</a></p>
-        <Button href={link('/pricing/couples')}
-          >{t('couplesPricePrefix')}{couplesPackages[0].price} {t('currency')}</Button
-        >
+        <p><a class="underline" href={link(couplesLinks.service)}>{t('couplesAction')}</a></p>
+        <Button href={pricing}>{t('couplesPricePrefix')}{couplesPackages[0].price} {t('currency')}</Button>
       </article>
       <article class="space-y-5 rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
         <h3 class="text-2xl font-bold">{t('intimateTitle')}</h3>
@@ -101,18 +118,5 @@ const journey: PhotoshootJourney = {
       </article>
     </div>
   </section>
-  <Journey journey={journey} current="gallery" cta />
+  <Journey journey={galleryJourney} current="gallery" cta />
 </Layout>
-
-<style>
-  .gallery-heading {
-    padding: 2rem 1.5rem 0.5rem;
-    text-align: center;
-    max-width: 1000px;
-    margin: auto;
-  }
-  .gallery-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.2;
-  }
-</style>

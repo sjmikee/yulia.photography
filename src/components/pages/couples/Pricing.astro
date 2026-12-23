@@ -1,11 +1,27 @@
 ---
-import { selectPhotos } from '~/lib/select-photos';
+import { session } from '~/lib/sessions/couples';
+import { presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { couplesMessages } from '~/i18n/couples';
-import { getCouples } from '~/lib/couples';
+import { couplesLinks, getCouples } from '~/lib/couples';
+import PackageComparison from '~/components/photoshoots/PackageComparison.astro';
+import Button from '~/components/ui/Button.astro';
+import Layout from '~/layouts/PageLayout.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
+import Journey from '~/components/photoshoots/Journey.astro';
+import PricingCards from '~/components/ui/PricingCards.astro';
+import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
+import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
+import FAQs from '~/components/widgets/FAQs.astro';
+import { getCouplesGalleryImages, selectCouplesPhotos } from '~/lib/couples-gallery';
+import outdoor from '~/assets/couples_landing/couple-1.jpg';
+
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const t = couplesMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -15,27 +31,17 @@ const {
   whatsapp: couplesWhatsApp,
   cards: couplesPricingCards,
 } = getCouples(locale);
-const couplesFeaturedImages = getCouplesSessionImages(locale);
-const hero = couplesFeaturedImages[0];
-import Layout from '~/layouts/PageLayout.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import PricingHero from '~/components/photoshoots/PricingHero.astro';
-import Journey from '~/components/photoshoots/Journey.astro';
-import PricingCards from '~/components/ui/PricingCards.astro';
-import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
-import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
-import FAQs from '~/components/widgets/FAQs.astro';
-import { getCouplesGalleryImages, getCouplesSessionImages } from '~/lib/couples-gallery';
-// Keep the established pricing URL, title and H1.
-import outdoor from '~/assets/couples_landing/couple-1.jpg';
-const gallery = getCouplesGalleryImages(locale);
-const showcase = [
-  ...selectPhotos(gallery, ['צילומי_זוגיות_זוג_במדרגות.jpg', 'זוג_ברקע_לוח_ירוק_צילומי_זוגיות.jpg']),
-  { image: outdoor, alt: locale === 'he' ? 'זוג מחייך באור צבעוני' : 'Улыбающаяся пара в цветном свете' },
-];
-const cover = gallery.find((photo) => photo.filename === 'צילומי_זוגיות_בים.jpg');
-if (!cover) throw new Error('Missing couples pricing photograph');
-
+const [cover, ...galleryCards] = selectCouplesPhotos(getCouplesGalleryImages(locale), session.photos.pricing);
+// The introduction card uses the existing landing photograph outside the public gallery.
+const showcase = [...galleryCards, { image: outdoor, alt: t('outdoorAlt') }];
+const comparison = couplesPackages
+  .map((pkg, i) => ({
+    ...pkg,
+    fit: pkg.shortFit,
+    summary: t('summary', session.packages[i].minutes, pkg.photos.replace(/\d+–\d+/, '\u2066$&\u2069')),
+    ribbon: couplesPricingCards.find((card) => card.id === pkg.id && card.hasRibbon)?.ribbonTitle,
+  }))
+  .reverse();
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', couplesPackages.map((p) => p.price).join(', ')),
@@ -43,17 +49,17 @@ const metadata = {
   openGraph: {
     images: [
       {
-        url: `~/assets/couples_gallery/${hero.filename}`,
-        width: hero.image.width,
-        height: hero.image.height,
-        alt: hero.alt,
+        url: `~/assets/couples_gallery/${cover.filename}`,
+        width: cover.image.width,
+        height: cover.image.height,
+        alt: cover.alt,
       },
     ],
   },
 };
 const breadcrumbs = [
   { url: link('/pricing'), name: t('pricesLabel') },
-  { url: link('/pricing/couples'), name: t('pageLabel') },
+  { url: link(couplesLinks.pricing), name: t('pageLabel') },
 ];
 ---
 
@@ -66,7 +72,6 @@ const breadcrumbs = [
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', couplesPackages[0].price)}
-      content={t('introduction')}
       callToAction={{ text: t('compareAction'), href: '#packages' }}
       callToAction2={{
         text: t('dateAction'),
@@ -75,7 +80,12 @@ const breadcrumbs = [
         'data-lead-source': 'couples-pricing-hero',
       }}
     >
-      <ReviewJumpLink slot="afterSubtitle" reviewer="iryna" />
+      <ReviewJumpLink slot="afterSubtitle" reviewer={session.reviewer} />
+      <a
+        slot="afterActions"
+        class="mt-2 inline-block py-1 font-medium underline underline-offset-4"
+        href={link(couplesLinks.gallery)}>{t('galleryShortcut')}</a
+      >
     </PricingHero>
     <Breadcrumbs
       items={[
@@ -84,47 +94,36 @@ const breadcrumbs = [
         { label: t('pageBreadcrumb') },
       ]}
     />
-    <Journey journey={couplesJourney} current="pricing" />
-    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 py-12">
+    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 !pt-5 pb-12">
       <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
 
-      <PricingCards photos={showcase} prices={couplesPricingCards} />
+      {session.packageComparison && <PackageComparison label={t('comparisonLabel')} rows={comparison} />}
+      <PricingCards photos={showcase} prices={couplesPricingCards} inclusions={t('inclusionsBody')} fees={t('fees')}>
+        <p slot="targetNote" class="text-sm">{t('fees')}</p>
+      </PricingCards>
+    </section>
+    <section class="mx-auto max-w-3xl space-y-4 px-4 py-6 text-center">
+      <h2 class="text-2xl font-bold">{t('selectionTitle')}</h2>
+      <p>{t('choiceBody')}</p>
+      {extras.photographer && <Photographer {...extras.photographer} />}
+      <Button
+        href={couplesWhatsApp(t('helpMessage'))}
+        icon="tabler:brand-whatsapp"
+        target="_blank"
+        data-lead-source="couples-pricing-help">{t('helpAction')}</Button
+      >
     </section>
     <ClientReview
-      reviewer="iryna"
+      reviewer={session.reviewer}
       enquiry={{ href: couplesWhatsApp(t('postReviewMessage')), label: t('postReviewAction') }}
     />
     <section class="mx-auto max-w-4xl space-y-4 px-4 py-8">
-      <h2 class="text-2xl font-bold">{t('overviewTitle')}</h2>
-      <p>
-        <strong
-          >{t('pricePrefix')}
-          {couplesPackages[0].price}
-          {t('priceSeparator')}{couplesPackages[2].price}
-          {t('currencySentence')}</strong
-        >
-        {t('choiceIntro')}
-      </p>
+      <h2 class="text-2xl font-bold">{t('extrasTitle')}</h2>
       <p>{t('locationIntro')}</p>
-    </section>
-
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-2xl font-bold">{t('selectionTitle')}</h2>
-      <p>
-        <strong>{t('basicName')}</strong>
-        {t('basicBody')}
-        <strong>{t('classicName')}</strong>
-        {t('classicBody')}
-        <strong>{t('premiumName')}</strong>
-        {t('premiumBody')}
-      </p>
-      <p>{t('choiceBody')}</p>
-      <h2 class="text-2xl font-bold">{t('inclusionsTitle')}</h2>
-      <p>{t('inclusionsBody')}</p>
       <p>{t('exclusionsBody')}</p>
       <p>
         {t('servicePrompt')}
-        <a class="font-semibold underline" href={link('/services/couples-photography')}>{t('serviceLink')}</a>.
+        <a class="font-semibold underline" href={link(couplesLinks.service)}>{t('serviceLink')}</a>.
       </p>
     </section>
     <section id="booking" class="scroll-mt-28 mx-auto max-w-4xl space-y-5 px-4 py-10">
@@ -146,10 +145,7 @@ const breadcrumbs = [
       <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
       <p>{t('galleryIntro')}</p>
       <p>
-        <a class="font-semibold underline" href={link('/gallery/couples')}>{t('galleryLink')}</a> · <a
-          class="underline"
-          href={link('/about')}>{t('aboutLink')}</a
-        >
+        <a class="font-semibold underline" href={link(couplesLinks.gallery)}>{t('galleryLink')}</a>
       </p>
     </section>
     <FAQs
