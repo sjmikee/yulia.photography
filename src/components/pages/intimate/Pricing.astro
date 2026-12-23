@@ -1,14 +1,17 @@
 ---
+import { session } from '~/lib/sessions/intimate';
+import { presentation } from './presentation';
 import { ui } from '~/i18n/ui';
 import { getIntimatePhotos } from '~/lib/intimate-gallery';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { intimateMessages } from '~/i18n/intimate';
-import PublicationNote from './PublicationNote.astro';
-import Photographer from './Photographer.astro';
-import { getIntimate, intimatePackageFacts } from '~/lib/couples-intimate';
+import PublicationNote from '~/components/photoshoots/PublicationNote.astro';
+import Photographer from '~/components/photoshoots/Photographer.astro';
+import { intimateLinks, getIntimate, intimatePackageFacts } from '~/lib/couples-intimate';
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const labels = ui(locale);
 const serviceCopy = intimateMessages('service', locale);
 const t = intimateMessages('pricing', locale);
@@ -24,11 +27,12 @@ import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
+import PackageComparison from '~/components/photoshoots/PackageComparison.astro';
 import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
-const [hero, ...showcase] = getIntimatePhotos(locale, [8, 4, 16, 19]);
+const [hero, ...showcase] = getIntimatePhotos(locale, [...session.photos.pricing]);
 
 const fit: Record<string, string> = { basic: t('basicFit'), classic: t('classicFit'), premium: t('premiumFit') };
 const metadata = {
@@ -48,7 +52,7 @@ const metadata = {
 };
 const breadcrumbs = [
   { url: link('/pricing'), name: t('pricesLabel') },
-  { url: link('/pricing/couples-intimate'), name: t('pageLabel') },
+  { url: link(intimateLinks.pricing), name: t('pageLabel') },
 ];
 ---
 
@@ -60,7 +64,7 @@ const breadcrumbs = [
       tagline={t('tagline')}
       title={t('title')}
       subtitle={t('subtitle', intimatePackages[0].price)}
-      content={serviceCopy('publicationSummary')}
+      content={extras.publication ? extras.publication.summary : undefined}
       callToAction={{ text: t('compareAction'), href: '#packages' }}
       callToAction2={{
         text: t('dateAction'),
@@ -69,14 +73,14 @@ const breadcrumbs = [
         'data-lead-source': 'intimate-hero',
       }}
     >
-      <ReviewJumpLink slot="afterSubtitle" reviewer="lili" />
+      <ReviewJumpLink slot="afterSubtitle" reviewer={session.reviewer} />
       <a
         slot="afterActions"
         class="mt-2 inline-block py-1 font-medium underline underline-offset-4"
-        href={link('/gallery/couples-intimate')}>{t('galleryLink')}</a
+        href={link(intimateLinks.gallery)}>{t('galleryLink')}</a
       >
     </PricingHero>
-    <div class="px-5"><Photographer /></div>
+    <div class="px-5">{extras.photographer && <Photographer {...extras.photographer} />}</div>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -87,27 +91,23 @@ const breadcrumbs = [
     <Journey journey={intimateJourney} current="pricing" />
     <section id="packages" class="mx-auto max-w-6xl px-4 !pt-5 pb-12">
       <h2 class="mb-2 text-center text-2xl font-bold md:text-3xl">{t('packagesTitle')}</h2>
-      <div class="mb-3"><PublicationNote /></div>
+      <div class="mb-3">{extras.publication && <PublicationNote {...extras.publication} />}</div>
 
-      <nav class="intimate-comparison" aria-label={t('comparisonLabel')}>
-        {
-          intimatePackages
-            .map((pkg, i) => (
-              <a href={`#${pkg.id}`}>
-                <span>
-                  <strong>{pkg.title}</strong>
-                  {pkg.id === 'classic' && (
-                    <em>{intimatePricingCards.find((card) => card.id === pkg.id)?.ribbonTitle}</em>
-                  )}
-                  <span class="block text-sm">{fit[pkg.id]}</span>
-                  <small>{t('summary', intimatePackageFacts[i].minutes, `\u2066${pkg.photos}\u2069`)}</small>
-                </span>
-                <bdi dir="ltr">{pkg.price} ₪</bdi>
-              </a>
-            ))
-            .reverse()
-        }
-      </nav>
+      {
+        session.packageComparison && (
+          <PackageComparison
+            label={t('comparisonLabel')}
+            rows={intimatePackages
+              .map((pkg, i) => ({
+                ...pkg,
+                fit: fit[pkg.id],
+                summary: t('summary', intimatePackageFacts[i].minutes, `\u2066${pkg.photos}\u2069`),
+                ribbon: intimatePricingCards.find((card) => card.id === pkg.id && card.hasRibbon)?.ribbonTitle,
+              }))
+              .reverse()}
+          />
+        )
+      }
       <PricingCards
         fees={t('fees')}
         inclusions={labels.intimateIncluded}
@@ -116,12 +116,12 @@ const breadcrumbs = [
         prices={intimatePricingCards}
       >
         <div slot="targetNote">
-          <PublicationNote />
+          {extras.publication && <PublicationNote {...extras.publication} />}
         </div>
       </PricingCards>
     </section>
     <ClientReview
-      reviewer="lili"
+      reviewer={session.reviewer}
       enquiry={{ href: intimateWhatsApp(t('postReviewMessage')), label: t('postReviewAction') }}
     />
     <section class="mx-auto max-w-4xl space-y-3 px-4 py-8 text-center">
@@ -129,9 +129,7 @@ const breadcrumbs = [
       <p>{t('exclusionsBody')}</p>
       <p>
         {t('servicePrompt')}{' '}
-        <a class="font-semibold underline underline-offset-4" href={link('/services/intimate-couples-photography')}
-          >{t('serviceLink')}</a
-        >
+        <a class="font-semibold underline underline-offset-4" href={link(intimateLinks.service)}>{t('serviceLink')}</a>
       </p>
     </section>
     <FAQs
@@ -175,85 +173,3 @@ const breadcrumbs = [
     <Journey journey={intimateJourney} current="pricing" cta />
   </LeadTracking>
 </Layout>
-
-<style>
-  .intimate-comparison {
-    display: none;
-  }
-  @media (max-width: 899px) {
-    .intimate-comparison {
-      display: block;
-      max-width: 560px;
-      margin: 0 auto 1.5rem;
-      border-block: 1px solid var(--site-border);
-    }
-    .intimate-comparison a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 2.5rem 0.6rem 0.5rem;
-      line-height: 1.4;
-    }
-    .intimate-comparison a + a {
-      border-top: 1px solid var(--site-border);
-    }
-    .intimate-comparison a:hover,
-    .intimate-comparison a:focus-visible {
-      background: var(--site-surface);
-    }
-    .intimate-comparison strong {
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .intimate-comparison em {
-      font-style: normal;
-      font-size: 0.78rem;
-      background: var(--site-surface);
-      border: 1px solid var(--site-border);
-      border-radius: 1rem;
-      margin-inline-start: 0.4rem;
-      display: inline-block;
-      padding-inline: 0.45rem;
-      font-weight: 500;
-    }
-    .intimate-comparison small {
-      display: block;
-      margin-top: 0.2rem;
-      color: var(--aw-color-text-muted);
-    }
-    .intimate-comparison bdi {
-      font-size: 1.25rem;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    #packages :global(.included) {
-      padding-inline: 1.5rem;
-    }
-    #packages :global(.details),
-    #packages :global(.facts) {
-      padding-right: 1.25rem;
-    }
-  }
-  @media (min-width: 900px) {
-    #packages :global(.package-grid) {
-      row-gap: 1.25rem;
-    }
-  }
-  @media (max-width: 1250px) {
-    /* Keep the floating actions fixed. Leave room for them even while scrolling past a price. */
-    :global(body:has(#packages .intimate-comparison) :is(#whatsapp, #scrollToTop)) {
-      right: 0.5rem;
-      width: 2.75rem;
-      height: 2.75rem;
-      padding: 0.5rem;
-    }
-  }
-  @media (min-width: 900px) and (max-width: 1250px) {
-    /* On three-column tablets the rightmost card sits beside the controls. */
-    #packages {
-      padding-inline: 3rem;
-    }
-  }
-</style>

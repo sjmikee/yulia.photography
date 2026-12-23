@@ -1,67 +1,20 @@
-import type { Price } from '~/types';
-import type { PhotoshootPackage, PhotoshootJourney, PhotoshootService } from './photoshoots';
-import { PRICES } from './pricing';
-export const intimateLinks = {
-  service: '/services/intimate-couples-photography',
-  pricing: '/pricing/couples-intimate',
-  gallery: '/gallery/couples-intimate',
+import he from '~/i18n/intimate/packages.he.json';
+import ru from '~/i18n/intimate/packages.ru.json';
+import { buildPackages } from './session-packages';
+import type { PhotoshootJourney, PhotoshootService } from './photoshoots';
+import { session } from './sessions/intimate';
+import { translatedRoutes } from '~/i18n/routes';
+export const intimateLinks: Record<'service' | 'pricing' | 'gallery', string> = {
+  service: translatedRoutes.intimateService,
+  pricing: translatedRoutes.intimatePricing,
+  gallery: translatedRoutes.intimateGallery,
 };
 export const intimateWhatsApp = (
   message = 'היי יוליה, נשמח לשמוע על צילומי זוגיות אינטימיים ולבדוק אם הסשן מתאים לנו.'
 ) => `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
-export const intimatePackageFacts = [
-  { minutes: 45, photosFrom: 15, photosTo: 20 },
-  { minutes: 90, photosFrom: 20, photosTo: 35 },
-  { minutes: 120, photosFrom: 35, photosTo: 50 },
-] as const;
+export const intimatePackageFacts = session.packages;
 
-// Preserve published package quantities, durations and prices.
-export const intimatePackages: PhotoshootPackage[] = [
-  {
-    id: 'basic',
-    title: 'חבילת היכרות',
-    price: PRICES['זוגיות-אינטימי'][1],
-    duration: '45 דקות',
-    photos: `${intimatePackageFacts[0].photosFrom}–${intimatePackageFacts[0].photosTo}`,
-    fit: 'יש לכם כבר תמונה בראש? נתמקד באווירה אחת, מהחיבוק הראשון ועד לפרטים הקטנים.',
-    extra: '',
-  },
-  {
-    id: 'classic',
-    title: 'החבילה הקלאסית',
-    price: PRICES['זוגיות-אינטימי'][2],
-    duration: 'שעה וחצי',
-    photos: `${intimatePackageFacts[1].photosFrom}–${intimatePackageFacts[1].photosTo}`,
-    fit: 'בפעם הראשונה יחד מול מצלמה, נעים להתחיל לאט. יש זמן להתרגל, לצחוק ולנסות עוד משהו כשכבר מרגישים בנוח.',
-    extra: '',
-  },
-  {
-    id: 'premium',
-    title: 'חבילת פרימיום',
-    price: PRICES['זוגיות-אינטימי'][3],
-    duration: 'שעתיים',
-    photos: `${intimatePackageFacts[2].photosFrom}–${intimatePackageFacts[2].photosTo}`,
-    fit: 'רוצים גם רגעים רכים באור טבעי וגם צילומים דרמטיים יותר? נוכל להחליף לבוש ולשנות את התאורה בין הסדרות.',
-    extra: 'עד שתי תלבושות והפסקות לפי הצורך',
-  },
-];
-export const intimatePricingCards: Price[] = [...intimatePackages].reverse().map((p) => ({
-  id: p.id,
-  title: p.title,
-  price: p.price,
-  subtitle: p.fit,
-  highlight: `${p.photos} תמונות בעריכה מלאה`,
-  hasRibbon: p.id === 'classic',
-  ribbonTitle: 'מומלצת',
-  period: p.duration,
-  description: p.extra,
-  callToAction: {
-    text: 'לשאול את יוליה על החבילה',
-    href: intimateWhatsApp(`היי יוליה, ראינו את ${p.title} לצילומי זוגיות אינטימיים. נשמח להבין אם היא מתאימה לנו.`),
-    target: '_blank',
-    'data-lead-source': `intimate-package-${p.id}`,
-  },
-}));
+export const { packages: intimatePackages, cards: intimatePricingCards } = buildPackages(session, he, intimateWhatsApp);
 export const intimateJourney: PhotoshootJourney = {
   label: 'עוד על צילומי זוגיות אינטימיים',
   links: [
@@ -122,48 +75,7 @@ export function getIntimate(locale: import('~/i18n/routes').Locale) {
   const whatsapp = (
     message = 'Юлия, здравствуйте! Как проходит интимная съёмка для пары? Хотим понять, подойдёт ли она нам.'
   ) => intimateWhatsApp(message);
-  const copy = [
-    {
-      title: 'Знакомство',
-      duration: '45 минут',
-      fit: 'Уже есть идея для съёмки? Выберем один образ и сосредоточимся на деталях, от взгляда до прикосновения.',
-      extra: '',
-    },
-    {
-      title: 'Классический',
-      duration: '1,5 часа',
-      fit: 'Впервые вдвоём перед камерой? Успеем освоиться, посмеяться и попробовать что-то новое, когда вы расслабитесь.',
-      extra: '',
-    },
-    {
-      title: 'Премиальный',
-      duration: '2 часа',
-      fit: 'Хотите и нежные кадры в мягком свете, и выразительные силуэты? Будет время переодеться и поменять свет.',
-      extra: 'До двух образов и перерывы по необходимости',
-    },
-  ];
-  const packages = intimatePackages.map((p, index) => ({
-    ...p,
-    ...copy[index],
-    photos: `${intimatePackageFacts[index].photosFrom}–${intimatePackageFacts[index].photosTo}`,
-  }));
-  const cards: Price[] = [...packages].reverse().map((p) => ({
-    id: p.id,
-    title: p.title,
-    price: p.price,
-    subtitle: p.fit,
-    highlight: `${p.photos} обработанных фотографий`,
-    hasRibbon: p.id === 'classic',
-    ribbonTitle: 'Рекомендую',
-    period: p.duration,
-    description: p.extra,
-    callToAction: {
-      text: 'Спросить Юлию о пакете',
-      href: whatsapp(`Юлия, здравствуйте! Можно спросить о пакете «${p.title}» для интимной съёмки вдвоём?`),
-      target: '_blank',
-      'data-lead-source': `intimate-package-${p.id}`,
-    },
-  }));
+  const { packages, cards } = buildPackages(session, ru, whatsapp);
   const journey: PhotoshootJourney = {
     label: 'Подробнее об интимной фотосессии для пары',
     links: [

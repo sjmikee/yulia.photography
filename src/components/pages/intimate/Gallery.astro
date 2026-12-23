@@ -1,8 +1,12 @@
 ---
-import PublicationNote from './PublicationNote.astro';
-import Photographer from './Photographer.astro';
+import { session } from '~/lib/sessions/intimate';
+import { presentation } from './presentation';
+import PublicationNote from '~/components/photoshoots/PublicationNote.astro';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import { withPhotoEnquiries } from '~/lib/session-gallery';
+import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import Button from '~/components/ui/Button.astro';
@@ -12,24 +16,24 @@ import { getIntimate, intimateLinks } from '~/lib/couples-intimate';
 import { getIntimateGallery } from '~/lib/intimate-gallery';
 
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const t = intimateMessages('gallery', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const { journey, packages, whatsapp } = getIntimate(locale);
 const service = intimateMessages('service', locale);
 const pricing = link(intimateLinks.pricing + '#packages');
-const galleryUrl = new URL(link(intimateLinks.gallery), Astro.site ?? 'https://yulia.photography');
-const images = getIntimateGallery(locale).map((photo) => {
-  // Keep the reference tied to the reviewed export even if the gallery is reordered.
-  const anchor = `photo-${photo.id}`;
-  return {
-    ...photo,
-    enquiry: {
-      anchor,
-      href: whatsapp(`${t('photoMessage', photo.id)}\n${galleryUrl.href}#${anchor}`),
-      label: t('photoAction'),
-    },
-  };
-});
+const images = withPhotoEnquiries(
+  getIntimateGallery(locale),
+  session.gallery.photoEnquiries
+    ? {
+        gallery: new URL(link(intimateLinks.gallery), Astro.site ?? 'https://yulia.photography'),
+        label: t('photoAction'),
+        source: session.id + '-gallery-photo',
+        message: (id) => t('photoMessage', id),
+        whatsapp,
+      }
+    : undefined
+);
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -63,32 +67,25 @@ const breadcrumbs = [
         >
       </nav>
       <div class="mx-auto mt-2 max-w-2xl">
-        <PublicationNote>{t('privacyNote')}</PublicationNote>
+        {extras.publication && <PublicationNote {...extras.publication}>{t('privacyNote')}</PublicationNote>}
       </div>
     </div>
-    <Gallery eager layout="story" images={images} breakAfter={8}>
-      <aside slot="interlude" class="interlude mx-auto my-3 text-center">
-        <h2 class="text-balance text-2xl font-medium">{t('inviteTitle')}</h2>
-        <p class="mx-auto mt-2 max-w-lg text-pretty">{t('inviteBody')}</p>
-        <div class="mt-3 flex flex-wrap justify-center gap-x-6">
-          <a href={pricing} class="py-2 underline underline-offset-4">{t('pricingAction', packages[0].price)}</a>
-          <Button
-            variant="link"
-            class="inline-flex items-center gap-2 py-2 font-medium underline underline-offset-4"
-            icon="tabler:brand-whatsapp"
-            href={whatsapp()}
-            target="_blank"
-            data-lead-source="intimate-gallery-mid"
-          >
-            {t('messageAction')}
-          </Button>
-        </div>
-      </aside>
+    <Gallery eager layout="story" images={images} breakAfter={session.gallery.invitationAfter}>
+      <GalleryInvitation
+        slot="interlude"
+        title={t('inviteTitle')}
+        body={t('inviteBody')}
+        pricing={pricing}
+        pricingLabel={t('pricingAction', packages[0].price)}
+        whatsapp={whatsapp()}
+        messageLabel={t('messageAction')}
+        source={session.id + '-gallery-mid'}
+      />
     </Gallery>
     <div class="mt-6 text-center">
       <Button href={pricing}>{t('pricingAction', packages[0].price)}</Button>
     </div>
-    <Photographer />
+    {extras.photographer && <Photographer {...extras.photographer} />}
     <p class="mx-auto max-w-xl text-center text-pretty text-sm">{service('publication')}</p>
   </section>
   <Breadcrumbs
@@ -100,12 +97,3 @@ const breadcrumbs = [
   />
   <Journey journey={journey} current="gallery" cta />
 </Layout>
-
-<style>
-  .interlude {
-    flex: 0 0 100%;
-    padding: clamp(1.25rem, 3vw, 2.5rem) 1rem;
-    background: var(--site-surface);
-    border-block: 1px solid var(--site-border);
-  }
-</style>

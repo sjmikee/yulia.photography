@@ -12,7 +12,7 @@ interface Props {
   images: Array<{
     image: ImageMetadata;
     alt: string;
-    enquiry?: { anchor: string; href: string; label: string };
+    enquiry?: { source: string; anchor: string; href: string; label: string };
   }>;
 }
 const { images, breakAfter, layout = 'masonry', eager = false } = Astro.props;
@@ -77,6 +77,7 @@ const photos = await Promise.all(
           href={full.src}
           id={enquiry?.anchor}
           data-enquiry-url={enquiry?.href}
+          data-enquiry-source={enquiry?.source}
           data-enquiry-label={enquiry?.label}
           style={layout === 'story' ? { '--ratio': image.width / image.height } : undefined}
           data-pswp-width={full.attributes.width}
@@ -129,12 +130,12 @@ const photos = await Promise.all(
               if (!(link instanceof HTMLAnchorElement)) return;
               link.target = '_blank';
               link.rel = 'noopener noreferrer';
-              link.dataset.leadSource = 'intimate-gallery-photo';
               const syncLink = () => {
                 const data = viewer.currSlide?.data.element?.dataset;
                 link.hidden = !data?.enquiryUrl;
                 if (data?.enquiryUrl) {
                   link.href = data.enquiryUrl;
+                  link.dataset.leadSource = data.enquirySource ?? 'gallery-photo';
                   link.textContent = data.enquiryLabel ?? '';
                 }
               };

@@ -59,3 +59,12 @@ graphify cluster-only . --no-label
   when a commit is requested.
 - The machine installation includes `graphifyy[sql]` so database migrations can
   be parsed. On a new machine, install that extra as well.
+
+## Public photography sessions
+
+For a session task, start with the relevant row in [status](docs/sessions/status.md)
+and the short [playbook](docs/sessions/playbook.md). Load only the guide for the
+current change. Prefer the session config, translation pair and one component
+over an entire example session or the previous chat. Use the scoped verification
+command in the playbook. Keep successful build logs and bulk screenshots out
+of the conversation. Update the status row when work changes hands.

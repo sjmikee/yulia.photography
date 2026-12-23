@@ -1,6 +1,6 @@
 ---
-import { getIntimate, intimateLinks } from '~/lib/couples-intimate';
-import { basePath, localeFromPath } from '~/i18n/routes';
+import { sessionWhatsApp } from '~/lib/session-routes';
+import { localeFromPath } from '~/i18n/routes';
 import { ui } from '~/i18n/ui';
 const russianMessage = Astro.url.pathname.includes('first-year')
   ? 'Здравствуйте, Юлия! Нас интересует фотосессия на первый день рождения. Какие даты свободны?'
@@ -17,15 +17,15 @@ const russianMessage = Astro.url.pathname.includes('first-year')
             : 'Здравствуйте, Юлия! Хочу узнать о фотосессии и свободных датах.';
 const locale = localeFromPath(Astro.url.pathname);
 const labels = ui(locale);
-const isIntimate = Object.values(intimateLinks).includes(basePath(Astro.url.pathname));
+const sessionUrl = sessionWhatsApp(Astro.url.pathname);
 import { Icon } from 'astro-icon/components';
 ---
 
 <button
   aria-label={labels.whatsapp}
   id="whatsapp"
-  data-whatsapp-url={isIntimate
-    ? getIntimate(locale).whatsapp()
+  data-whatsapp-url={sessionUrl
+    ? sessionUrl
     : locale === 'ru'
       ? `https://wa.me/972525836940?text=${encodeURIComponent(russianMessage)}`
       : 'https://wa.me/972525836940?text=' +

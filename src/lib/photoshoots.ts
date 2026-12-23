@@ -28,3 +28,24 @@ export interface PhotoshootService {
   areaServed: string[];
   offers: Array<{ name: string; price: number; description: string; url: string }>;
 }
+
+/** Only opt into features supported by the session. A gallery is optional. */
+export interface SessionConfig {
+  id: string;
+  priceKey: keyof typeof import('./pricing').PRICES;
+  packages: readonly {
+    id: string;
+    tier: number;
+    minutes: number;
+    photosFrom: number;
+    photosTo: number;
+  }[];
+  recommendedPackage?: string;
+  reviewer?: keyof typeof import('../i18n/client-reviews').clientReviews;
+  photographer?: boolean;
+  packageComparison?: boolean;
+  partnerSharing?: boolean;
+  publicationNote?: boolean;
+  gallery?: { invitationAfter?: number; photoEnquiries?: boolean };
+  photos?: { service: readonly (string | number)[]; pricing: readonly (string | number)[] };
+}

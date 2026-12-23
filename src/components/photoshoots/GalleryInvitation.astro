@@ -1,0 +1,39 @@
+---
+import Button from '~/components/ui/Button.astro';
+interface Props {
+  title: string;
+  body: string;
+  pricing: string;
+  pricingLabel: string;
+  whatsapp: string;
+  messageLabel: string;
+  source: string;
+}
+const { title, body, pricing, pricingLabel, whatsapp, messageLabel, source } = Astro.props;
+---
+
+<aside class="interlude mx-auto my-3 text-center">
+  <h2 class="text-balance text-2xl font-medium">{title}</h2>
+  <p class="mx-auto mt-2 max-w-lg text-pretty">{body}</p>
+  <div class="mt-3 flex flex-wrap justify-center gap-x-6">
+    <a href={pricing} class="py-2 underline underline-offset-4">{pricingLabel}</a>
+    <Button
+      variant="link"
+      class="inline-flex items-center gap-2 py-2 font-medium underline underline-offset-4"
+      icon="tabler:brand-whatsapp"
+      href={whatsapp}
+      target="_blank"
+      data-lead-source={source}
+    >
+      {messageLabel}
+    </Button>
+  </div>
+</aside>
+<style>
+  .interlude {
+    flex: 0 0 100%;
+    padding: clamp(1.25rem, 3vw, 2.5rem) 1rem;
+    background: var(--site-surface);
+    border-block: 1px solid var(--site-border);
+  }
+</style>

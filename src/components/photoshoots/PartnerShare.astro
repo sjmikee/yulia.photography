@@ -1,30 +1,33 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { localeFromPath, translatedPath } from '~/i18n/routes';
-import { intimateMessages } from '~/i18n/intimate';
-import { intimateLinks } from '~/lib/couples-intimate';
 
-const locale = localeFromPath(Astro.url.pathname);
-const t = intimateMessages('service', locale);
-const path = translatedPath(intimateLinks.service, locale) ?? intimateLinks.service;
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  action: string;
+  copied: string;
+  copyLink: string;
+}
+const { path, title, description, action, copied, copyLink } = Astro.props;
 ---
 
 <div
   class="mx-auto my-8 max-w-2xl rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] px-5 py-6 text-center"
 >
-  <h2 class="text-xl">{t('hesitationQuestion')}</h2>
-  <p class="mx-auto my-2 max-w-lg text-pretty">{t('hesitationAnswer')}</p>
-  <partner-share data-path={path} data-copied={t('copied')}>
+  <h2 class="text-xl">{title}</h2>
+  <p class="mx-auto my-2 max-w-lg text-pretty">{description}</p>
+  <partner-share data-path={path} data-copied={copied}>
     <button
       type="button"
       hidden
       class="cursor-pointer items-center justify-center gap-2 rounded-full border border-current px-5 py-3 mt-2 font-medium hover:text-accent"
     >
       <Icon name="tabler:share" width={18} height={18} aria-hidden="true" />
-      {t('share')}
+      {action}
     </button>
     <span class="block text-sm" role="status"></span>
-    <input hidden readonly dir="ltr" aria-label={t('copyLink')} class="w-full rounded border bg-page p-2" />
+    <input hidden readonly dir="ltr" aria-label={copyLink} class="w-full rounded border bg-page p-2" />
   </partner-share>
 </div>
 

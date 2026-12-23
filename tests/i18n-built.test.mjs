@@ -388,7 +388,7 @@ test(
       assert.ok(service.includes('id="privacy"'));
       assert.ok(service.includes(`href="/${prefix}pricing/couples-intimate#packages"`));
       const pricing = await read(`${prefix}pricing/couples-intimate/index.html`);
-      const comparison = pricing.split('class="intimate-comparison"')[1].split('</nav>')[0];
+      const comparison = pricing.split('<nav data-package-comparison')[1].split('</nav>')[0];
       const ids = [...comparison.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
       assert.deepEqual(ids, ['premium', 'classic', 'basic']);
       for (const id of ids) assert.ok(pricing.includes(`id="${id}"`));
@@ -438,7 +438,7 @@ test(
       const [intro, packages] = pricing.split('<main')[1].split('id="packages"');
       assert.ok(intro.includes(`href="/${prefix}gallery/couples-intimate"`));
       assert.ok(packages.split('<article')[0].includes(`href="${session}#privacy"`));
-      const comparison = packages.split('class="intimate-comparison"')[1].split('</nav>')[0];
+      const comparison = packages.split('<nav data-package-comparison')[1].split('</nav>')[0];
       assert.match(comparison.split('href="#classic"')[1].split('</a>')[0], /<em\b/);
       for (const id of ['basic', 'classic', 'premium']) {
         const card = packages.split(`id="${id}"`)[1].split('</article>')[0];

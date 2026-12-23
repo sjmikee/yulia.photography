@@ -1,0 +1,13 @@
+---
+interface Props {
+  summary: string;
+  label: string;
+  href: string;
+}
+const { summary, label, href } = Astro.props;
+---
+
+<p class="mx-auto max-w-4xl text-center text-sm text-pretty leading-snug" role="note">
+  <slot />{' '}{summary}{' '}
+  <a class="underline underline-offset-4" href={href}>{label}</a>
+</p>

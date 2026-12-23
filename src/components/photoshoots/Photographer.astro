@@ -2,10 +2,13 @@
 import { Image } from 'astro:assets';
 import portrait from '~/assets/images/about_photo.jpg';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
-import { intimateMessages } from '~/i18n/intimate';
 
+interface Props {
+  byline: string;
+  introduction: string;
+}
+const { byline, introduction } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname);
-const t = intimateMessages('service', locale);
 ---
 
 <aside class="photographer">
@@ -20,8 +23,8 @@ const t = intimateMessages('service', locale);
     loading="lazy"
     class="rounded-full"
   />
-  <a href={translatedPath('/about', locale)} class="underline underline-offset-4 font-medium">{t('byline')}</a>
-  <p>{t('introduction')}</p>
+  <a href={translatedPath('/about', locale)} class="underline underline-offset-4 font-medium">{byline}</a>
+  <p>{introduction}</p>
 </aside>
 
 <style>
