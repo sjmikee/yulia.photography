@@ -449,6 +449,37 @@ test(
 );
 
 test(
+  'intimate galleries size thumbnails to the row and serve a square photographer portrait',
+  { skip: !built && 'Run npm run build first' },
+  async () => {
+    const { default: sharp } = await import('sharp');
+    for (const prefix of ['', 'ru/']) {
+      const html = await read(prefix + 'gallery/couples-intimate/index.html');
+      const gallery = html.split('<photoshoot-gallery')[1].split('</photoshoot-gallery>')[0];
+      const thumbnails = gallery.match(/<img\b[^>]*>/g);
+      assert.equal(thumbnails.length, 19);
+      for (const image of thumbnails) {
+        // Only lazy images can defer source selection until their flex row has been laid out.
+        assert.equal(image.includes('sizes="auto,'), image.includes('loading="lazy"'));
+        assert.match(image, / 1200w\b/);
+      }
+      assert.match(thumbnails.at(-1), / 2400w\b/);
+      for (const path of [
+        'gallery/couples-intimate',
+        'services/intimate-couples-photography',
+        'pricing/couples-intimate',
+      ]) {
+        const page = await read(prefix + path + '/index.html');
+        const portrait = page.match(/<img\b[^>]*\bsrc="\/(_astro\/about_photo\.[^"]+)"/);
+        assert.ok(portrait, path);
+        const { width, height } = await sharp(await readFile(new URL(portrait[1], root))).metadata();
+        assert.equal(width, height);
+        assert.ok(width >= 128, path);
+      }
+    }
+  }
+);
+test(
   'intimate photos are published only as metadata-free gallery and preview assets',
   { skip: !built && 'Run npm run build first' },
   async () => {

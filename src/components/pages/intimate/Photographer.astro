@@ -9,7 +9,17 @@ const t = intimateMessages('service', locale);
 ---
 
 <aside class="photographer">
-  <Image src={portrait} widths={[72, 144, 216]} sizes="64px" alt="" loading="lazy" class="rounded-full" />
+  <Image
+    src={portrait}
+    width={128}
+    height={128}
+    fit="cover"
+    densities={[1, 1.5, 2]}
+    quality={92}
+    alt=""
+    loading="lazy"
+    class="rounded-full"
+  />
   <a href={translatedPath('/about', locale)} class="underline underline-offset-4 font-medium">{t('byline')}</a>
   <p>{t('introduction')}</p>
 </aside>

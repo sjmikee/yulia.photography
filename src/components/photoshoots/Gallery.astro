@@ -16,6 +16,32 @@ interface Props {
   }>;
 }
 const { images, breakAfter, layout = 'masonry', eager = false } = Astro.props;
+const eagerCount = eager ? (layout === 'story' ? 3 : 2) : 0;
+
+function thumbnail(index: number) {
+  if (layout === 'story') {
+    // Flex rows vary with the aspect ratios, and the final photo can span the entire row.
+    // Lazy images can use their measured width. Eager images need a size before layout.
+    const last = index === images.length - 1;
+    const fallback = last ? 'min(100vw, 72rem)' : '(min-width: 768px) min(54vw, 38rem), 67vw';
+    return {
+      width: 800,
+      quality: 88,
+      widths: [240, 320, 400, 480, 640, 800, 960, 1200, 1800, ...(last ? [2400] : [])],
+      sizes: index < eagerCount ? '(min-width: 768px) min(34vw, 24rem), 50vw' : `auto, ${fallback}`,
+    };
+  }
+  return {
+    widths: [240, 400, 640, 800],
+    sizes:
+      layout === 'package'
+        ? '(min-width: 1152px) 360px, (min-width: 900px) 31vw, (min-width: 600px) 560px, 94vw'
+        : layout === 'grid'
+          ? '(min-width: 1024px) 240px, (min-width: 768px) 23vw, 46vw'
+          : '(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw',
+  };
+}
+
 const photos = await Promise.all(
   images.map(async ({ image, alt, enquiry }) => ({
     image,
@@ -64,15 +90,8 @@ const photos = await Promise.all(
           <Image
             src={image}
             alt={alt}
-            widths={[240, 400, 640, 800]}
-            sizes={
-              layout === 'package'
-                ? '(min-width: 1152px) 360px, (min-width: 900px) 31vw, (min-width: 600px) 560px, 94vw'
-                : layout === 'grid'
-                  ? '(min-width: 1024px) 240px, (min-width: 768px) 23vw, 46vw'
-                  : '(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw'
-            }
-            loading={eager && index < (layout === 'story' ? 3 : 2) ? 'eager' : 'lazy'}
+            {...thumbnail(index)}
+            loading={index < eagerCount ? 'eager' : 'lazy'}
             fetchpriority={eager && index === 0 ? 'high' : undefined}
             class:list={[
               'w-full transition duration-300 hover:scale-[1.02] motion-reduce:transition-none',
