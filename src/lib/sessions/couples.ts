@@ -14,5 +14,5 @@ export const session = {
   packageComparison: true,
   partnerSharing: true,
   gallery: { invitationAfter: 8, photoEnquiries: true },
-  photos: { service: [20, 4, 19, 21, 11, 6], pricing: [3, 18, 10] },
+  photos: { service: [14, 2, 11, 21, 4], pricing: [16, 20, 1, 12] },
 } as const satisfies SessionConfig;

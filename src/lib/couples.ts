@@ -17,12 +17,10 @@ export const couplesPackageFacts = session.packages;
 
 function offers(copy: typeof he, whatsapp: (message: string) => string) {
   const { packages, cards } = buildPackages(session, copy, whatsapp);
-  // The published minimum wording is also consumed by the booking system.
   return {
     packages: packages.map((p, i) => ({
       ...p,
       shortFit: copy.packages[session.packages[i].id].shortFit,
-      photos: copy.labels.minimum.replace('{0}', p.photos),
     })),
     cards,
   };
@@ -36,11 +34,10 @@ export const couplesJourney: PhotoshootJourney = {
     { id: 'gallery', href: couplesLinks.gallery, label: 'גלריית הזוגיות' },
   ],
   contact: {
-    title: 'איך אתם אוהבים לבלות יחד?',
-    description:
-      'ספרו לי לאן אתם יוצאים כשיש לכם שעה פנויה יחד. משם נבחר מקום לצילומים. אפשר לכתוב גם לפני שבוחרים חבילה.',
+    title: 'יש לכם שאלה לפני שקובעים?',
+    description: 'כתבו לי מה אתם מדמיינים, גם אם עוד אין לכם תאריך או מקום. נחשוב יחד מה יתאים לשניכם.',
     action: {
-      text: 'לשאלות ובדיקת תאריך בוואטסאפ',
+      text: 'לדבר עם יוליה בוואטסאפ',
       href: couplesWhatsApp(),
       target: '_blank',
       icon: 'tabler:brand-whatsapp',
@@ -66,9 +63,9 @@ export const couplesFacts = [
   { label: 'מי מצלמת ואיפה?', value: 'יוליה קורנסקי · חולון ומרכז הארץ. בים, בטבע, בעיר או בסטודיו בתיאום.' },
   {
     label: 'כמה עולה סשן זוגי?',
-    value: `חבילות ב־${couplesPackages.map((p) => p.price).join(', ')} ש״ח, כולל הכוונה ועריכה מלאה.`,
+    value: `חבילות ב־${couplesPackages.map((p) => p.price).join(', ')} ₪, כולל הכוונה ועריכה מלאה.`,
   },
-  { label: 'צריך ניסיון מול המצלמה?', value: 'לא. נתחיל בהליכה, בשיחה ובפעולות פשוטות יחד, עם הכוונה לאורך הצילום.' },
+  { label: 'צריך ניסיון מול המצלמה?', value: 'לא. אני אכוון אתכם לאורך הצילום בקצב שנוח לשניכם.' },
   { label: 'מתי מקבלים תמונות?', value: 'עד 14 ימי עסקים מיום הצילום, בגלריה דיגיטלית באיכות גבוהה להורדה.' },
 ];
 
@@ -94,11 +91,11 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
       { id: 'gallery', href: '/ru' + couplesLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Как вы любите проводить время вдвоём?',
+      title: 'Остались вопросы?',
       description:
-        'Расскажите, куда вы обычно идёте, когда есть свободный час на двоих. Это поможет выбрать место для съёмки. Пакет можно обсудить позже.',
+        'Напишите, какой вы представляете вашу съёмку. Даже если вы ещё не выбрали дату и место, мы можем обсудить, что подойдёт вам обоим.',
       action: {
-        text: 'Задать вопрос и узнать даты в WhatsApp',
+        text: 'Написать Юлии в WhatsApp',
         href: whatsapp(),
         target: '_blank',
         icon: 'tabler:brand-whatsapp',
@@ -131,8 +128,7 @@ export function getCouples(locale: import('~/i18n/routes').Locale) {
     },
     {
       label: 'Нужен опыт перед камерой?',
-      value:
-        'Нет. Начнём с прогулки, разговора и простых действий вдвоём. Я буду подсказывать на протяжении всей съёмки.',
+      value: 'Нет. Я подскажу, что делать в кадре, и подстроюсь под ваш темп.',
     },
     {
       label: 'Когда будут готовы фотографии?',

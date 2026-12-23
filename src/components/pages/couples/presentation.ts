@@ -1,3 +1,5 @@
+import { withPhotoEnquiries } from '~/lib/session-gallery';
+import type { getCouplesGalleryImages } from '~/lib/couples-gallery';
 import { couplesMessages } from '~/i18n/couples';
 import { translatedPath, type Locale } from '~/i18n/routes';
 import { couplesLinks } from '~/lib/couples';
@@ -16,4 +18,26 @@ export function presentation(locale: Locale) {
       copyLink: t('copyLink'),
     },
   };
+}
+
+export function enquiryPhotos(
+  photos: ReturnType<typeof getCouplesGalleryImages>,
+  locale: Locale,
+  site: URL | undefined,
+  source: 'service' | 'gallery',
+  whatsapp: (message: string) => string
+) {
+  const t = couplesMessages('gallery', locale);
+  return withPhotoEnquiries(
+    photos,
+    session.gallery.photoEnquiries
+      ? {
+          gallery: new URL(translatedPath(couplesLinks.gallery, locale)!, site ?? 'https://yulia.photography'),
+          label: t('photoAction'),
+          source: session.id + '-' + source + '-photo',
+          message: (id) => t('photoMessage', id),
+          whatsapp,
+        }
+      : undefined
+  );
 }

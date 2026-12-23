@@ -1,6 +1,6 @@
 ---
 import { session } from '~/lib/sessions/couples';
-import { presentation } from './presentation';
+import { enquiryPhotos, presentation } from './presentation';
 import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { couplesMessages } from '~/i18n/couples';
@@ -10,10 +10,8 @@ import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import Button from '~/components/ui/Button.astro';
-import { withPhotoEnquiries } from '~/lib/session-gallery';
 import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
-import { intimatePackages } from '~/lib/couples-intimate';
-import { getCouplesGalleryImages } from '~/lib/couples-gallery';
+import { getCouplesGalleryImages, selectCouplesPhotos } from '~/lib/couples-gallery';
 
 const locale = localeFromPath(Astro.url.pathname);
 const extras = presentation(locale);
@@ -22,19 +20,16 @@ const link = (path: string) => translatedPath(path, locale) ?? path;
 const { packages: couplesPackages, journey, whatsapp } = getCouples(locale);
 const pricing = link(couplesLinks.pricing + '#packages');
 const priceLabel = t('pricingLink', couplesPackages[0].price);
-const couplesGalleryImages = withPhotoEnquiries(
-  getCouplesGalleryImages(locale),
-  session.gallery.photoEnquiries
-    ? {
-        gallery: new URL(link(couplesLinks.gallery), Astro.site ?? 'https://yulia.photography'),
-        label: t('photoAction'),
-        source: session.id + '-gallery-photo',
-        message: (id) => t('photoMessage', id),
-        whatsapp,
-      }
-    : undefined
+// IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
+const photos = getCouplesGalleryImages(locale);
+const sequence = selectCouplesPhotos(
+  photos,
+  [14, 1, 16, 3, 2, 5, 6, 15, 11, 19, 7, 18, 8, 9, 10, 4, 21, 13, 25, 22, 23, 12, 24, 20, 17]
 );
-const hero = couplesGalleryImages[0];
+if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
+  throw new Error('Incomplete couples gallery sequence');
+const couplesGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
+const hero = photos[0];
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -66,13 +61,15 @@ const galleryJourney = {
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
-  <section class="mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
+  <section class="couples-gallery mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
     <div class="mb-5 text-center">
       {extras.photographer && <p class="mb-2 text-sm font-medium">{extras.photographer.byline}</p>}
-      <h1 class="text-balance text-3xl font-bold md:text-5xl">{t('title')}</h1>
+      <h1 class="text-balance text-3xl font-medium md:text-5xl">{t('title')}</h1>
       <nav aria-label={journey.label} class="mt-3 flex flex-wrap justify-center gap-x-6 font-medium">
         <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
-        <a class="py-2 underline underline-offset-4" href={link(couplesLinks.service)}>{t('serviceLink')}</a>
+        <a class="py-2 underline underline-offset-4" href={link(couplesLinks.service + '#guidance')}
+          >{t('serviceLink')}</a
+        >
       </nav>
       <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
     </div>
@@ -88,6 +85,7 @@ const galleryJourney = {
         source={session.id + '-gallery-mid'}
       />
     </Gallery>
+    <div class="mt-6 text-center"><Button variant="primary" href={pricing}>{priceLabel}</Button></div>
     {extras.photographer && <Photographer {...extras.photographer} />}
   </section>
   <Breadcrumbs
@@ -98,25 +96,30 @@ const galleryJourney = {
     ]}
   />
 
-  <section class="mx-auto max-w-5xl px-4 py-12">
-    <h2 class="mb-8 text-center text-3xl font-bold">{t('optionsTitle')}</h2>
-    <div class="grid gap-6 md:grid-cols-2">
-      <article class="space-y-5 rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-        <h3 class="text-2xl font-bold">{t('couplesTitle')}</h3>
-        <p>{t('couplesBody')}</p>
-        <p><a class="underline" href={link(couplesLinks.service)}>{t('couplesAction')}</a></p>
-        <Button href={pricing}>{t('couplesPricePrefix')}{couplesPackages[0].price} {t('currency')}</Button>
-      </article>
-      <article class="space-y-5 rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-        <h3 class="text-2xl font-bold">{t('intimateTitle')}</h3>
-        <p>{t('intimateBody')}</p>
-        <p><a class="underline" href={link('/services/intimate-couples-photography')}>{t('intimateAction')}</a></p>
-        <p><a class="underline" href={link('/gallery/couples-intimate')}>{t('intimateGallery')}</a></p>
-        <Button href={link('/pricing/couples-intimate')}
-          >{t('intimatePricePrefix')}{intimatePackages[0].price} {t('intimateCurrency')}</Button
-        >
-      </article>
-    </div>
-  </section>
+  <p class="mx-auto max-w-3xl px-5 pb-5 text-center text-sm">
+    {t('intimatePrompt')}{' '}<a
+      class="underline underline-offset-4"
+      href={link('/services/intimate-couples-photography')}>{t('intimateAction')}</a
+    >
+  </p>
   <Journey journey={galleryJourney} current="gallery" cta />
 </Layout>
+
+<style>
+  @media (min-width: 768px) {
+    .couples-gallery :global(.story > a) {
+      flex-basis: calc(var(--ratio) * 21%);
+      min-width: 0;
+    }
+    /* Finish with a portrait and a landscape side by side, then one full-width photograph. */
+    .couples-gallery :global(.story > a:nth-last-child(-n + 3)) {
+      flex-basis: calc(var(--ratio) * 40%);
+    }
+  }
+  @media (max-width: 767px) {
+    .couples-gallery :global(.story > a > img) {
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

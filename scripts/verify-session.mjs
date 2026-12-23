@@ -241,6 +241,23 @@ async function interaction(page, path, kind, config) {
     check(new URL(page.url()).hash === '#' + id, path + ' direct package link');
     if (config.publicationNote)
       check(await page.locator('article:target [role="note"]').isVisible(), path + ' direct package notice');
+    if (config.recommendedPackage) {
+      const hash = '#' + config.recommendedPackage;
+      await page.locator(`[data-package-comparison] a[href="${hash}"]`).click();
+      await page.waitForURL((url) => url.hash === hash);
+      // Put the inline action at the height of the floating controls on a phone.
+      const action = page.locator('article:target a[href^="https://wa.me/"]');
+      await action.evaluate((a) =>
+        window.scrollBy({ top: a.getBoundingClientRect().bottom - innerHeight + 75, behavior: 'instant' })
+      );
+      await page.waitForFunction(() => {
+        const link = document.querySelector('article:target a[href^="https://wa.me/"]');
+        const rect = link.getBoundingClientRect();
+        return [rect.left + 12, rect.right - 12].every((x) =>
+          link.contains(document.elementFromPoint(x, rect.top + rect.height / 2))
+        );
+      });
+    }
   }
   if (kind === 'Gallery' && config.gallery?.photoEnquiries) {
     const photos = page.locator('main a[data-pswp-width]');
