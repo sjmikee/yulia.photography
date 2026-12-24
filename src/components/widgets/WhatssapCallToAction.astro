@@ -9,8 +9,8 @@ interface Props {
   href?: string;
 }
 const {
-  title = 'יש לכם שאלה על הצילומים?',
-  subtitle = 'כתבו לי מי מצטלם ומה תרצו לברר לפני שנפגשים.',
+  title = 'עדיין מתלבטים?',
+  subtitle = 'תדברו איתי ואעזור לכם לקבל את ההחלטה הנכונה',
   href = 'https://wa.me/972525836940?text=' +
     encodeURIComponent('היי יוליה, אשמח לשמוע על סשן צילום ולבדוק תאריך פנוי.'),
 } = Astro.props;
@@ -23,7 +23,7 @@ const {
       title={title}
       description={subtitle}
       action={{
-        text: localeFromPath(Astro.url.pathname) === 'ru' ? 'WhatsApp' : 'וואטסאפ',
+        text: localeFromPath(Astro.url.pathname) === 'ru' ? 'WhatsApp' : 'ווטסאפ',
         href,
         target: '_blank',
         icon: 'tabler:brand-whatsapp',
@@ -35,7 +35,7 @@ const {
       actions={[
         {
           variant: 'primary',
-          text: localeFromPath(Astro.url.pathname) === 'ru' ? 'WhatsApp' : 'וואטסאפ',
+          text: localeFromPath(Astro.url.pathname) === 'ru' ? 'WhatsApp' : 'ווטסאפ',
           href,
           target: '_blank',
           icon: 'tabler:brand-whatsapp',

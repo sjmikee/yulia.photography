@@ -2,20 +2,20 @@
 import Layout from '~/layouts/Layout.astro';
 import { getHomePermalink } from '~/utils/permalinks';
 
-const title = `העמוד לא נמצא | 404`;
+const title = `Error 404`;
 ---
 
 <Layout metadata={{ title }}>
-  <section class="flex items-center min-h-screen px-4 py-16">
+  <section class="flex items-center h-full p-16">
     <div class="container flex flex-col items-center justify-center px-5 mx-auto my-8">
       <div class="max-w-md text-center">
-        <h1 class="mb-8 font-bold text-8xl md:text-9xl">
+        <h2 class="mb-8 font-bold text-9xl">
           <span class="sr-only">שגיאה</span>
           <span class="text-primary">404</span>
-        </h1>
-        <p class="text-3xl font-semibold md:text-3xl">העמוד לא נמצא</p>
+        </h2>
+        <p class="text-3xl font-semibold md:text-3xl">אין פה כלום...</p>
         <p class="mt-4 mb-8 text-lg text-muted dark:text-slate-400">
-          ייתכן שהקישור השתנה. אפשר לחזור לדף הבית או לעבור <a class="underline" href="/services">לסוגי הצילומים</a>.
+          כנראה הגעת בטעות, יש דפים יותר מעניינים באתר.
         </p>
         <a rel="noopener noreferrer" href={getHomePermalink()} class="btn ml-4">חזרה לעמוד הראשי</a>
       </div>

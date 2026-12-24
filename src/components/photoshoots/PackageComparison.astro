@@ -76,10 +76,29 @@ const { label, rows } = Astro.props;
     :global(#packages:has([data-package-comparison]) .included) {
       padding-inline: 1.5rem;
     }
+    :global(#packages:has([data-package-comparison]) .details),
+    :global(#packages:has([data-package-comparison]) .facts) {
+      padding-right: 1.25rem;
+    }
   }
   @media (min-width: 900px) {
     :global(#packages:has([data-package-comparison]) .package-grid) {
       row-gap: 1.25rem;
+    }
+  }
+  @media (max-width: 1250px) {
+    /* Keep the floating actions fixed. Leave room for them even while scrolling past a price. */
+    :global(body:has(#packages [data-package-comparison]) :is(#whatsapp, #scrollToTop)) {
+      right: 0.5rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0.5rem;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1250px) {
+    /* On three-column tablets the rightmost card sits beside the controls. */
+    :global(#packages:has([data-package-comparison])) {
+      padding-inline: 3rem;
     }
   }
 </style>

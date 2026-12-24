@@ -57,6 +57,23 @@ const breadcrumbs = [
 
   <section class="mx-auto max-w-4xl px-4 py-8 text-start">
     <h2 class="mb-4 text-2xl font-bold">{t('overviewTitle')}</h2>
+    <p class="mb-4">
+      <strong
+        >{t('pricePrefix')}
+        {PRICES[session_type][1]}
+        {t('priceSeparator')}{PRICES[session_type][3]}
+        {t('currency')}</strong
+      >
+      {t('basicPricePrefix')}
+      {PRICES[session_type][1]}
+      {t('basicPriceSuffix')}
+      {PRICES[session_type][2]}
+      {t('classicPriceSuffix')}
+      {PRICES[session_type][3]}
+      {t('premiumPriceSuffix')}
+    </p>
+    <p class="mb-4">{t('studioNote')}</p>
+
     <p class="mb-4">{t('choiceIntro')}</p>
     <p>
       {t('serviceIntro')}
@@ -71,6 +88,7 @@ const breadcrumbs = [
     id="packages"
     title={t('packagesTitle')}
     subtitle=""
+    tagline={t('packagesTagline')}
     prices={[
       {
         title: t('premiumName'),
@@ -116,6 +134,17 @@ const breadcrumbs = [
 
   <ClientReview reviewer="parent" />
   <section class="mx-auto max-w-4xl space-y-5 px-4 py-8 text-start">
+    <h2 class="text-2xl font-bold">{t('selectionTitle')}</h2>
+    <p>
+      <strong>{t('basicLabel')}</strong>
+      {t('basicBody')}
+      <strong>{t('classicLabel')}</strong>
+      {t('classicBody')}
+      <strong>{t('premiumLabel')}</strong>
+      {t('premiumBody')}
+    </p>
+    <h2 class="text-2xl font-bold">{t('priceFactorsTitle')}</h2>
+    <p>{t('priceFactorsBody')}</p>
     <h2 class="text-2xl font-bold">{t('locationTitle')}</h2>
     <p>{t('locationBody')}</p>
     <h2 class="text-2xl font-bold">{t('cakeTitle')}</h2>
@@ -132,6 +161,7 @@ const breadcrumbs = [
 
   <Steps
     title={t('processTitle')}
+    tagline={t('processTagline')}
     isReversed={locale === 'he'}
     items={[
       {
@@ -158,6 +188,14 @@ const breadcrumbs = [
         title: t('stepDelivery'),
         icon: 'tabler:number-6',
       },
+      {
+        title: t('stepEnjoy'),
+        icon: 'tabler:number-7',
+      },
+      {
+        title: t('stepTag'),
+        icon: 'tabler:number-8',
+      },
     ]}
   />
 
@@ -165,6 +203,7 @@ const breadcrumbs = [
 
   <FAQs
     title={t('faqTitle')}
+    subtitle={t('faqSubtitle')}
     columns={1}
     items={[
       {

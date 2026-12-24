@@ -7,7 +7,7 @@ export function presentation(locale: Locale) {
   const t = intimateMessages('service', locale);
   const path = translatedPath(intimateLinks.service, locale)!;
   return {
-    photographer: session.photographer && { byline: t('aboutLink'), introduction: t('introduction') },
+    photographer: session.photographer && { byline: t('byline'), introduction: t('introduction') },
     publication: session.publicationNote && {
       summary: t('publicationSummary'),
       label: t('privacyLink'),

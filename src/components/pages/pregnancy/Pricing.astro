@@ -96,6 +96,28 @@ const breadcrumbs = [
   <ClientReview reviewer="zehava" />
 
   <section class="mx-auto max-w-4xl px-4 py-8 text-start">
+    <h2 class="mb-4 text-2xl font-bold">{t('overviewTitle')}</h2>
+    <p class="mb-4">
+      <strong
+        >{t('rangePrefix')}
+        {pregnancyPackages[0].price}
+        {t('rangeSeparator')}{pregnancyPackages[2].price}
+        {t('currencySentence')}</strong
+      >
+      {t('packageComparisonPrefix')}
+      {pregnancyPackages[0].photos}
+      {t('photosPricePrefix')}{pregnancyPackages[0].price}
+      {t('basicPriceSuffix')}
+      {pregnancyPackages[1].photos}
+      {t('classicPhotosPricePrefix')}{pregnancyPackages[1].price}
+      {t('classicPriceSuffix')}
+      {pregnancyPackages[2].photos}
+      {t('premiumPhotosPricePrefix')}{pregnancyPackages[2].price}
+      {t('premiumPriceSuffix')}
+    </p>
+    <p class="mb-4">{t('extrasBody', pregnancyChildSupplement)}</p>
+
+    <p class="mb-4">{t('choiceBody')}</p>
     <p>
       {t('galleryLinkPrefix')}
       <a href={link('/gallery/pregnancy')} class="font-semibold underline">{t('galleryLink')}</a>
@@ -129,6 +151,7 @@ const breadcrumbs = [
 
   <Steps
     title={t('stepsTitle')}
+    tagline={t('stepsTagline')}
     isReversed={locale === 'he'}
     items={[
       {
@@ -155,6 +178,14 @@ const breadcrumbs = [
         title: t('stepDelivery'),
         icon: 'tabler:number-6',
       },
+      {
+        title: t('stepEnjoy'),
+        icon: 'tabler:number-7',
+      },
+      {
+        title: t('stepRecommend'),
+        icon: 'tabler:number-8',
+      },
     ]}
     image={stepsImage}
   />
@@ -163,6 +194,7 @@ const breadcrumbs = [
 
   <FAQs
     title={t('faqTitle')}
+    subtitle={t('faqSubtitle')}
     columns={1}
     items={[
       {

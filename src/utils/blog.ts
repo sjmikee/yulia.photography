@@ -66,13 +66,13 @@ const getNormalizedPost = async (post: CollectionEntry<'post' | 'postRu'>, local
   const category = rawCategory
     ? {
         slug: cleanSlug(rawCategory),
-        title: blogLabels.taxonomy(rawCategory, locale),
+        title: locale === 'ru' ? blogLabels.taxonomy(rawCategory) : rawCategory,
       }
     : undefined;
 
   const tags = rawTags.map((tag: string) => ({
     slug: cleanSlug(tag),
-    title: blogLabels.taxonomy(tag, locale),
+    title: locale === 'ru' ? blogLabels.taxonomy(tag) : tag,
   }));
 
   return {

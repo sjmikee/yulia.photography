@@ -33,8 +33,7 @@ const sessions = [
     key: 'feminine',
     slug: 'feminine-photography',
     priceSlug: 'feminine',
-    image: photos.feminine[1].image,
-    alt: photos.feminine[1].alt,
+    image: photos.feminine[2].image,
     price: PRICES['נשיות'][1],
   },
   {
@@ -42,7 +41,6 @@ const sessions = [
     slug: 'couples-photography',
     priceSlug: 'couples',
     image: photos.couples[0].image,
-    alt: photos.couples[0].alt,
     price: PRICES['זוגיות'][1],
   },
   {
@@ -50,7 +48,6 @@ const sessions = [
     slug: 'intimate-couples-photography',
     priceSlug: 'couples-intimate',
     image: intimate.image,
-    alt: intimate.alt,
     price: PRICES['זוגיות-אינטימי'][1],
   },
   {
@@ -58,39 +55,29 @@ const sessions = [
     slug: 'personal-photography',
     priceSlug: 'personal',
     image: photos.personal[0].image,
-    alt: photos.personal[0].alt,
     price: PRICES['בוק-אישי'][1],
   },
   {
     key: 'pregnancy',
     slug: 'pregnancy-photography',
     priceSlug: 'pregnancy',
-    image: photos.pregnancy[1].image,
-    alt: photos.pregnancy[1].alt,
+    image: photos.pregnancy[0].image,
     price: PRICES['הריון'][1],
   },
-  {
-    key: 'family',
-    slug: 'family-photography',
-    priceSlug: 'family',
-    image: family,
-    alt: s('familyAlt'),
-    price: PRICES['משפחה'][1],
-  },
+  { key: 'family', slug: 'family-photography', priceSlug: 'family', image: family, price: PRICES['משפחה'][1] },
   {
     key: 'firstYear',
     slug: 'first-year-photography',
     priceSlug: 'first-year',
     image: firstYear,
-    alt: s('firstYearAlt'),
     price: PRICES['שנה'][1],
   },
 ] as const;
 const work = [
   { photo: photos.couples[2], href: '/gallery/couples', title: t('couplesGallery') },
   { photo: photos.feminine[0], href: '/gallery/feminine', title: t('feminineGallery') },
-  { photo: photos.personal[2], href: '/gallery/solo', title: t('personalGallery') },
-  { photo: photos.pregnancy[3], href: '/gallery/pregnancy', title: t('pregnancyGallery') },
+  { photo: photos.personal[3], href: '/gallery/solo', title: t('personalGallery') },
+  { photo: photos.pregnancy[2], href: '/gallery/pregnancy', title: t('pregnancyGallery') },
 ];
 const faqKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const metadata = {
@@ -147,7 +134,7 @@ const metadata = {
                 <Image
                   src={session.image}
                   style={session.key === 'family' ? 'object-position: 85% center' : undefined}
-                  alt={session.alt}
+                  alt={session.key === 'intimate' ? intimate.alt : s(`${session.key}Alt`)}
                   widths={[320, 480, 720]}
                   sizes="(min-width: 1000px) 30vw, (min-width: 600px) 46vw, 90vw"
                   loading="lazy"
@@ -240,9 +227,10 @@ const metadata = {
     <Reviews />
     <FAQs
       title={t('faqTitle')}
+      subtitle={t('faqSubtitle')}
       items={faqKeys.map((n) => ({ title: t(`faq${n}Question`), description: t(`faq${n}Answer`) }))}
     />
-    <BlogLatestPosts title={t('articlesTitle')} information={t('articlesDescription')} count={4} />
+    <BlogLatestPosts title={t('articlesTitle')} information={t('articlesDescription')} count={3} />
     <ContactSection
       id="bottomCallToAction"
       title={t('ctaTitle')}
@@ -290,7 +278,7 @@ const metadata = {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(0deg, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.46) 32%, transparent 74%);
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.72), transparent 72%);
   }
   .hero-copy {
     width: 100%;
@@ -303,6 +291,12 @@ const metadata = {
     max-width: 620px;
   }
   .hero-support {
+    padding: 1.4rem 1.6rem;
+    background: rgb(18 23 23 / 0.24);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 8px;
     max-width: 470px;
     margin-inline-start: auto;
   }
@@ -412,9 +406,6 @@ const metadata = {
   .session-photo:hover img {
     transform: scale(1.035);
   }
-  .session:first-child .session-photo img {
-    object-position: 20% center;
-  }
   .session:nth-child(2) .session-photo img {
     aspect-ratio: 1;
   }
@@ -515,15 +506,9 @@ const metadata = {
   .selected-work > a:nth-child(even) {
     margin-top: 8rem;
   }
-  .selected-work > a:nth-child(2) img {
-    object-position: 29% center;
-  }
   .selected-work > a:nth-child(3) img {
     aspect-ratio: 5/4;
     object-position: center top;
-  }
-  .selected-work > a:nth-child(4) img {
-    aspect-ratio: 3/2;
   }
   .selected-work > a:nth-child(4) {
     margin-top: 2rem;
@@ -620,11 +605,14 @@ const metadata = {
       width: 100%;
     }
     .hero-title-group {
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
     }
     .hero-support {
       margin: 0;
+      padding: 1.2rem;
       max-width: none;
+      background: rgb(18 23 23 / 0.38);
+      backdrop-filter: blur(10px);
     }
     h1 {
       font-size: clamp(2.3rem, 9vw, 3.2rem);
@@ -633,7 +621,7 @@ const metadata = {
       font-size: 0.9rem;
     }
     .hero-actions {
-      gap: 0.8rem;
+      gap: 1rem;
     }
     .hero-actions :global(.btn-primary),
     .hero-actions > a {

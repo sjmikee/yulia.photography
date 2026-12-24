@@ -16,7 +16,7 @@ const [couplesImage] = selectPhotos(getCouplesGalleryImages(locale), [
 const [personal] = selectPhotos(getPersonalGalleryImages(locale), [
   'שדה_של_פרחים_צהובים_ובחורה_יושבת_בחולצה_אדומה_בוק_אישי.jpg',
 ]);
-const [feminine] = selectPhotos(getFeminineGallery(locale).images, ['Hela-51.jpg']);
+const [feminine] = selectPhotos(getFeminineGallery(locale).images, ['Hela-99.jpg']);
 const pregnancy = getPregnancyGalleryImages(locale)[pregnancyGallerySelection.indexOf('Inbal-54.jpg')];
 if (!pregnancy) throw new Error('Missing pregnancy card photograph');
 const t = overviewMessages('pricing', locale);
@@ -44,7 +44,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
-  <HeroText title={t('heading')} content={t('intro')} />
+  <HeroText tagline={t('tagline')} title={t('heading')} content={t('intro')} />
 
   <Breadcrumbs items={[{ label: t('home'), href: link('/') }, { label: t('breadcrumbLabel') }]} />
 
@@ -53,7 +53,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <ServiceCard
         href={link('/pricing/feminine')}
-        image={{ src: feminine.image, alt: feminine.alt, position: '65% 30%' }}
+        image={{ src: feminine.image, alt: feminine.alt, position: '75% center' }}
       >
         <Fragment slot="title"> {t('feminineTitle')} </Fragment>
 
@@ -66,7 +66,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
       >
         <Fragment slot="title"> {t('couplesTitle')} </Fragment>
 
-        <Fragment slot="subtitle"> {t('couplesDescription', PRICES['זוגיות'][1])} </Fragment>
+        <Fragment slot="subtitle"> {t('couplesDescription')} </Fragment>
       </ServiceCard>
 
       <ServiceCard href={link('/pricing/couples-intimate')}>
@@ -82,7 +82,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
         />
         <Fragment slot="title"> {t('intimateTitle')} </Fragment>
 
-        <Fragment slot="subtitle"> {t('intimateDescription', PRICES['זוגיות-אינטימי'][1])} </Fragment>
+        <Fragment slot="subtitle"> {t('intimateDescription')} </Fragment>
       </ServiceCard>
 
       <ServiceCard
@@ -91,7 +91,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
       >
         <Fragment slot="title"> {t('personalTitle')} </Fragment>
 
-        <Fragment slot="subtitle"> {t('personalDescription', PRICES['בוק-אישי'][1])} </Fragment>
+        <Fragment slot="subtitle"> {t('personalDescription')} </Fragment>
       </ServiceCard>
 
       <ServiceCard
@@ -113,7 +113,7 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
         <ServiceCard href={link('/pricing/first-year')}>
           <Fragment slot="title"> {t('firstYearTitle')} </Fragment>
 
-          <Fragment slot="subtitle"> {t('firstYearDescription', PRICES['שנה'][1])} </Fragment>
+          <Fragment slot="subtitle"> {t('firstYearDescription')} </Fragment>
         </ServiceCard>
       </div>
     </div>
@@ -122,6 +122,6 @@ const breadcrumbs = [{ url: link('/pricing'), name: t('breadcrumbName') }];
   <WhatssapCallToAction
     title={t('ctaTitle')}
     subtitle={t('ctaSubtitle')}
-    href={'https://wa.me/972525836940?text=' + encodeURIComponent(t('inquiry'))}
+    href={locale === 'ru' ? 'https://wa.me/972525836940?text=' + encodeURIComponent(t('inquiry')) : undefined}
   />
 </Layout>

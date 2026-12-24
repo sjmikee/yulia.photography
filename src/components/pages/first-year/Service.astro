@@ -10,6 +10,7 @@ import Layout from '~/layouts/PageLayout.astro';
 import Hero2 from '~/components/widgets/Hero2.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import WhatssapCallToAction from '~/components/widgets/WhatssapCallToAction.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { PRICES } from '~/lib/pricing';
 
@@ -48,7 +49,7 @@ const breadcrumbs = [
     }}
   >
     <Fragment slot="title"
-      ><span class="block text-accent dark:text-white highlight">{t('heroTitle')}</span> {t('heroAccent')}</Fragment
+      ><span class="text-accent dark:text-white highlight">{t('heroTitle')}</span> {t('heroAccent')}</Fragment
     >
     <Fragment slot="subtitle"
       >{t('heroIntro')}<br /><br /><strong>{t('startingPricePrefix')}{PRICES[FIRST_YEAR_PRICE_KEY][1]}₪</strong
@@ -71,20 +72,20 @@ const breadcrumbs = [
   <section class="max-w-6xl mx-auto px-4 py-10">
     <h2 class="text-center mb-10">{t('benefitsTitle')}</h2>
     <div class="grid md:grid-cols-4 gap-8 text-center">
-      <div class="py-3">
-        <h3 class="font-medium mb-2">{t('rhythmTitle')}</h3>
+      <div class="bg-gray-100 p-4 rounded-xl shadow">
+        <h3 class="font-extrabold">{t('rhythmTitle')}</h3>
         <p>{t('rhythmBody')}</p>
       </div>
-      <div class="py-3">
-        <h3 class="font-medium mb-2">{t('familyTitle')}</h3>
+      <div class="bg-gray-100 p-4 rounded-xl shadow">
+        <h3 class="font-extrabold">{t('familyTitle')}</h3>
         <p>{t('familyBody')}</p>
       </div>
-      <div class="py-3">
-        <h3 class="font-medium mb-2">{t('playTitle')}</h3>
+      <div class="bg-gray-100 p-4 rounded-xl shadow">
+        <h3 class="font-extrabold">{t('playTitle')}</h3>
         <p>{t('playBody')}</p>
       </div>
-      <div class="py-3">
-        <h3 class="font-medium mb-2">{t('naturalTitle')}</h3>
+      <div class="bg-gray-100 p-4 rounded-xl shadow">
+        <h3 class="font-extrabold">{t('naturalTitle')}</h3>
         <p>{t('naturalBody')}</p>
       </div>
     </div>
@@ -92,18 +93,18 @@ const breadcrumbs = [
 
   <section class="max-w-5xl mx-auto px-4 py-10">
     <div class="grid gap-8 text-center">
-      <article class="py-3">
-        <h2 class="font-medium mb-3">
+      <article class="bg-gray-100 p-4 rounded-xl shadow">
+        <h2 class="font-extrabold text-accent py-5">
           {t('sessionTitle')}
         </h2><p>{t('sessionBody')}</p><p>{t('sessionGoal')}</p>
       </article>
-      <article class="py-3">
-        <h2 class="font-medium mb-3">
+      <article class="bg-gray-100 p-4 rounded-xl shadow">
+        <h2 class="font-extrabold text-accent py-5">
           {t('participationTitle')}
         </h2><p>{t('participationBody')}</p>
       </article>
-      <article class="py-3">
-        <h2 class="font-medium mb-3">
+      <article class="bg-gray-100 p-4 rounded-xl shadow">
+        <h2 class="font-extrabold text-accent py-5">
           {t('preparationTitle')}
         </h2><p>{t('preparationBody')}</p>
       </article>
@@ -118,6 +119,21 @@ const breadcrumbs = [
   </section>
 
   <ClientReview reviewer="parent" />
+  <CallToAction
+    id="birthdayCallToAction"
+    actions={[
+      {
+        variant: 'primary',
+        text: t('whatsappLabel'),
+        href: firstYearWhatsApp(t('contactMessage')),
+        target: '_blank',
+        icon: 'tabler:brand-whatsapp',
+      },
+    ]}
+    ><Fragment slot="title">{t('celebrationTitle')}</Fragment><Fragment slot="subtitle">{t('celebrationBody')}</Fragment
+    ><Fragment slot="bg"><div class="absolute inset-0 bg-page dark:bg-slate-900"></div></Fragment></CallToAction
+  >
+
   <FAQs
     title={t('faqTitle')}
     columns={1}

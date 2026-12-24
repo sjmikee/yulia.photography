@@ -2,303 +2,299 @@
 import FaqItem from '~/components/widgets/FaqItem.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { couplesPackages } from '~/lib/couples';
-import RichSeo from '~/components/common/RichSeo.astro';
-import Layout from '~/layouts/Layout.astro';
-import LandingHeader from '~/components/widgets/LandingHeader.astro';
-import ScrollToTopButton from '~/components/widgets/ScrollToTopButton.astro';
-import { Image } from 'astro:assets';
-import Hero2 from '~/components/widgets/Hero2.astro';
-import portrait from '~/assets/images/about_photo.jpg';
-import image_2 from '~/assets/couples_landing/Roman&Ira-49.jpg';
-import image_3 from '~/assets/couples_landing/OLBC0570-2.jpg';
-import image_4 from '~/assets/couples_landing/Roman&Ira-13.jpg';
-import image_5 from '~/assets/couples_landing/family_2025-05.jpg';
-import image_6 from '~/assets/couples_landing/OLBC0630.jpg';
-import image_7 from '~/assets/couples_landing/Roman&Ira-06.jpg';
-import image_8 from '~/assets/couples_landing/couple-1.jpg';
-import image_9 from '~/assets/couples_landing/OLBC0733.jpg';
-import image_10 from '~/assets/couples_landing/Roman&Ira-50.jpg';
-import image_11 from '~/assets/couples_landing/family_2025-01.jpg';
-import WhatsAppButton from '~/components/widgets/WhatsAppButton.astro';
-import LandingCallToAction from '~/components/widgets/LandingCallToAction.astro';
+import RichSeo from "~/components/common/RichSeo.astro";
+import Layout from "~/layouts/Layout.astro";
+import LandingHeader from "~/components/widgets/LandingHeader.astro";
+import ScrollToTopButton from "~/components/widgets/ScrollToTopButton.astro";
+import { Image } from "astro:assets";
+import Hero2 from "~/components/widgets/Hero2.astro";
+import image_1 from "~/assets/couples_landing/OLBC0630.jpg";
+import image_2 from "~/assets/couples_landing/Roman&Ira-49.jpg";
+import image_3 from "~/assets/couples_landing/OLBC0570-2.jpg";
+import image_4 from "~/assets/couples_landing/Roman&Ira-13.jpg";
+import image_5 from "~/assets/couples_landing/family_2025-05.jpg";
+import image_6 from "~/assets/couples_landing/OLBC0630.jpg";
+import image_7 from "~/assets/couples_landing/Roman&Ira-06.jpg";
+import image_8 from "~/assets/couples_landing/couple-1.jpg";
+import image_9 from "~/assets/couples_landing/OLBC0733.jpg";
+import image_10 from "~/assets/couples_landing/Roman&Ira-50.jpg";
+import image_11 from "~/assets/couples_landing/family_2025-01.jpg";
+import WhatsAppButton from "~/components/widgets/WhatsAppButton.astro";
+import LandingCallToAction from "~/components/widgets/LandingCallToAction.astro";
 
 const richMetadata = {
-  title: 'צילומי זוגיות בטבע במרכז | יוליה קורנסקי',
-  description:
-    'צילומי זוגיות עם יוליה קורנסקי בחולון ובמרכז. סשן באור טבעי עם הכוונה אישית, גם בלי ניסיון מול מצלמה. הכירו את החוויה וצרו קשר לתיאום צילומים.',
-};
+  title: "צילומי זוגיות בטבע במרכז | יוליה קורנסקי",
+  description: "צילומי זוגיות עם יוליה קורנסקי בחולון ובמרכז. סשן באור טבעי עם הכוונה אישית, גם בלי ניסיון מול מצלמה. הכירו את החוויה וצרו קשר לתיאום צילומים.",
+}
 
 const metadata = {
-  title: 'צילומי זוגיות בטבע במרכז | יוליה קורנסקי',
-  description:
-    'צילומי זוגיות עם יוליה קורנסקי בחולון ובמרכז. סשן באור טבעי עם הכוונה אישית, גם בלי ניסיון מול מצלמה. הכירו את החוויה וצרו קשר לתיאום צילומים.',
+  title: "צילומי זוגיות בטבע במרכז | יוליה קורנסקי",
+  description: "צילומי זוגיות עם יוליה קורנסקי בחולון ובמרכז. סשן באור טבעי עם הכוונה אישית, גם בלי ניסיון מול מצלמה. הכירו את החוויה וצרו קשר לתיאום צילומים.",
   ignoreTitleTemplate: true,
 };
 ---
-
 <Layout metadata={metadata}>
-  <meta name="robots" content="noindex" />
-  <RichSeo metadata={richMetadata} />
-  <LandingHeader isSticky />
-  <ScrollToTopButton />
+    <meta name="robots" content="noindex" />
+    <RichSeo metadata={richMetadata} />
+    <LandingHeader isSticky />
+    <ScrollToTopButton />
 
-  <!-- Hero -->
-  <Hero2
-    id="hero"
-    actions={[
-      {
-        variant: 'primary',
-        text: 'לכתוב לי בוואטסאפ',
-        href: 'https://wa.me/972525836940?text=היי%20יוליה,%20אנחנו%20מתעניינים%20בצילומי%20זוגיות',
-        target: '_blank',
-        icon: 'tabler:brand-whatsapp',
-        id: 'heroWhatsapp',
-      },
-      { text: 'או בשיחת טלפון', href: 'tel:+972525836940', id: 'heroCall' },
-    ]}
-    image={{ src: '~/assets/images/couples_landing_hero.jpg', alt: 'זוג מתחבק במדרגות מתחת לקשת אבן' }}
-  >
-    <Fragment slot="title">
-      <span class="text-accent dark:text-white highlight">צילומי זוגיות</span>
-      בטבע ובים במרכז הארץ
-    </Fragment>
+    
+    <!-- Hero -->
+    <Hero2
+        id='hero'
+        actions={[
+        {
+            variant: 'primary',
+            text: 'דברו איתי בווטסאפ',
+            href: 'https://wa.me/972525836940?text=היי%20יוליה,%20אנחנו%20מתעניינים%20בצילומי%20זוגיות',
+            target: '_blank',
+            icon: 'tabler:brand-whatsapp',
+            id: 'heroWhatsapp'
+        },
+        { text: 'או בשיחת טלפון', href: 'tel:+972525836940', id: 'heroCall' },
+        ]}
+        image={{ src: '~/assets/images/couples_landing_hero.jpg', alt: 'צילומי זוגיות צילומי זוגות במרכז' }}
+        >
+        <Fragment slot="title">
+            <span class="text-accent dark:text-white highlight">צילומי זוגיות</span>
+            חוויה רומנטית או אינטימית שתישאר לנצח
+        </Fragment>
 
-    <Fragment slot="subtitle">
-      אני יוליה קורנסקי, צלמת מחולון. אם אחד מכם כבר בחר מה ללבוש והשני עוד מנסה להתחמק מהמצלמה, נתחיל בהליכה קצרה. אני
-      אכוון אתכם בדרך.
-      <br /><br />
-      <a href="/pricing/couples#packages" class="font-semibold underline underline-offset-4"
-        >חבילות צילום החל מ־{couplesPackages[0].price} ₪</a
-      >
-    </Fragment>
+        <Fragment slot="subtitle">
+            יוליה קורנסקי – צלמת זוגיות במרכז הארץ. מתמחה בצילומי זוגיות וגם צילומי זוגיות אינטימיים, בטבע או בלוקיישן לבחירתכם. חוויה קלילה, טבעית ומלאת אהבה.
+            <br /><br />
+            <strong>חבילות צילום החל מ־{couplesPackages[0].price}₪</strong>
+            <br />
+            לעוד פרטים ומידע דברו איתי
+        </Fragment>
 
-    <Fragment slot="content">
-      <p class="mt-4 text-base font-normal">אפשר להתייעץ איתי ללא תשלום לפני שבוחרים חבילה.</p>
-    </Fragment>
+        <Fragment slot="content">
+            <p class="mt-5 bg-yellow-400 text-black px-4 py-2 rounded-lg font-bold mx-auto max-w-3xs">
+                קבלו עכשיו הצעת מחיר לצילומי זוגיות – ייעוץ חינם לפונים מהעמוד!
+            </p>
+        </Fragment>
 
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-page dark:bg-slate-900"></div>
-    </Fragment>
-  </Hero2>
+        <Fragment slot="bg">
+            <div class="absolute inset-0 bg-page dark:bg-slate-900"></div>
+        </Fragment>
+    </Hero2>
 
-  <!-- מה מקבלים -->
-  <section class="max-w-6xl mx-auto py-16 px-6">
-    <h2
-      class="text-3xl font-medium text-center mb-8 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-    >
-      צילומי זוגיות באור ובצל
-    </h2>
-    <div class="grid md:grid-cols-4 gap-6">
-      <div class="intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+    <!-- מה מקבלים -->
+    <section class="max-w-6xl mx-auto py-16 px-6">
+        <h2 class="text-3xl font-bold text-center mb-8 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+        מה תקבלו בסשן צילומי זוגיות
+        </h2>
+        <div class="grid md:grid-cols-4 gap-6">
+        <div class="bg-gray-100 p-4 rounded-xl shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+            <Image
+                src={image_2}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="צילומי זוגיות רומנטיים"
+                class="rounded-lg mb-3"
+                loading="eager"
+            />
+            <p class="font-semibold text-center">צילומי זוגיות רומנטיים</p>
+        </div>
+        <div class="bg-gray-100 p-4 rounded-xl shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+            <Image
+                src={image_3}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="רגעים אינטימיים ועדינים"
+                class="rounded-lg mb-3"
+                loading="eager"
+            />
+            <p class="font-semibold text-center">רגעים אינטימיים ועדינים</p>
+        </div>
+        <div class="bg-gray-100 p-4 rounded-xl shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+            <Image
+                src={image_4}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="תמונות טבעיות ואותנטיות"
+                class="rounded-lg mb-3"
+                loading="eager"
+            />
+            <p class="font-semibold text-center">תמונות טבעיות ואותנטיות</p>
+        </div>
+        <div class="bg-gray-100 p-4 rounded-xl shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+            <Image
+                src={image_5}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="חוויית צילום זוגית בלתי נשכחת"
+                class="rounded-lg mb-3"
+                loading="eager"
+            />
+            <p class="font-semibold text-center">חוויית צילום זוגית בלתי נשכחת</p>
+        </div>
+        </div>
+        <p class="mt-8 bg-yellow-400 text-black text-center px-4 py-2 rounded-lg font-bold mx-auto max-w-3xs intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
+            שלחו הודעה כבר עכשיו ונקבע תאריך לחוויה שלכם ❤️
+        </p>
+    </section>
+
+    <!-- איך נראה סשן צילומי זוגיות? -->
+    <section class="max-w-4xl mx-auto py-16 px-6 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter" id="howitlooks">
+      <h2 class="text-3xl font-bold text-center mb-8">איך נראה סשן צילומי זוגיות?</h2>
+      <p class="text-lg leading-relaxed mb-6">
+        בצילומי זוגיות אני מתמקדת  <strong>בכם</strong> – בחיבור, במבטים ובחיבוקים הקטנים שהופכים את הקשר <strong>שלכם</strong> לייחודי.
+        אנחנו נתחיל באווירה רגועה, נבחר לוקיישן שמתאים <strong>לכם</strong> – פארק טבעי, רחובות אורבניים או מקום אינטימי ושקט.
+      </p>
+      <p class="text-lg leading-relaxed mb-6">
+        במהלך הסשן אני מדריכה בעדינות, אבל רוב הזמן מאפשרת <strong>לכם</strong> להיות אתם <strong>עצמכם</strong> –
+        כך שהתמונות יוצאות טבעיות, רומנטיות ומרגשות.
+        למי שמעוניין, ניתן לקיים גם <strong>צילומי זוגיות אינטימיים</strong> עם דגש על פרטיות ודיסקרטיות מלאה.
+      </p>
+      <p class="text-lg leading-relaxed">
+        בסיום הסשן תקבלו <strong>גלריה דיגיטלית ערוכה</strong> עם תמונות שתשמרו לכל החיים –
+        זיכרון מצולם של האהבה <strong>שלכם</strong>, בדיוק כמו <strong>שאתם</strong>.
+      </p>
+    </section>
+
+    <ClientReview reviewer="iryna" />
+
+    <!-- למה לבחור ביוליה -->
+    <section class="max-w-4xl mx-auto pb-16 px-6 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter" id="whyme">
+        <h2 class="text-3xl font-bold text-center mb-8">למה לבחור בי?</h2>
+        <div class="grid md:grid-cols-2 gap-10 items-center">
         <Image
-          src={image_2}
-          widths={[400, 768, 1024, 2040]}
-          sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-          alt="זוג בחיבוק ליד קיר אבן מוצל"
-          class="w-full rounded-sm"
-          loading="eager"
+            src={image_1}
+            widths={[400, 768, 1024, 2040]}
+            sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+            alt="יוליה קורנסקי צלמת זוגיות"
+            class="rounded-2xl shadow-lg"
+            loading="eager"
         />
+        <ul class="space-y-4 text-lg">
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span>כי ככה 😉</li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span>אני לא נושכת, רק מצלמת </li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span> צילום שמבליט את החיבור והכימיה שלכם</li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span> התאמה אישית – רומנטי, טבעי או אינטימי</li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span> דיסקרטיות מלאה בצילומי זוגיות אינטימיים</li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span> גלריה דיגיטלית ערוכה ברמה גבוהה</li>
+            <li><span class="text-green-600 px-2 text-2xl"><strong>⎷</strong></span> ניסיון עם זוגות מכל הסוגים – אווירה נעימה וקלילה</li>
+        </ul>
+        </div>
+    </section>
+
+    <!-- גלריה -->
+    <section class="bg-gray-50 py-16 px-6">
+        <h2 class="text-3xl font-bold text-center mb-10">עוד טיפה עבודות</h2>
+        <div class="grid md:grid-cols-3 gap-4 max-w-6xl mx-auto">
+            <Image
+                src={image_6}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="זוג יושב על דק ליד המים בגן היפני חולון"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+            <Image
+                src={image_7}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="שחור לבן זוג עומד בקצה מדרגות צילום מלמטה"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+            <Image
+                src={image_8}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="זוג מחיך גבר בחולצה לבן ובחורה בשמלה צבעונית"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+            <Image
+                src={image_9}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="זוג יושב מתחת לעץ יום שמשי"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+            <Image
+                src={image_10}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="זוג עומד על רקע מבנה עתיק בקיסריה"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+            <Image
+                src={image_11}
+                widths={[400, 768, 1024, 2040]}
+                sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
+                alt="זוג יושב על ספה חומה בבית אוירה נינוחה"
+                class="rounded-lg shadow intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                loading="eager"
+            />
+        </div>
+    </section>
+
+    <section class="bg-gray-50 py-16 px-6" id="faq">
+      <h2 class="text-3xl font-bold text-center mb-10">שאלות נפוצות</h2>
+      <div class="max-w-4xl mx-auto space-y-6 text-lg">
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="כמה עולה סשן צילומי זוגיות במרכז?" open>
+          <p class="mt-2">
+            מחיר סשן צילומי זוגיות במרכז <strong>מתחיל מ־{couplesPackages[0].price} ₪</strong>,
+            וכולל גלריה דיגיטלית עם תמונות ערוכות. ניתן לשדרג לצילומי זוגיות אינטימיים או להוסיף אלבום מודפס.
+          </p>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מה אם אנחנו לא יודעים איך להצטלם?">
+            <p class="mt-2">
+                זה ממש בסדר – רוב הזוגות שמגיעים אליי לא דוגמנים ולא רגילים לעמוד מול מצלמה 😊  
+                אני נותנת לכם כיוון, ואתם מביאים את הדינמיקה שלכם — הליכה משותפת, מבט מוכר וצחוק שרק שניכם מבינים.
+                אחרי כמה דקות האווירה משתחררת לגמרי, ואתם מרגישים טבעיים – וזה מה שהופך את התמונות לכל כך אמיתיות ומרגשות.
+            </p>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="אפשר לבחור צילומי זוגיות אינטימיים?">
+          <p class="mt-2">
+            בהחלט! אני מציעה גם <strong>צילומי זוגיות אינטימיים</strong>, עם דיסקרטיות מלאה,
+            באווירה רגועה ובטוחה שתאפשר לכם להרגיש בנוח מול המצלמה.
+          </p>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="כמה זמן נמשך הסשן?">
+          <p class="mt-2">
+            סשן סטנדרטי נמשך כשעה עד שעה וחצי. צילומי זוגיות אינטימיים עשויים לקחת מעט יותר זמן,
+            תלוי באווירה ובנוחות שלכם.
+          </p>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מה כדאי ללבוש?">
+          <p class="mt-2">
+            מומלץ לבחור בגדים נוחים בצבעים שמתאימים אחד לשני,
+            בלי הדפסים גדולים שיסיחו את הדעת. חשוב שתאהבו את מה שאתם לובשים ותרגישו בנוח.
+          </p>
+        </FaqItem>
+        <FaqItem class="p-4 bg-white rounded-lg shadow" summaryClass="font-semibold" question="מתי מקבלים את התמונות?">
+          <p class="mt-2">
+            הגלריה הדיגיטלית נמסרת עד 14 ימי עסקים – לרוב אפילו מהר יותר,
+            כדי שתוכלו לשתף את הרגעים המיוחדים שלכם כמה שיותר מהר.
+          </p>
+        </FaqItem>
       </div>
-      <div class="intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
-        <Image
-          src={image_3}
-          widths={[400, 768, 1024, 2040]}
-          sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-          alt="זוג מביט זה בזו בפארק, בשחור לבן"
-          class="w-full rounded-sm"
-          loading="eager"
-        />
-      </div>
-      <div class="intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
-        <Image
-          src={image_4}
-          widths={[400, 768, 1024, 2040]}
-          sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-          alt="תקריב של זוג באור שמש חם"
-          class="w-full rounded-sm"
-          loading="eager"
-        />
-      </div>
-      <div class="intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter">
-        <Image
-          src={image_5}
-          widths={[400, 768, 1024, 2040]}
-          sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-          alt="זוג לבוש בשחור על ספה חומה"
-          class="w-full rounded-sm"
-          loading="eager"
-        />
-      </div>
-    </div>
-    <p class="mt-8 text-center">
-      <a class="underline underline-offset-4" href="/gallery/couples">לגלריית צילומי הזוגיות</a>
-    </p>
-  </section>
+    </section>
+<!-- הצעה מיוחדת -->
+    <LandingCallToAction />
 
-  <!-- איך נראה סשן צילומי זוגיות? -->
-  <section
-    class="max-w-4xl mx-auto py-16 px-6 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-    id="howitlooks"
-  >
-    <h2 class="text-3xl font-medium text-center mb-8">איך נראה סשן צילומי זוגיות?</h2>
-    <p class="text-lg leading-relaxed mb-6">
-      נבחר מקום ששניכם אוהבים. אם יש חוף שאתם חוזרים אליו או רחוב שבו נפגשתם, ספרו לי עליו. אבדוק מתי האור מתאים לצילום.
-    </p>
-    <p class="text-lg leading-relaxed mb-6">
-      אני יכולה לבקש מכם ללכת עד קצה השביל ולחזור. בדרך לשם אתם עוד חושבים על המצלמה. בדרך חזרה כבר יש לכם על מה לדבר.
-    </p>
-    <p class="text-lg leading-relaxed">תוך 14 ימי עסקים מהצילום אשלח לכם קישור לגלריה עם התמונות הערוכות להורדה.</p>
-  </section>
+    <!-- Footer -->
+    <footer class="bg-footer text-white py-8 text-center">
+        <button
+            aria-label="Footer Scroll to top" 
+            id="scrollToTopFooter"
+            class="hidden p-3 bg-gray-800/30 w-13 text-white rounded-lg shadow-md border border-white/80 backdrop-blur-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-primary dark:focus-visible:ring-gray-200 transition ease-in duration-200"
+        >
+            <span class="sr-only">Footer Scroll to top</span> ↑
+        </button>
 
-  <ClientReview reviewer="iryna" />
+        <p class="mb-4 font-bold">יוליה קורנסקי | yulia.photography</p>
+        <p>אני כאן כדי לתעד את האהבה שלכם. צרו קשר עכשיו ❤️</p>
+        
+    </footer>
 
-  <!-- למה לבחור ביוליה -->
-  <section
-    class="max-w-4xl mx-auto pb-16 px-6 intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-    id="whyme"
-  >
-    <h2 class="text-3xl font-medium text-center mb-8">נעים להכיר, אני יוליה</h2>
-    <div class="grid md:grid-cols-2 gap-10 items-center">
-      <Image
-        src={portrait}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="יוליה קורנסקי עם שני ילדיה"
-        class="w-full rounded-sm"
-        loading="eager"
-      />
-      <div class="space-y-4 text-lg leading-relaxed">
-        <p>
-          לפני שניפגש אשאל כל אחד מכם מה הוא אוהב בתמונות שלו. לפעמים אחד רוצה תמונה קרובה והשני מרגיש נוח יותר כשהמצלמה
-          קצת רחוקה. אפשר לנסות את שניהם.
-        </p>
-        <p>
-          אם אתם שוקלים <a class="underline" href="/services/intimate-couples-photography">צילומי זוגיות אינטימיים</a>,
-          נדבר מראש על הלבוש, על המקום ועל מה שיראו בתמונות שיתפרסמו.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- גלריה -->
-  <section class="py-16 px-6">
-    <h2 class="text-3xl font-medium text-center mb-10">עוד זוגות שצילמתי</h2>
-    <div class="grid md:grid-cols-3 gap-4 max-w-6xl mx-auto">
-      <Image
-        src={image_6}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="זוג יושב על דק ליד המים בגן היפני חולון"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-      <Image
-        src={image_7}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="שחור לבן זוג עומד בקצה מדרגות צילום מלמטה"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-      <Image
-        src={image_8}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="זוג מחייך, גבר בחולצה לבנה ואישה בשמלה צבעונית"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-      <Image
-        src={image_9}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="זוג יושב על גשר עץ מתחת לענפים"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-      <Image
-        src={image_10}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="זוג עומד על רקע מבנה עתיק בקיסריה"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-      <Image
-        src={image_11}
-        widths={[400, 768, 1024, 2040]}
-        sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-        alt="אישה מחבקת גבר מאחור על ספה חומה"
-        class="rounded-sm intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-        loading="eager"
-      />
-    </div>
-  </section>
-
-  <section class="py-16 px-6" id="faq">
-    <h2 class="text-3xl font-medium text-center mb-10">שאלות נפוצות</h2>
-    <div class="max-w-4xl mx-auto space-y-6 text-lg">
-      <FaqItem
-        class="py-4 border-b border-current/15"
-        summaryClass="font-semibold"
-        question="כמה עולה סשן צילומי זוגיות במרכז?"
-        open
-      >
-        <p class="mt-2">
-          החבילות מתחילות ב־<strong>{couplesPackages[0].price} ₪</strong> וכוללות גלריה של תמונות ערוכות. אפשר גם לברר על
-          אלבום מודפס. <a class="underline" href="/pricing/couples#packages">להשוואת החבילות</a>
-        </p>
-      </FaqItem>
-      <FaqItem
-        class="py-4 border-b border-current/15"
-        summaryClass="font-semibold"
-        question="מה אם אנחנו לא יודעים איך להצטלם?"
-      >
-        <p class="mt-2">אראה לכם איפה לעמוד ולאן להסתכל. אם משהו מרגיש מאולץ, נעזוב אותו וננסה משהו אחר.</p>
-      </FaqItem>
-      <FaqItem
-        class="py-4 border-b border-current/15"
-        summaryClass="font-semibold"
-        question="אפשר לבחור צילומי זוגיות אינטימיים?"
-      >
-        <p class="mt-2">
-          כן. <a class="underline" href="/pricing/couples-intimate">לצילומים אינטימיים יש מחירון נפרד</a>. ההסכם כולל
-          פרסום תמונות. לבקשתכם אפרסם רק תמונות ללא פנים, קעקועים או פרטים מזהים אחרים.
-        </p>
-      </FaqItem>
-      <FaqItem class="py-4 border-b border-current/15" summaryClass="font-semibold" question="כמה זמן נמשך הסשן?">
-        <p class="mt-2">
-          בין {couplesPackages[0].duration} ל{couplesPackages[2].duration}, לפי החבילה שתבחרו.
-        </p>
-      </FaqItem>
-      <FaqItem class="py-4 border-b border-current/15" summaryClass="font-semibold" question="מה כדאי ללבוש?">
-        <p class="mt-2">
-          מומלץ לבחור בגדים נוחים בצבעים שמתאימים אחד לשני, בלי הדפסים גדולים שיסיחו את הדעת. חשוב שתאהבו את מה שאתם
-          לובשים ותרגישו בנוח.
-        </p>
-      </FaqItem>
-      <FaqItem class="py-4 border-b border-current/15" summaryClass="font-semibold" question="מתי מקבלים את התמונות?">
-        <p class="mt-2">תוך 14 ימי עסקים מהצילום אשלח קישור לגלריה להורדה.</p>
-      </FaqItem>
-    </div>
-  </section>
-  <!-- הצעה מיוחדת -->
-  <LandingCallToAction />
-
-  <!-- Footer -->
-  <footer class="bg-footer text-white py-8 text-center">
-    <button
-      aria-label="חזרה לראש העמוד"
-      id="scrollToTopFooter"
-      class="hidden p-3 bg-gray-800/30 w-13 text-white rounded-lg shadow-md border border-white/80 backdrop-blur-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-primary dark:focus-visible:ring-gray-200 transition ease-in duration-200"
-    >
-      <span class="sr-only">חזרה לראש העמוד</span> ↑
-    </button>
-
-    <p class="mb-4 font-bold">יוליה קורנסקי | yulia.photography</p>
-    <p>חולון ומרכז הארץ</p>
-  </footer>
-
-  <!-- Sticky Buttons -->
-  <WhatsAppButton />
+    <!-- Sticky Buttons -->
+    <WhatsAppButton />
 </Layout>

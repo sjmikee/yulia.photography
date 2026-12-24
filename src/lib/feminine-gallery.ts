@@ -64,7 +64,7 @@ export const feminineHeroImage = selectedImage('Hela-45.jpg');
 export const feminineStudioImage = selectedImage('בחורה_בסטודיו_יושבת_על_כיסא_גבוה_עם_תאורה_אדומה_צילומי_תדמית.jpg');
 export const feminineOutdoorImage = selectedImage('Hela-115.jpg');
 
-export const feminineHomepageImages = [selectedImage('Hela-115.jpg'), selectedImage('Hela-137.jpg')];
+export const feminineHomepageImages = [...feminineFeaturedImages, selectedImage('Hela-133.jpg')];
 
 export function getFeminineGallery(locale: Locale) {
   const localize = (image: (typeof feminineGalleryImages)[number]) => {
