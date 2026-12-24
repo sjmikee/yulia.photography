@@ -1,83 +1,56 @@
-import type { Locale } from '~/i18n/routes';
-import type { Price } from '~/types';
-import type { PhotoshootPackage, PhotoshootJourney, PhotoshootService } from './photoshoots';
-import { PRICES } from './pricing';
+import he from '../i18n/feminine/packages.he.json';
+import ru from '../i18n/feminine/packages.ru.json';
+import { translatedRoutes, type Locale } from '../i18n/routes';
+import { buildPackages } from './session-packages';
+import { session } from './sessions/feminine';
+import type { PhotoshootJourney, PhotoshootService } from './photoshoots';
 
 export const feminineLinks = {
-  service: '/services/feminine-photography',
-  pricing: '/pricing/feminine',
-  gallery: '/gallery/feminine',
+  service: translatedRoutes.feminineService,
+  pricing: translatedRoutes.femininePricing,
+  gallery: translatedRoutes.feminineGallery,
 };
-export const feminineWhatsApp = (message = 'היי יוליה, אשמח לשמוע על צילומי נשיות ולבדוק תאריך פנוי.') =>
+
+export const feminineWhatsApp = (message = 'היי יוליה, בא לי לעשות צילומי נשיות בשביל עצמי. אפשר לדבר על זה?') =>
   `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
 
-export const femininePackageFacts = [
-  { minutes: 45, photosFrom: 20, photosTo: 25 },
-  { minutes: 90, photosFrom: 25, photosTo: 35 },
-  { minutes: 120, photosFrom: 35, photosTo: 45 },
-] as const;
+export const femininePackageFacts = session.packages;
 
-// Existing published package details; prices remain in the site's central price list.
-export const femininePackages: PhotoshootPackage[] = [
-  {
-    id: 'basic',
-    title: 'חבילת היכרות',
-    price: PRICES['נשיות'][1],
-    duration: '45 דקות',
-    photos: `לפחות ${femininePackageFacts[0].photosFrom}–${femininePackageFacts[0].photosTo}`,
-    fit: 'מזכרת ממוקדת, בקצב נעים',
-    extra: '',
-  },
-  {
-    id: 'classic',
-    title: 'החבילה הקלאסית',
-    price: PRICES['נשיות'][2],
-    duration: 'שעה וחצי',
-    photos: `לפחות ${femininePackageFacts[1].photosFrom}–${femininePackageFacts[1].photosTo}`,
-    fit: 'זמן להתרגל למצלמה ולגוון בתמונות',
-    extra: '',
-  },
-  {
-    id: 'premium',
-    title: 'חבילת פרימיום',
-    price: PRICES['נשיות'][3],
-    duration: 'כשעתיים',
-    photos: `לפחות ${femininePackageFacts[2].photosFrom}–${femininePackageFacts[2].photosTo}`,
-    fit: 'יותר זמן לביטוי אישי ולשינוי הלבוש',
-    extra: 'עד שתי תלבושות והפסקות לפי הצורך',
-  },
-];
-
-export const femininePricingCards: Price[] = [...femininePackages]
-  .sort((a, b) => b.price - a.price)
-  .map((p) => ({
-    id: p.id,
-    title: p.title,
-    highlight: `${p.photos} תמונות בעריכה מלאה`,
-    subtitle: p.fit,
-    price: p.price,
-    hasRibbon: p.id === 'classic',
-    ribbonTitle: 'הכי משתלם',
-    period: p.duration,
-    description: p.extra,
-    callToAction: {
-      text: `לבדיקת תאריך — ${p.title}`,
-      href: feminineWhatsApp(`היי יוליה, אשמח לפרטים ולבדיקת תאריך לצילומי נשיות — ${p.title}.`),
-      target: '_blank',
-    },
-  }));
+function offers(copy: typeof he, whatsapp: (message: string) => string) {
+  const { packages, cards } = buildPackages(session, copy, whatsapp);
+  return {
+    packages: packages.map((pkg, i) => ({
+      ...pkg,
+      shortFit: copy.packages[session.packages[i].id].shortFit,
+      // Preserve the published minimum wording, also used by the CRM.
+      photos: copy.labels.minimum.replace('{0}', pkg.photos),
+      range: pkg.photos,
+    })),
+    // Existing package enquiries are attributed to the content placement.
+    cards: cards.map((card) => ({
+      ...card,
+      callToAction: { ...card.callToAction, 'data-lead-source': 'content' },
+    })),
+  };
+}
+export const { packages: femininePackages, cards: femininePricingCards } = offers(he, feminineWhatsApp);
 export const feminineJourney: PhotoshootJourney = {
   label: 'עוד על צילומי נשיות',
   links: [
     { id: 'service', href: feminineLinks.service, label: 'איך נראה הסשן' },
-    { id: 'pricing', href: feminineLinks.pricing, label: 'מחירון וחבילות' },
+    { id: 'pricing', href: feminineLinks.pricing + '#packages', label: 'מחירון וחבילות' },
     { id: 'gallery', href: feminineLinks.gallery, label: 'גלריית צילומי נשיות' },
   ],
   contact: {
-    title: 'נתכנן רגע שהוא כולו שלך?',
+    title: 'איך בא לך לראות את עצמך?',
     description:
-      'כתבי לי איזה סגנון אהבת ואיפה תרצי להצטלם. נבחר יחד מקום, חבילה ותאריך. את לא צריכה לדעת להצטלם — בשביל זה אני כאן.',
-    action: { text: 'בואי נבדוק תאריך', href: feminineWhatsApp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
+      'אולי כבר דמיינת את התמונה. ואולי כל מה שאת יודעת זה שבא לך להרגיש יפה ולעשות משהו בשביל עצמך. אפשר להתחיל בדיוק משם.',
+    action: {
+      text: 'לכתוב ליוליה בוואטסאפ',
+      href: feminineWhatsApp(),
+      target: '_blank',
+      icon: 'tabler:brand-whatsapp',
+    },
     phone: { href: 'tel:+972525836940', label: 'מעדיפה לדבר? 052-5836940' },
   },
 };
@@ -115,65 +88,22 @@ export function getFeminine(locale: Locale) {
       cards: femininePricingCards,
       facts: feminineFacts,
     };
-  const whatsapp = (message = 'Здравствуйте, Юлия! Хочу узнать о женской и будуарной съёмке и свободных датах.') =>
-    `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
-  const copy = [
-    {
-      title: 'Знакомство',
-      duration: '45 минут',
-      fit: 'Небольшая коллекция памятных кадров в спокойном темпе',
-      extra: '',
-    },
-    {
-      title: 'Классический',
-      duration: 'Полтора часа',
-      fit: 'Время привыкнуть к камере и получить более разнообразные кадры',
-      extra: '',
-    },
-    {
-      title: 'Премиальный',
-      duration: 'Около двух часов',
-      fit: 'Больше времени для самовыражения и смены образа',
-      extra: 'До двух образов и перерывы по необходимости',
-    },
-  ];
-  const packages = femininePackages.map((p, index) => ({
-    ...p,
-    ...copy[index],
-    photos: `не менее ${femininePackageFacts[index].photosFrom}–${femininePackageFacts[index].photosTo}`,
-  }));
-  const cards: Price[] = [...packages]
-    .sort((a, b) => b.price - a.price)
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      highlight: `${p.photos} фотографий в полной обработке`,
-      subtitle: p.fit,
-      price: p.price,
-      hasRibbon: p.id === 'classic',
-      ribbonTitle: 'Выгодно',
-      period: p.duration,
-      description: p.extra,
-      callToAction: {
-        text: `Узнать даты — ${p.title}`,
-        href: whatsapp(
-          `Здравствуйте, Юлия! Интересует женская и будуарная съёмка, пакет «${p.title}». Какие даты свободны?`
-        ),
-        target: '_blank',
-      },
-    }));
+  const whatsapp = (
+    message = 'Здравствуйте, Юлия! Хочу устроить себе женскую фотосессию. Можем обсудить, какой она будет?'
+  ) => feminineWhatsApp(message);
+  const { packages, cards } = offers(ru, whatsapp);
   const journey: PhotoshootJourney = {
     label: 'Подробнее о женской и будуарной съёмке',
     links: [
       { id: 'service', href: '/ru' + feminineLinks.service, label: 'Как проходит съёмка' },
-      { id: 'pricing', href: '/ru' + feminineLinks.pricing, label: 'Цены и пакеты' },
+      { id: 'pricing', href: '/ru' + feminineLinks.pricing + '#packages', label: 'Цены и пакеты' },
       { id: 'gallery', href: '/ru' + feminineLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Запланируем время только для вас?',
+      title: 'Какой вы хотите увидеть себя на фотографиях?',
       description:
-        'Напишите, какой стиль вам понравился и где хотелось бы сниматься. Вместе выберем место, пакет и дату. Уметь позировать не нужно — я помогу.',
-      action: { text: 'Давайте выберем дату', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
+        'Может, вы уже представляете этот портрет. А может, пока просто хочется почувствовать себя красивой и сделать что-то для себя. Давайте поговорим.',
+      action: { text: 'Написать Юлии в WhatsApp', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
       phone: { href: feminineJourney.contact.phone.href, label: 'Удобнее позвонить? 052-5836940' },
     },
   };

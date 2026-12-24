@@ -1,19 +1,34 @@
 ---
+import { session } from '~/lib/sessions/feminine';
+import socialPreview from '~/assets/feminine_gallery/feminine_pricing.jpg';
+import { enquiryPhotos, presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { feminineMessages } from '~/i18n/feminine';
-import { getFeminine } from '~/lib/feminine';
-import { getFeminineGallery } from '~/lib/feminine-gallery';
-const locale = localeFromPath(Astro.url.pathname);
-const t = feminineMessages('gallery', locale);
-const link = (path: string) => translatedPath(path, locale) ?? path;
-const { packages: femininePackages, journey: feminineJourney } = getFeminine(locale);
-const { images: feminineGalleryImages } = getFeminineGallery(locale);
+import { feminineLinks, getFeminine } from '~/lib/feminine';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
 import Button from '~/components/ui/Button.astro';
-import preview from '~/assets/feminine_gallery/feminine_pricing.jpg';
+import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
+import { getFeminineGallery, selectFemininePhotos } from '~/lib/feminine-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
+const service = feminineMessages('service', locale);
+const t = feminineMessages('gallery', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const { packages: femininePackages, journey, whatsapp } = getFeminine(locale);
+const pricing = link(feminineLinks.pricing + '#packages');
+const priceLabel = t('pricingLink', femininePackages[0].price);
+// IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
+const photos = getFeminineGallery(locale).images;
+const sequence = selectFemininePhotos(photos, [4, 15, 14, 6, 1, 10, 13, 5, 3, 11, 2, 8, 12, 7, 9, 16]);
+if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
+  throw new Error('Incomplete feminine gallery sequence');
+const feminineGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
+
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -22,53 +37,72 @@ const metadata = {
     images: [
       {
         url: '~/assets/feminine_gallery/feminine_pricing.jpg',
-        width: preview.width,
-        height: preview.height,
+        width: socialPreview.width,
+        height: socialPreview.height,
         alt: t('previewAlt'),
       },
     ],
   },
 };
 const breadcrumbs = [
-  { url: link('/services/feminine-photography'), name: t('serviceLabel') },
-  { url: link('/gallery/feminine'), name: t('pageLabel') },
+  { url: link(feminineLinks.service), name: t('serviceLabel') },
+  { url: link(feminineLinks.gallery), name: t('pageLabel') },
 ];
+const galleryJourney = {
+  ...journey,
+  contact: {
+    ...journey.contact,
+    title: t('contactTitle'),
+    description: t('contactBody'),
+    action: { ...journey.contact.action, text: t('contactAction'), href: whatsapp(t('whatsappMessage')) },
+  },
+};
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
-  <section class="gallery-heading"><h1 class="mb-5 text-4xl font-bold md:text-5xl">{t('title')}</h1></section>
-  <section class="mx-auto max-w-6xl px-4 py-8" aria-label={t('galleryLabel')}>
-    <p class="mb-5 text-center text-sm">{t('galleryHint')}</p>
-    <Gallery eager images={feminineGalleryImages} />
+  <section class="feminine-gallery mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
+    <div class="mb-5 text-center">
+      {extras.photographer && <p class="mb-2 text-sm font-medium">{service('byline')}</p>}
+      <h1 class="text-balance text-3xl font-medium md:text-5xl">{t('title')}</h1>
+      <nav aria-label={journey.label} class="mt-3 flex flex-wrap justify-center gap-x-6 font-medium">
+        <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
+        <a class="py-2 underline underline-offset-4" href={link(feminineLinks.service + '#guidance')}
+          >{t('serviceLink')}</a
+        >
+      </nav>
+      <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
+    </div>
+    <Gallery eager layout="story" images={feminineGalleryImages} breakAfter={session.gallery.invitationAfter}>
+      <GalleryInvitation
+        slot="interlude"
+        title={t('invitationTitle')}
+        body={t('invitationBody')}
+        pricing={pricing}
+        pricingLabel={priceLabel}
+        whatsapp={whatsapp(t('invitationMessage'))}
+        messageLabel={t('invitationAction')}
+        source={session.id + '-gallery-mid'}
+      />
+    </Gallery>
+    <div class="mt-6 text-center"><Button variant="primary" href={pricing}>{priceLabel}</Button></div>
+    {extras.photographer && <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />}
   </section>
-  <section class="mx-auto max-w-4xl px-4 pt-12 pb-6 text-center">
-    <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-
-    <p class="mb-5 text-xl leading-relaxed">{t('introduction')}</p>
-    <Button href={link('/pricing/feminine')}>{t('pricesPrefix')}{femininePackages[0].price} {t('currency')}</Button>
-  </section>
-
   <Breadcrumbs
     items={[
       { label: t('homeLabel'), href: link('/') },
-      { label: t('serviceBreadcrumb'), href: link('/services/feminine-photography') },
+      { label: t('serviceBreadcrumb'), href: link(feminineLinks.service) },
       { label: t('pageBreadcrumb') },
     ]}
   />
-  <Journey journey={feminineJourney} current="gallery" />
 
-  <Journey journey={feminineJourney} current="gallery" cta />
+  <Journey journey={galleryJourney} current="gallery" cta />
 </Layout>
 
 <style>
-  .gallery-heading {
-    padding: 2rem 1.5rem 0.5rem;
-    text-align: center;
-    max-width: 1000px;
-    margin: auto;
-  }
-  .gallery-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.2;
+  @media (min-width: 768px) {
+    .feminine-gallery :global(.story > a) {
+      flex-basis: calc(var(--ratio) * 21%);
+      min-width: 0;
+    }
   }
 </style>
