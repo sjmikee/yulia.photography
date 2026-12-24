@@ -7,9 +7,10 @@ import HeroText from '~/components/widgets/HeroText.astro';
 interface Props extends ComponentProps<typeof HeroText> {
   photo: { image: ImageMetadata; alt: string };
   focus?: string;
+  responsive?: { widths: number[]; sizes: string };
   portrait?: boolean;
 }
-const { photo, portrait, focus = 'center', ...intro } = Astro.props;
+const { photo, portrait, focus = 'center', responsive, ...intro } = Astro.props;
 ---
 
 <div class="pricing-hero">
@@ -17,10 +18,11 @@ const { photo, portrait, focus = 'center', ...intro } = Astro.props;
     class:list={{ portrait }}
     src={photo.image}
     alt={photo.alt}
-    widths={[360, 540, 720, 900, 1080]}
-    sizes={portrait
-      ? '(min-width: 768px) 342px, 214px'
-      : '(min-width: 1152px) 486px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)'}
+    widths={responsive?.widths ?? [360, 540, 720, 900, 1080]}
+    sizes={responsive?.sizes ??
+      (portrait
+        ? '(min-width: 768px) 342px, 214px'
+        : '(min-width: 1152px) 486px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)')}
     loading="eager"
     fetchpriority="high"
     style={{ objectPosition: focus }}

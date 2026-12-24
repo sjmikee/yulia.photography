@@ -1,85 +1,58 @@
-import type { Locale } from '~/i18n/routes';
-import type { Price } from '~/types';
-import type { PhotoshootPackage, PhotoshootJourney, PhotoshootService } from './photoshoots';
-import { PRICES } from './pricing';
+import he from '../i18n/pregnancy/packages.he.json';
+import ru from '../i18n/pregnancy/packages.ru.json';
+import { translatedRoutes, type Locale } from '../i18n/routes';
+import { buildPackages } from './session-packages';
+import { session } from './sessions/pregnancy';
+import type { PhotoshootJourney, PhotoshootService } from './photoshoots';
 
 export const pregnancyLinks = {
-  service: '/services/pregnancy-photography',
-  pricing: '/pricing/pregnancy',
-  gallery: '/gallery/pregnancy',
+  service: translatedRoutes.pregnancyService,
+  pricing: translatedRoutes.pregnancyPricing,
+  gallery: translatedRoutes.pregnancyGallery,
 };
-export const pregnancyWhatsApp = (message = 'היי יוליה, אשמח לשמוע על צילומי הריון ולבדוק תאריך פנוי.') =>
-  `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
 
-// Shared quantities are independent of the language used to describe a package.
-export const pregnancyPackageFacts = [
-  { minutes: 45, photosFrom: 30, photosTo: 40 },
-  { minutes: 90, photosFrom: 40, photosTo: 50 },
-  { minutes: 120, photosFrom: 50, photosTo: 70 },
-] as const;
+export const pregnancyWhatsApp = (
+  message = 'היי יוליה, אני מתעניינת בצילומי הריון. אפשר לדבר על הסגנון ועל תאריך שמתאים לי?'
+) => `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
 
-// Existing published package details; prices remain in the site's central price list.
-export const pregnancyPackages: PhotoshootPackage[] = [
-  {
-    id: 'basic',
-    title: 'חבילת היכרות',
-    price: PRICES['הריון'][1],
-    duration: '45 דקות',
-    photos: `לפחות ${pregnancyPackageFacts[0].photosFrom}-${pregnancyPackageFacts[0].photosTo}`,
-    fit: 'מזכרת ממוקדת, בקצב נעים',
-    extra: '',
-  },
-  {
-    id: 'classic',
-    title: 'החבילה הקלאסית',
-    price: PRICES['הריון'][2],
-    duration: 'שעה וחצי',
-    photos: `לפחות ${pregnancyPackageFacts[1].photosFrom}-${pregnancyPackageFacts[1].photosTo}`,
-    fit: 'זמן להתרגל למצלמה ולגוון בתמונות',
-    extra: '',
-  },
-  {
-    id: 'premium',
-    title: 'חבילת פרימיום',
-    price: PRICES['הריון'][3],
-    duration: 'כשעתיים',
-    photos: `לפחות ${pregnancyPackageFacts[2].photosFrom}-${pregnancyPackageFacts[2].photosTo}`,
-    fit: 'יותר זמן לביטוי אישי ולשינוי הלבוש',
-    extra: 'עד שתי תלבושות והפסקות לפי הצורך',
-  },
-];
 export const pregnancyChildSupplement = 100;
+export const pregnancyPackageFacts = session.packages;
 
-export const pregnancyPricingCards: Price[] = [...pregnancyPackages]
-  .sort((a, b) => b.price - a.price)
-  .map((p) => ({
-    id: p.id,
-    title: p.title,
-    highlight: `${p.photos} תמונות בעריכה מלאה`,
-    subtitle: p.fit,
-    price: p.price,
-    hasRibbon: p.id === 'classic',
-    ribbonTitle: 'הכי משתלם',
-    period: p.duration,
-    description: p.extra,
-    callToAction: {
-      text: `לבדיקת תאריך - ${p.title}`,
-      href: pregnancyWhatsApp(`היי יוליה, אשמח לפרטים ולבדיקת תאריך לצילומי הריון — ${p.title}.`),
-      target: '_blank',
-    },
-  }));
+function offers(copy: typeof he, whatsapp: (message: string) => string) {
+  const { packages, cards } = buildPackages(session, copy, whatsapp);
+  return {
+    packages: packages.map((pkg, i) => ({
+      ...pkg,
+      shortFit: copy.packages[session.packages[i].id].shortFit,
+      // Preserve the published minimum wording, also used by the CRM.
+      photos: copy.labels.minimum.replace('{0}', pkg.photos),
+      range: pkg.photos,
+    })),
+    // Existing package enquiries are attributed to the content placement.
+    cards: cards.map((card) => ({
+      ...card,
+      callToAction: { ...card.callToAction, 'data-lead-source': 'content' },
+    })),
+  };
+}
+export const { packages: pregnancyPackages, cards: pregnancyPricingCards } = offers(he, pregnancyWhatsApp);
 export const pregnancyJourney: PhotoshootJourney = {
   label: 'עוד על צילומי הריון',
   links: [
     { id: 'service', href: pregnancyLinks.service, label: 'איך נראה הסשן' },
-    { id: 'pricing', href: pregnancyLinks.pricing, label: 'מחירון וחבילות' },
+    { id: 'pricing', href: pregnancyLinks.pricing + '#packages', label: 'מחירון וחבילות' },
     { id: 'gallery', href: pregnancyLinks.gallery, label: 'גלריית צילומי הריון' },
   ],
   contact: {
-    title: 'נתכנן רגע שהוא כולו שלך?',
+    title: 'איך היית רוצה להצטלם?',
     description:
-      'כתבי לי באיזה שבוע את, מי מצטרף ואיזה סגנון אהבת. נבחר יחד מקום, חבילה ותאריך. את לא צריכה לדעת להצטלם - בשביל זה אני כאן.',
-    action: { text: 'בואי נבדוק תאריך', href: pregnancyWhatsApp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
+      'ספרי לי באיזה שבוע את ומה יעזור לך להרגיש בנוח. גם אם את עדיין מתלבטת מה ללבוש או אם להגיע לבד, נחשוב על זה יחד.',
+    action: {
+      text: 'לכתוב ליוליה בוואטסאפ',
+      href: pregnancyWhatsApp(),
+      target: '_blank',
+      icon: 'tabler:brand-whatsapp',
+    },
     phone: { href: 'tel:+972525836940', label: 'מעדיפה לדבר? 052-5836940' },
   },
 };
@@ -106,63 +79,21 @@ export function getPregnancy(locale: Locale) {
       whatsapp: pregnancyWhatsApp,
       cards: pregnancyPricingCards,
     };
-  const whatsapp = (message = 'Здравствуйте, Юлия! Хочу узнать о съёмке беременности и свободных датах.') =>
-    `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
-  const copy = [
-    {
-      title: 'Знакомство',
-      duration: '45 минут',
-      fit: 'Небольшая коллекция памятных кадров в спокойном темпе',
-      extra: '',
-    },
-    {
-      title: 'Классический',
-      duration: 'Полтора часа',
-      fit: 'Время привыкнуть к камере и получить более разнообразные кадры',
-      extra: '',
-    },
-    {
-      title: 'Премиальный',
-      duration: 'Около двух часов',
-      fit: 'Больше времени для самовыражения и смены образа',
-      extra: 'До двух образов и перерывы по необходимости',
-    },
-  ];
-  const packages = pregnancyPackages.map((p, index) => ({
-    ...p,
-    ...copy[index],
-    photos: `не менее ${pregnancyPackageFacts[index].photosFrom}-${pregnancyPackageFacts[index].photosTo}`,
-  }));
-  const cards: Price[] = [...packages]
-    .sort((a, b) => b.price - a.price)
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      highlight: `${p.photos} фотографий в полной обработке`,
-      subtitle: p.fit,
-      price: p.price,
-      hasRibbon: p.id === 'classic',
-      ribbonTitle: 'Выгодно',
-      period: p.duration,
-      description: p.extra,
-      callToAction: {
-        text: `Узнать даты - ${p.title}`,
-        href: whatsapp(`Здравствуйте, Юлия! Интересует съёмка беременности, пакет «${p.title}». Какие даты свободны?`),
-        target: '_blank',
-      },
-    }));
+  const whatsapp = (message = 'Здравствуйте, Юлия! Хочу обсудить стиль и дату фотосессии беременности.') =>
+    pregnancyWhatsApp(message);
+  const { packages, cards } = offers(ru, whatsapp);
   const journey: PhotoshootJourney = {
     label: 'Подробнее о съёмке беременности',
     links: [
       { id: 'service', href: '/ru' + pregnancyLinks.service, label: 'Как проходит съёмка' },
-      { id: 'pricing', href: '/ru' + pregnancyLinks.pricing, label: 'Цены и пакеты' },
+      { id: 'pricing', href: '/ru' + pregnancyLinks.pricing + '#packages', label: 'Цены и пакеты' },
       { id: 'gallery', href: '/ru' + pregnancyLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Запланируем время только для вас?',
+      title: 'Какими вы представляете свои фотографии?',
       description:
-        'Напишите, какой у вас срок беременности, кто придёт на съёмку и какой стиль понравился. Вместе выберем место, пакет и дату. Уметь позировать не нужно - я помогу.',
-      action: { text: 'Давайте выберем дату', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
+        'Расскажите, какой у вас срок и что поможет вам чувствовать себя свободнее. Если пока не решили, что надеть и с кем прийти, давайте подумаем вместе.',
+      action: { text: 'Написать Юлии в WhatsApp', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
       phone: { href: pregnancyJourney.contact.phone.href, label: 'Удобнее позвонить? 052-5836940' },
     },
   };

@@ -1,19 +1,37 @@
 ---
+import { session } from '~/lib/sessions/pregnancy';
+import socialPreview from '~/assets/images/services/pregnancy-7.jpg';
+import { enquiryPhotos, presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { pregnancyMessages } from '~/i18n/pregnancy';
-import { getPregnancy } from '~/lib/pregnancy';
-const locale = localeFromPath(Astro.url.pathname);
-const t = pregnancyMessages('gallery', locale);
-const link = (path: string) => translatedPath(path, locale) ?? path;
-const { packages: pregnancyPackages, journey: pregnancyJourney } = getPregnancy(locale);
-const pregnancyGalleryImages = getPregnancyGalleryImages(locale);
+import { pregnancyLinks, getPregnancy } from '~/lib/pregnancy';
 import Layout from '~/layouts/PageLayout.astro';
-import { getPregnancyGalleryImages } from '~/lib/pregnancy-gallery';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Button from '~/components/ui/Button.astro';
-import preview from '~/assets/images/services/pregnancy-7.jpg';
+import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
+import { getPregnancyGalleryImages, selectPregnancyPhotos } from '~/lib/pregnancy-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
+const service = pregnancyMessages('service', locale);
+const t = pregnancyMessages('gallery', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const { packages: pregnancyPackages, journey, whatsapp } = getPregnancy(locale);
+const pricing = link(pregnancyLinks.pricing + '#packages');
+const priceLabel = t('pricingLink', pregnancyPackages[0].price);
+// IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
+const photos = getPregnancyGalleryImages(locale);
+const sequence = selectPregnancyPhotos(
+  photos,
+  [1, 4, 6, 16, 9, 3, 12, 22, 25, 19, 8, 7, 14, 11, 5, 10, 20, 23, 15, 21, 18, 13, 2, 26, 24, 17]
+);
+if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
+  throw new Error('Incomplete pregnancy gallery sequence');
+const pregnancyGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
+
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -22,64 +40,86 @@ const metadata = {
     images: [
       {
         url: '~/assets/images/services/pregnancy-7.jpg',
-        width: preview.width,
-        height: preview.height,
+        width: socialPreview.width,
+        height: socialPreview.height,
         alt: t('metaImageAlt'),
       },
     ],
   },
 };
 const breadcrumbs = [
-  { url: link('/services/pregnancy-photography'), name: t('serviceLabel') },
-  { url: link('/gallery/pregnancy'), name: t('pageLabel') },
+  { url: link(pregnancyLinks.service), name: t('serviceLabel') },
+  { url: link(pregnancyLinks.gallery), name: t('pageLabel') },
 ];
+const galleryJourney = {
+  ...journey,
+  contact: {
+    ...journey.contact,
+    title: t('contactTitle'),
+    description: t('contactBody'),
+    action: { ...journey.contact.action, text: t('contactAction'), href: whatsapp(t('whatsappMessage')) },
+  },
+};
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
-  <section class="gallery-heading"><h1 class="mb-5 text-4xl font-bold md:text-5xl">{t('title')}</h1></section>
-  <section class="mx-auto max-w-6xl px-4 py-8" aria-label={t('galleryLabel')}>
-    <p class="mb-5 text-center text-sm">{t('galleryHint')}</p>
-    <Gallery eager images={pregnancyGalleryImages} />
+  <section class="pregnancy-gallery mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
+    <div class="mb-5 text-center">
+      {extras.photographer && <p class="mb-2 text-sm font-medium">{service('byline')}</p>}
+      <h1 class="text-balance text-3xl font-medium md:text-5xl">{t('title')}</h1>
+      <nav aria-label={journey.label} class="mt-3 flex flex-wrap justify-center gap-x-6 font-medium">
+        <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
+        <a class="py-2 underline underline-offset-4" href={link(pregnancyLinks.service + '#guidance')}
+          >{t('serviceLink')}</a
+        >
+      </nav>
+      <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
+    </div>
+    <Gallery eager layout="story" images={pregnancyGalleryImages} breakAfter={session.gallery.invitationAfter}>
+      <GalleryInvitation
+        slot="interlude"
+        title={t('invitationTitle')}
+        body={t('invitationBody')}
+        pricing={pricing}
+        pricingLabel={priceLabel}
+        whatsapp={whatsapp(t('invitationMessage'))}
+        messageLabel={t('invitationAction')}
+        source={session.id + '-gallery-mid'}
+      />
+    </Gallery>
+    <div class="mt-6 text-center"><Button variant="primary" href={pricing}>{priceLabel}</Button></div>
+    <div class="mt-4 text-center">
+      <a class="underline underline-offset-4" href={link(pregnancyLinks.service + '#preparation')}
+        >{t('preparationLink')}</a
+      >
+    </div>
+    {extras.photographer && <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />}
   </section>
-  <section class="mx-auto max-w-4xl px-4 pt-12 pb-6 text-center">
-    <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-
-    <p class="mb-5 text-xl leading-relaxed">{t('introduction')}</p>
-    <p class="mb-6">{t('inspiration')}</p>
-    <Button href={link('/pricing/pregnancy')}>{t('packagesPrefix')}{pregnancyPackages[0].price} {t('currency')}</Button>
-  </section>
-
   <Breadcrumbs
     items={[
       { label: t('homeLabel'), href: link('/') },
-      { label: t('serviceBreadcrumb'), href: link('/services/pregnancy-photography') },
+      { label: t('serviceBreadcrumb'), href: link(pregnancyLinks.service) },
       { label: t('pageBreadcrumb') },
     ]}
   />
-  <Journey journey={pregnancyJourney} current="gallery" />
 
-  <section class="mx-auto max-w-3xl space-y-4 px-4 py-10">
-    <h2 class="text-2xl font-bold">{t('closingTitle')}</h2>
-    <p>{t('closingBody')}</p>
-    <p>
-      {t('participationBody')}
-      <a href={link('/services/pregnancy-photography#preparation')} class="font-semibold underline"
-        >{t('preparationLink')}</a
-      >.
-    </p>
-  </section>
-  <Journey journey={pregnancyJourney} current="gallery" cta />
+  <Journey journey={galleryJourney} current="gallery" cta />
 </Layout>
 
 <style>
-  .gallery-heading {
-    padding: 2rem 1.5rem 0.5rem;
-    text-align: center;
-    max-width: 1000px;
-    margin: auto;
+  @media (min-width: 768px) {
+    .pregnancy-gallery :global(.story > a) {
+      flex-basis: calc(var(--ratio) * 21%);
+      min-width: 0;
+    }
+    .pregnancy-gallery :global(.story > a:last-child) {
+      flex-basis: 100%;
+    }
   }
-  .gallery-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.2;
+  @media (max-width: 767px) {
+    .pregnancy-gallery :global(.story > a > img) {
+      height: 100%;
+      object-fit: cover;
+    }
   }
 </style>
