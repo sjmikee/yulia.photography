@@ -8,7 +8,7 @@ import { session } from '~/lib/sessions/feminine';
 export function presentation(locale: Locale) {
   const t = feminineMessages('service', locale);
   return {
-    photographer: session.photographer && { byline: t('byline'), introduction: t('introduction') },
+    photographer: session.photographer && { byline: t('aboutLink'), introduction: t('introduction') },
   };
 }
 
@@ -27,7 +27,7 @@ export function enquiryPhotos(
           gallery: new URL(translatedPath(feminineLinks.gallery, locale)!, site ?? 'https://yulia.photography'),
           label: t('photoAction'),
           source: session.id + '-' + source + '-photo',
-          message: (id) => t('photoMessage', id),
+          message: () => t('photoMessage'),
           whatsapp,
         }
       : undefined

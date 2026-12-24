@@ -89,20 +89,20 @@ const breadcrumbs = [
         class="order-first w-full rounded-2xl aspect-[3/2] object-cover object-[50%_5%] md:object-[50%_25%] md:order-none md:aspect-[4/5]"
       />
     </section>
-    <div class="mx-auto max-w-4xl px-5">
+    <div id="guidance" class="mx-auto max-w-4xl scroll-mt-28 px-5">
       {extras.photographer && <Photographer {...extras.photographer} />}
     </div>
-    <div id="guidance" class="mx-auto max-w-3xl scroll-mt-28 px-5 py-5">
+    <div class="mx-auto max-w-3xl px-5 pt-3">
       <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('guidanceTitle')}</h2>
       <p class="mt-3 leading-relaxed">{t('guidanceBody')}</p>
       <p class="mt-3 leading-relaxed">{t('sensualBody')}</p>
     </div>
-    <ClientReview reviewer={session.reviewer} />
     <section class="mx-auto max-w-5xl !py-7 px-5 text-center">
       <h2 class="mb-5 text-balance text-2xl font-medium md:text-3xl">{t('galleryTitle')}</h2>
       <Gallery layout="story" images={showcase} />
       <a class="mt-3 inline-block py-2 font-medium underline underline-offset-4" href={gallery}>{t('galleryAction')}</a>
     </section>
+    <ClientReview reviewer={session.reviewer} />
     <ImageSection image={location.image} alt={location.alt} imageFirst={false}>
       <h2 id="preparation" class="scroll-mt-28 text-balance text-2xl font-medium md:text-3xl">{t('clothingTitle')}</h2>
       <p>{t('clothingBody')}</p>

@@ -16,6 +16,7 @@ import { getFeminineGallery, selectFemininePhotos } from '~/lib/feminine-gallery
 
 const locale = localeFromPath(Astro.url.pathname);
 const extras = presentation(locale);
+const service = feminineMessages('service', locale);
 const t = feminineMessages('gallery', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const { packages: femininePackages, journey, whatsapp } = getFeminine(locale);
@@ -23,7 +24,7 @@ const pricing = link(feminineLinks.pricing + '#packages');
 const priceLabel = t('pricingLink', femininePackages[0].price);
 // IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
 const photos = getFeminineGallery(locale).images;
-const sequence = selectFemininePhotos(photos, [4, 1, 6, 8, 5, 2, 9, 3, 13, 12, 11, 10, 7, 14, 15, 16]);
+const sequence = selectFemininePhotos(photos, [4, 15, 14, 6, 1, 10, 13, 5, 3, 11, 2, 8, 12, 7, 9, 16]);
 if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
   throw new Error('Incomplete feminine gallery sequence');
 const feminineGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
@@ -61,7 +62,7 @@ const galleryJourney = {
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <section class="feminine-gallery mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
     <div class="mb-5 text-center">
-      {extras.photographer && <p class="mb-2 text-sm font-medium">{extras.photographer.byline}</p>}
+      {extras.photographer && <p class="mb-2 text-sm font-medium">{service('byline')}</p>}
       <h1 class="text-balance text-3xl font-medium md:text-5xl">{t('title')}</h1>
       <nav aria-label={journey.label} class="mt-3 flex flex-wrap justify-center gap-x-6 font-medium">
         <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
