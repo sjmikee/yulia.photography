@@ -13,6 +13,7 @@ interface Props {
 const { reviewer, id = 'reviews', enquiry } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname);
 const review = clientReviews[reviewer];
+const author = locale === 'ru' && 'ruName' in review ? review.ruName : review.name;
 const translation = locale === 'he' ? 'תרגום מרוסית' : 'перевод с иврита';
 const ratingLabel = locale === 'he' ? `${review.rating} מתוך 5 כוכבים` : `${review.rating} из 5 звёзд`;
 ---
@@ -29,7 +30,7 @@ const ratingLabel = locale === 'he' ? `${review.rating} מתוך 5 כוכבים`
   </div>
   <blockquote class="review-quote"><p>{review[locale]}</p></blockquote>
   <figcaption class="review-author">
-    <bdi class="font-semibold text-heading">{review.name}</bdi>
+    <bdi class="font-semibold text-heading">{author}</bdi>
     <span>{sessionLabels[review.session][locale]}</span>
     {locale !== review.original && <small>{translation}</small>}
   </figcaption>

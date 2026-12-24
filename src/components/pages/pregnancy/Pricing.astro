@@ -1,9 +1,26 @@
 ---
+import { session } from '~/lib/sessions/pregnancy';
+import socialPreview from '~/assets/images/pricing/pregnancy_pricing.jpg';
+import { presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
+import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { pregnancyMessages } from '~/i18n/pregnancy';
-import { getPregnancy, pregnancyChildSupplement } from '~/lib/pregnancy';
+import { pregnancyLinks, getPregnancy, pregnancyChildSupplement } from '~/lib/pregnancy';
+import PackageComparison from '~/components/photoshoots/PackageComparison.astro';
+import Layout from '~/layouts/PageLayout.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
+import Journey from '~/components/photoshoots/Journey.astro';
+import PricingCards from '~/components/ui/PricingCards.astro';
+import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
+import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
+import FAQs from '~/components/widgets/FAQs.astro';
+import { getPregnancyGalleryImages, selectPregnancyPhotos } from '~/lib/pregnancy-gallery';
+
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const t = pregnancyMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -13,237 +30,155 @@ const {
   whatsapp: pregnancyWhatsApp,
   cards: pregnancyPricingCards,
 } = getPregnancy(locale);
-import Layout from '~/layouts/PageLayout.astro';
-import PricingHero from '~/components/photoshoots/PricingHero.astro';
-import PricingCards from '~/components/ui/PricingCards.astro';
-import Journey from '~/components/photoshoots/Journey.astro';
-import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
-import preview from '~/assets/images/pricing/pregnancy_pricing.jpg';
-import FAQs from '~/components/widgets/FAQs.astro';
-import Steps from '~/components/widgets/Steps.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-
-import { getPregnancyGalleryImages, pregnancyGallerySelection } from '~/lib/pregnancy-gallery';
-const gallery = getPregnancyGalleryImages(locale);
-const packagePhotos = ['Zehava&Idan-58.jpg', 'rotem&bar-50.jpg', 'Inbal-18.jpg'].map((filename) => {
-  const photo = gallery[pregnancyGallerySelection.indexOf(filename)];
-  if (!photo) throw new Error(`Missing pregnancy package photograph: ${filename}`);
-  return photo;
-});
-const stepsPhoto = gallery[pregnancyGallerySelection.indexOf('Inbal-17.jpg')];
-if (!stepsPhoto) throw new Error('Missing pregnancy steps photograph');
-const stepsImage = {
-  src: '~/assets/pregnancy_gallery/Inbal-17.jpg',
-  alt: stepsPhoto.alt,
-  objectPosition: '85% center',
-};
-const cover = gallery[pregnancyGallerySelection.indexOf('rotem&bar-3.jpg')];
-if (!cover) throw new Error('Missing pregnancy pricing photograph');
-
+const [cover, ...showcase] = selectPregnancyPhotos(getPregnancyGalleryImages(locale), session.photos.pricing);
+const comparison = pregnancyPackages
+  .map((pkg, i) => ({
+    ...pkg,
+    fit: pkg.shortFit,
+    summary: t('summary', session.packages[i].minutes, `\u2066${pkg.range}\u2069`),
+    ribbon: pregnancyPricingCards.find((card) => card.id === pkg.id && card.hasRibbon)?.ribbonTitle,
+  }))
+  .reverse();
 const metadata = {
   title: t('metaTitle', pregnancyPackages[0].price),
-  description: t('metaDescription', pregnancyPackages[0].price, pregnancyPackages[1].price, pregnancyPackages[2].price),
+  description: t('metaDescription', ...pregnancyPackages.map((p) => p.price)),
   ignoreTitleTemplate: true,
   openGraph: {
     images: [
       {
         url: '~/assets/images/pricing/pregnancy_pricing.jpg',
-        width: preview.width,
-        height: preview.height,
+        width: socialPreview.width,
+        height: socialPreview.height,
         alt: t('metaImageAlt'),
       },
     ],
   },
 };
-
 const breadcrumbs = [
   { url: link('/pricing'), name: t('pricesLabel') },
-  { url: link('/pricing/pregnancy'), name: t('pageLabel') },
+  { url: link(pregnancyLinks.pricing), name: t('pageLabel') },
 ];
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={pregnancyService} />
-
-  <PricingHero
-    photo={cover}
-    tagline={t('byline')}
-    title={t('heroTitle')}
-    subtitle={t('heroSubtitle', pregnancyPackages[0].price)}
-    content={t('heroDescription')}
-    callToAction={{ text: t('compareAction'), href: '#packages' }}
-    callToAction2={{ text: t('dateAction'), href: pregnancyWhatsApp(), target: '_blank' }}
-  />
-  <Breadcrumbs
-    items={[
-      { label: t('homeLabel'), href: link('/') },
-      { label: t('pricesBreadcrumb'), href: link('/pricing') },
-      { label: t('pageBreadcrumb') },
-    ]}
-  />
-  <Journey journey={pregnancyJourney} current="pricing" />
-  <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 py-12">
-    <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
-    <p class="mb-4 text-center text-sm">{t('durationNote')}</p>
-
-    <PricingCards
-      photos={packagePhotos}
-      focus={['60% 50%', '50% 32%', '50% 45%']}
-      fees={t('extrasBody', pregnancyChildSupplement)}
-      prices={pregnancyPricingCards}
-    />
-  </section>
-  <ClientReview reviewer="zehava" />
-
-  <section class="mx-auto max-w-4xl px-4 py-8 text-start">
-    <h2 class="mb-4 text-2xl font-bold">{t('overviewTitle')}</h2>
-    <p class="mb-4">
-      <strong
-        >{t('rangePrefix')}
-        {pregnancyPackages[0].price}
-        {t('rangeSeparator')}{pregnancyPackages[2].price}
-        {t('currencySentence')}</strong
+  <LeadTracking service="pregnancy">
+    <div class="pregnancy-intro">
+      <PricingHero
+        photo={cover}
+        responsive={{
+          widths: [360, 540, 720, 900, 1080, 1500],
+          sizes: '(min-width: 1152px) 729px, (min-width: 768px) 63vw, calc(100vw - 2.5rem)',
+        }}
+        focus="63% 50%"
+        tagline={t('byline')}
+        title={t('heroTitle')}
+        subtitle={t('heroSubtitle', pregnancyPackages[0].price)}
+        callToAction={{ text: t('compareAction'), href: '#packages', class: '!px-2 max-[420px]:!text-sm' }}
+        callToAction2={{
+          text: t('dateAction'),
+          class: '!px-2 max-[420px]:!text-sm',
+          href: pregnancyWhatsApp(t('helpMessage')),
+          target: '_blank',
+        }}
       >
-      {t('packageComparisonPrefix')}
-      {pregnancyPackages[0].photos}
-      {t('photosPricePrefix')}{pregnancyPackages[0].price}
-      {t('basicPriceSuffix')}
-      {pregnancyPackages[1].photos}
-      {t('classicPhotosPricePrefix')}{pregnancyPackages[1].price}
-      {t('classicPriceSuffix')}
-      {pregnancyPackages[2].photos}
-      {t('premiumPhotosPricePrefix')}{pregnancyPackages[2].price}
-      {t('premiumPriceSuffix')}
-    </p>
-    <p class="mb-4">{t('extrasBody', pregnancyChildSupplement)}</p>
+        <ReviewJumpLink slot="afterSubtitle" reviewer={session.reviewer} />
+        <a
+          slot="afterActions"
+          class="mt-2 inline-block py-1 font-medium underline underline-offset-4"
+          href={link(pregnancyLinks.gallery)}>{t('galleryShortcut')}</a
+        >
+      </PricingHero>
+    </div>
+    <div class="px-5">
+      {
+        extras.photographer && (
+          <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />
+        )
+      }
+    </div>
+    <Breadcrumbs
+      items={[
+        { label: t('homeLabel'), href: link('/') },
+        { label: t('pricesBreadcrumb'), href: link('/pricing') },
+        { label: t('pageBreadcrumb') },
+      ]}
+    />
+    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 !pt-5 pb-12">
+      <h2 class="mb-4 text-center text-balance text-2xl font-medium md:text-3xl">{t('packagesTitle')}</h2>
 
-    <p class="mb-4">{t('choiceBody')}</p>
-    <p>
-      {t('galleryLinkPrefix')}
-      <a href={link('/gallery/pregnancy')} class="font-semibold underline">{t('galleryLink')}</a>
-      {t('serviceLinkPrefix')}
-      <a href={link('/services/pregnancy-photography')} class="font-semibold underline">{t('serviceLink')}</a>.
-    </p>
-  </section>
-
-  <section class="mx-auto max-w-4xl space-y-5 px-4 py-8 text-start">
-    <h2 class="text-2xl font-bold">{t('selectionTitle')}</h2>
-    <p>
-      <strong>{t('basicHeading')}</strong>
-      {pregnancyPackages[0].photos}
-      {t('basicDescription')}
-      <strong>{t('classicHeading')}</strong>
-      {pregnancyPackages[1].photos}
-      {t('classicDescription')}
-      <strong>{t('premiumHeading')}</strong>
-      {pregnancyPackages[2].photos}
-      {t('premiumDescription')}
-    </p>
-    <h2 class="text-2xl font-bold">{t('inclusionsTitle')}</h2>
-    <p>{t('inclusionsBody', pregnancyChildSupplement)}</p>
-    <p>{t('examplePrefix')} {pregnancyPackages[0].price + pregnancyChildSupplement} {t('exampleSuffix')}</p>
-    <h2 class="text-2xl font-bold">{t('locationsTitle')}</h2>
-    <p>{t('locationsBody')}</p>
-    <p>{t('participationBody')}</p>
-  </section>
-
-  <!-- Steps Widget ****************** -->
-
-  <Steps
-    title={t('stepsTitle')}
-    tagline={t('stepsTagline')}
-    isReversed={locale === 'he'}
-    items={[
-      {
-        title: t('stepIntroduction'),
-        icon: 'tabler:number-1',
-      },
-      {
-        title: t('stepBooking'),
-        icon: 'tabler:number-2',
-      },
-      {
-        title: t('stepDeposit'),
-        icon: 'tabler:number-3',
-      },
-      {
-        title: t('stepShoot'),
-        icon: 'tabler:number-4',
-      },
-      {
-        title: t('stepEditing'),
-        icon: 'tabler:number-5',
-      },
-      {
-        title: t('stepDelivery'),
-        icon: 'tabler:number-6',
-      },
-      {
-        title: t('stepEnjoy'),
-        icon: 'tabler:number-7',
-      },
-      {
-        title: t('stepRecommend'),
-        icon: 'tabler:number-8',
-      },
-    ]}
-    image={stepsImage}
-  />
-
-  <!-- FAQs Widget ******************* -->
-
-  <FAQs
-    title={t('faqTitle')}
-    subtitle={t('faqSubtitle')}
-    columns={1}
-    items={[
-      {
-        title: t('basicQuestion'),
-        description: t(
-          'basicAnswer',
-          pregnancyPackages[0].price,
-          pregnancyPackages[0].photos,
-          pregnancyPackages[0].duration
-        ),
-      },
-      {
-        title: t('deliveryQuestion'),
-        description: t('deliveryAnswer'),
-      },
-      {
-        title: t('timingQuestion'),
-        description: t('timingAnswer'),
-      },
-      {
-        title: t('locationQuestion'),
-        description: t('locationAnswer'),
-      },
-      {
-        title: t('outfitQuestion'),
-        description: t('outfitAnswer'),
-      },
-      {
-        title: t('weatherQuestion'),
-        description: t('weatherAnswer'),
-      },
-      {
-        title: t('bookingQuestion'),
-        description: t('bookingAnswer'),
-      },
-      {
-        title: t('depositQuestion'),
-        description: t('depositAnswer'),
-      },
-    ]}
-  />
-  <section class="mx-auto max-w-3xl px-4 pb-8 text-start">
-    <p>
-      {t('closingBody')}
-      <a href={link('/services/pregnancy-photography')} class="font-semibold underline"> {t('serviceAction')} </a>
-    </p>
-  </section>
-
-  <!-- CallToAction Widget *********** -->
-
-  <Journey journey={pregnancyJourney} current="pricing" cta />
+      {session.packageComparison && <PackageComparison label={t('comparisonLabel')} rows={comparison} />}
+      <PricingCards
+        currency="₪"
+        photos={showcase}
+        focus={['50% 26%', '55% 50%', '50% 50%']}
+        prices={pregnancyPricingCards}
+        inclusions={t('inclusionsBody')}
+        fees={t('fees', pregnancyChildSupplement)}
+      >
+        <p slot="targetNote" class="text-sm">{t('fees', pregnancyChildSupplement)}</p>
+      </PricingCards>
+    </section>
+    <section class="mx-auto max-w-3xl space-y-3 px-4 !py-5 text-center">
+      <h2 class="text-balance text-2xl font-medium">{t('selectionTitle')}</h2>
+      <p class="text-pretty">{t('choiceBody')}</p>
+      <a
+        class="inline-block py-2 font-medium underline underline-offset-4"
+        href={link(pregnancyLinks.service + '#preparation')}>{t('serviceLink')}</a
+      >
+    </section>
+    <ClientReview
+      reviewer={session.reviewer}
+      enquiry={{ href: pregnancyWhatsApp(t('postReviewMessage')), label: t('postReviewAction') }}
+    />
+    <section id="booking" class="mx-auto max-w-4xl scroll-mt-28 space-y-4 px-4 !py-8">
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('bookingTitle')}</h2>
+      <p>{t('planningBody')}{' '}<strong>{t('depositBody')}</strong></p>
+      <p>{t('changesBody')}</p>
+    </section>
+    <FAQs
+      title={t('faqTitle')}
+      columns={2}
+      items={[
+        {
+          title: t('basicQuestion'),
+          description: t(
+            'basicAnswer',
+            pregnancyPackages[0].price,
+            pregnancyPackages[0].photos,
+            pregnancyPackages[0].duration
+          ),
+        },
+        {
+          title: t('familyQuestion'),
+          description: t(
+            'familyAnswer',
+            pregnancyChildSupplement,
+            pregnancyPackages[0].price + pregnancyChildSupplement
+          ),
+        },
+        { title: t('timingQuestion'), description: t('timingAnswer') },
+        { title: t('outfitQuestion'), description: t('outfitAnswer') },
+        { title: t('locationQuestion'), description: t('locationAnswer') },
+        { title: t('deliveryQuestion'), description: t('deliveryAnswer') },
+      ]}
+    />
+    <Journey journey={pregnancyJourney} current="pricing" cta />
+  </LeadTracking>
 </Layout>
+
+<style>
+  @media (max-width: 360px) {
+    .pregnancy-intro :global(.page-introduction h1) {
+      font-size: 1.5rem;
+    }
+    .pregnancy-intro :global(.intro-description) {
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+    .pregnancy-intro :global(.intro-actions) {
+      margin-top: 0.75rem;
+    }
+  }
+</style>
