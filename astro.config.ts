@@ -98,6 +98,7 @@ export default defineConfig({
 
   markdown: {
     processor: unified({
+      smartypants: false,
       remarkPlugins: [readingTimeRemarkPlugin],
       rehypePlugins: [responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
     }),

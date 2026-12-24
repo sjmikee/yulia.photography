@@ -27,7 +27,7 @@ const metadata = {
   description: isRussian
     ? `Статьи по теме «${tag.title}»: идеи и советы фотографа Юлии Коренской для вашей следующей фотосессии.`
     : `מאמרים בנושא ${tag.title}: רעיונות וטיפים של הצלמת יוליה קורנסקי לקראת סשן הצילום הבא שלכם.`,
-  title: `${isRussian ? 'Статьи по теме' : 'פוסטים לפי תג'}: ${tag.title}${currentPage > 1 ? ` — ${isRussian ? 'Страница' : 'עמוד'} ${currentPage}` : ''}`,
+  title: `${isRussian ? 'Статьи по теме' : 'פוסטים לפי תג'}: ${tag.title}${currentPage > 1 ? ` - ${isRussian ? 'Страница' : 'עמוד'} ${currentPage}` : ''}`,
   robots: {
     index: blogTagRobots?.index,
     follow: blogTagRobots?.follow,
@@ -43,7 +43,7 @@ const metadata = {
   </section>
   <WhatssapCallToAction
     title={isRussian ? 'Хотите обсудить съёмку?' : undefined}
-    subtitle={isRussian ? 'Напишите мне — помогу выбрать подходящий вариант.' : undefined}
+    subtitle={isRussian ? 'Напишите мне - помогу выбрать подходящий вариант.' : undefined}
     href={isRussian
       ? 'https://wa.me/972525836940?text=' +
         encodeURIComponent('Здравствуйте, Юлия! Прочитали вашу статью и хотим обсудить фотосессию.')

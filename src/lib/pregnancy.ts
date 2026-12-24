@@ -25,7 +25,7 @@ export const pregnancyPackages: PhotoshootPackage[] = [
     title: 'חבילת היכרות',
     price: PRICES['הריון'][1],
     duration: '45 דקות',
-    photos: `לפחות ${pregnancyPackageFacts[0].photosFrom}–${pregnancyPackageFacts[0].photosTo}`,
+    photos: `לפחות ${pregnancyPackageFacts[0].photosFrom}-${pregnancyPackageFacts[0].photosTo}`,
     fit: 'מזכרת ממוקדת, בקצב נעים',
     extra: '',
   },
@@ -34,7 +34,7 @@ export const pregnancyPackages: PhotoshootPackage[] = [
     title: 'החבילה הקלאסית',
     price: PRICES['הריון'][2],
     duration: 'שעה וחצי',
-    photos: `לפחות ${pregnancyPackageFacts[1].photosFrom}–${pregnancyPackageFacts[1].photosTo}`,
+    photos: `לפחות ${pregnancyPackageFacts[1].photosFrom}-${pregnancyPackageFacts[1].photosTo}`,
     fit: 'זמן להתרגל למצלמה ולגוון בתמונות',
     extra: '',
   },
@@ -43,7 +43,7 @@ export const pregnancyPackages: PhotoshootPackage[] = [
     title: 'חבילת פרימיום',
     price: PRICES['הריון'][3],
     duration: 'כשעתיים',
-    photos: `לפחות ${pregnancyPackageFacts[2].photosFrom}–${pregnancyPackageFacts[2].photosTo}`,
+    photos: `לפחות ${pregnancyPackageFacts[2].photosFrom}-${pregnancyPackageFacts[2].photosTo}`,
     fit: 'יותר זמן לביטוי אישי ולשינוי הלבוש',
     extra: 'עד שתי תלבושות והפסקות לפי הצורך',
   },
@@ -63,7 +63,7 @@ export const pregnancyPricingCards: Price[] = [...pregnancyPackages]
     period: p.duration,
     description: p.extra,
     callToAction: {
-      text: `לבדיקת תאריך — ${p.title}`,
+      text: `לבדיקת תאריך - ${p.title}`,
       href: pregnancyWhatsApp(`היי יוליה, אשמח לפרטים ולבדיקת תאריך לצילומי הריון — ${p.title}.`),
       target: '_blank',
     },
@@ -78,7 +78,7 @@ export const pregnancyJourney: PhotoshootJourney = {
   contact: {
     title: 'נתכנן רגע שהוא כולו שלך?',
     description:
-      'כתבי לי באיזה שבוע את, מי מצטרף ואיזה סגנון אהבת. נבחר יחד מקום, חבילה ותאריך. את לא צריכה לדעת להצטלם — בשביל זה אני כאן.',
+      'כתבי לי באיזה שבוע את, מי מצטרף ואיזה סגנון אהבת. נבחר יחד מקום, חבילה ותאריך. את לא צריכה לדעת להצטלם - בשביל זה אני כאן.',
     action: { text: 'בואי נבדוק תאריך', href: pregnancyWhatsApp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
     phone: { href: 'tel:+972525836940', label: 'מעדיפה לדבר? 052-5836940' },
   },
@@ -131,7 +131,7 @@ export function getPregnancy(locale: Locale) {
   const packages = pregnancyPackages.map((p, index) => ({
     ...p,
     ...copy[index],
-    photos: `не менее ${pregnancyPackageFacts[index].photosFrom}–${pregnancyPackageFacts[index].photosTo}`,
+    photos: `не менее ${pregnancyPackageFacts[index].photosFrom}-${pregnancyPackageFacts[index].photosTo}`,
   }));
   const cards: Price[] = [...packages]
     .sort((a, b) => b.price - a.price)
@@ -146,7 +146,7 @@ export function getPregnancy(locale: Locale) {
       period: p.duration,
       description: p.extra,
       callToAction: {
-        text: `Узнать даты — ${p.title}`,
+        text: `Узнать даты - ${p.title}`,
         href: whatsapp(`Здравствуйте, Юлия! Интересует съёмка беременности, пакет «${p.title}». Какие даты свободны?`),
         target: '_blank',
       },
@@ -161,7 +161,7 @@ export function getPregnancy(locale: Locale) {
     contact: {
       title: 'Запланируем время только для вас?',
       description:
-        'Напишите, какой у вас срок беременности, кто придёт на съёмку и какой стиль понравился. Вместе выберем место, пакет и дату. Уметь позировать не нужно — я помогу.',
+        'Напишите, какой у вас срок беременности, кто придёт на съёмку и какой стиль понравился. Вместе выберем место, пакет и дату. Уметь позировать не нужно - я помогу.',
       action: { text: 'Давайте выберем дату', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
       phone: { href: pregnancyJourney.contact.phone.href, label: 'Удобнее позвонить? 052-5836940' },
     },
@@ -174,7 +174,7 @@ export function getPregnancy(locale: Locale) {
     offers: packages.map((p) => ({
       name: p.title,
       price: p.price,
-      description: `${p.photos} фотографий в полной обработке и онлайн-галерея. Съёмка на природе, примерная продолжительность: ${p.duration}. Дети и студия — за дополнительную плату.`,
+      description: `${p.photos} фотографий в полной обработке и онлайн-галерея. Съёмка на природе, примерная продолжительность: ${p.duration}. Дети и студия - за дополнительную плату.`,
       url: `/ru${pregnancyLinks.pricing}#${p.id}`,
     })),
   };

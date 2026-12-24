@@ -206,5 +206,24 @@ const {
       margin: auto;
       gap: 2rem;
     }
+    .details,
+    .facts {
+      padding-right: 1.25rem;
+    }
+  }
+  @media (max-width: 1250px) {
+    /* Keep the floating actions fixed. Leave room for them even while scrolling past a price. */
+    :global(body:has(.package-grid) :is(#whatsapp, #scrollToTop)) {
+      right: 0.5rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0.5rem;
+    }
+  }
+  @media (min-width: 900px) {
+    .package-grid {
+      max-width: calc(100vw - 7rem);
+      margin-inline: auto;
+    }
   }
 </style>

@@ -20,7 +20,7 @@ export function buildPackages<T extends SessionConfig>(
   const packages: PhotoshootPackage[] = config.packages.map(({ id, tier, photosFrom, photosTo }) => {
     const text = copy.packages[id as T['packages'][number]['id']];
     if (!text || prices[tier] == null) throw new Error(`Missing package copy or price for ${config.id}/${id}`);
-    return { ...text, extra: text.extra ?? '', id, price: prices[tier], photos: `${photosFrom}–${photosTo}` };
+    return { ...text, extra: text.extra ?? '', id, price: prices[tier], photos: `${photosFrom}-${photosTo}` };
   });
   const cards: Price[] = [...packages].reverse().map((p) => ({
     id: p.id,

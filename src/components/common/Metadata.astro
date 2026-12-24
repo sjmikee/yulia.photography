@@ -44,7 +44,7 @@ const seoProps = {
   },
 };
 
-seoProps.titleTemplate = ignoreTitleTemplate || !title ? '%s' : `%s — ${ui(locale).name}`;
+seoProps.titleTemplate = ignoreTitleTemplate || !title ? '%s' : `%s - ${ui(locale).name}`;
 seoProps.openGraph.site_name = ui(locale).name;
 seoProps.openGraph.locale = locale === 'ru' ? 'ru_IL' : 'he_IL';
 // Replace image arrays instead of deep-merging fields from unrelated default images.

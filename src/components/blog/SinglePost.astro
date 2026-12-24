@@ -59,7 +59,7 @@ const { post, url } = Astro.props;
           {
             post.readingTime && (
               <>
-                &nbsp;· {isRussian ? 'Время чтения:' : 'זמן קריאה:'} <span>{post.readingTime}</span>{' '}
+                {' '}· {isRussian ? 'Время чтения:' : 'זמן קריאה:'} <span>{post.readingTime}</span>{' '}
                 {isRussian ? 'мин.' : 'דקות'}
               </>
             )

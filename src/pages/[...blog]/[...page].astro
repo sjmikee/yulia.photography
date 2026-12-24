@@ -31,7 +31,7 @@ const metadata = {
   description: isRussian
     ? `Советы фотографа Юлии Коренской: как подготовиться к фотосессии, выбрать одежду и помочь детям освоиться перед камерой.`
     : `טיפים לצילומים מיוליה קורנסקי: איך להתכונן לסשן, לבחור בגדים ולעזור לילדים להרגיש בנוח מול המצלמה.`,
-  title: `${isRussian ? 'Советы' : 'טיפים'}${currentPage > 1 ? ` — ${isRussian ? 'Страница' : 'עמוד'} ${currentPage}` : ''}`,
+  title: `${isRussian ? 'Советы' : 'טיפים'}${currentPage > 1 ? ` - ${isRussian ? 'Страница' : 'עמוד'} ${currentPage}` : ''}`,
   robots: {
     index: blogListRobots?.index && currentPage === 1,
     follow: blogListRobots?.follow,
@@ -60,7 +60,7 @@ const metadata = {
   </section>
   <WhatssapCallToAction
     title={isRussian ? 'Хотите обсудить съёмку?' : undefined}
-    subtitle={isRussian ? 'Напишите мне — помогу выбрать подходящий вариант.' : undefined}
+    subtitle={isRussian ? 'Напишите мне - помогу выбрать подходящий вариант.' : undefined}
     href={isRussian
       ? 'https://wa.me/972525836940?text=' +
         encodeURIComponent('Здравствуйте, Юлия! Прочитали вашу статью и хотим обсудить фотосессию.')

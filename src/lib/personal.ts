@@ -23,7 +23,7 @@ export const personalPackages: PhotoshootPackage[] = [
     title: 'חבילת היכרות',
     price: PRICES['בוק-אישי'][1],
     duration: '45 דקות',
-    photos: `לפחות ${personalPackageFacts[0].photosFrom}–${personalPackageFacts[0].photosTo}`,
+    photos: `לפחות ${personalPackageFacts[0].photosFrom}-${personalPackageFacts[0].photosTo}`,
     fit: 'סשן קצר וממוקד למזכרת אישית או לתמונות פרופיל',
     extra: '',
   },
@@ -32,7 +32,7 @@ export const personalPackages: PhotoshootPackage[] = [
     title: 'החבילה הקלאסית',
     price: PRICES['בוק-אישי'][2],
     duration: 'שעה וחצי',
-    photos: `לפחות ${personalPackageFacts[1].photosFrom}–${personalPackageFacts[1].photosTo}`,
+    photos: `לפחות ${personalPackageFacts[1].photosFrom}-${personalPackageFacts[1].photosTo}`,
     fit: 'יותר זמן להתרגל למצלמה ולגוון בתמונות',
     extra: '',
   },
@@ -41,7 +41,7 @@ export const personalPackages: PhotoshootPackage[] = [
     title: 'חבילת פרימיום',
     price: PRICES['בוק-אישי'][3],
     duration: 'כשעתיים',
-    photos: `לפחות ${personalPackageFacts[2].photosFrom}–${personalPackageFacts[2].photosTo}`,
+    photos: `לפחות ${personalPackageFacts[2].photosFrom}-${personalPackageFacts[2].photosTo}`,
     fit: 'אוסף רחב יותר עם מקום להחלפת לבוש',
     extra: 'עד שתי תלבושות והפסקות לפי הצורך',
   },
@@ -137,7 +137,7 @@ export function getPersonal(locale: import('~/i18n/routes').Locale) {
   const packages = personalPackages.map((p, index) => ({
     ...p,
     ...copy[index],
-    photos: `не менее ${personalPackageFacts[index].photosFrom}–${personalPackageFacts[index].photosTo}`,
+    photos: `не менее ${personalPackageFacts[index].photosFrom}-${personalPackageFacts[index].photosTo}`,
   }));
   const cards: Price[] = [...packages].reverse().map((p) => ({
     id: p.id,

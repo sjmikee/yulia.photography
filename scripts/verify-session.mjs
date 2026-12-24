@@ -153,7 +153,7 @@ async function inspectPage(page, lang, path, routes, config, kind) {
         check(
           card?.id === pkg.id &&
             Number(card?.price) === price &&
-            card?.facts?.includes(pkg.photosFrom + '–' + pkg.photosTo),
+            card?.facts?.includes(pkg.photosFrom + '-' + pkg.photosTo),
           path + ' package ' + pkg.id
         );
         check(card?.ribbon === (config.recommendedPackage === pkg.id), path + ' recommendation ' + pkg.id);
