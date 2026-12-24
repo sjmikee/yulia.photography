@@ -8,6 +8,21 @@ try {
 } catch {
   built = false;
 }
+// Google review signatures retain their original spelling on translated pages.
+const translatedCopy = (html) =>
+  html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
+    .replace(/<bdi\b[^>]*>(?:הלה מנשה|כריסטינה לסנוי|זהבה אבתה)<\/bdi>/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('עברית', '');
+
+const comparisonMarkup = (html) => {
+  const nav = html.match(/<nav\b[^>]*\bdata-package-comparison\b[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav, 'Expected the package comparison navigation');
+  return nav[1];
+};
+
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const tag = (html, name, attribute, value) =>
   (html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) || []).find((t) => t.includes(`${attribute}="${value}"`)) || '';
@@ -61,11 +76,7 @@ for (const path of [
         assert.ok(tag(html, 'link', 'hreflang', 'x-default').includes(`href="https://yulia.photography/${path}"`));
         assert.doesNotMatch(html, /Русская версия готовится к запуску/);
       }
-      const visible = ru
-        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
-        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
-        .replace(/<[^>]+>/g, '')
-        .replaceAll('עברית', '');
+      const visible = translatedCopy(ru);
       assert.doesNotMatch(visible, /[\u0590-\u05ff]/);
       const sitemap = await read('sitemap-0.xml');
       assert.ok(sitemap.includes(`https://yulia.photography/${path}`));
@@ -162,11 +173,7 @@ test(
     assert.ok(tag(ru, 'link', 'rel', 'canonical').includes('https://yulia.photography/ru'));
     assert.match(he, /href="\/ru"/);
     assert.match(ru, /href="\/"[^>]*lang="he"/);
-    const visible = ru
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
-      .replace(/<[^>]+>/g, '')
-      .replaceAll('עברית', '');
+    const visible = translatedCopy(ru);
     assert.doesNotMatch(visible, /[\u0590-\u05ff]/);
     for (const path of [
       'services/couples-photography',
@@ -183,6 +190,14 @@ test(
   }
 );
 
+test('couples landing logo returns to the public homepage', { skip: !built }, async () => {
+  const html = await read('landing/couples/index.html');
+  const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
+  assert.ok(header);
+  assert.match(header, /<a\b[^>]*href="\/"[^>]*>[\s\S]*?<img\b/);
+  assert.doesNotMatch(header, /href="\/clients/);
+});
+
 test('overview pages expose all seven categories in each language', { skip: !built }, async () => {
   for (const locale of ['', 'ru/']) {
     for (const page of ['services', 'pricing']) {
@@ -190,6 +205,7 @@ test('overview pages expose all seven categories in each language', { skip: !bui
       const articles = html.match(/<article\b[\s\S]*?<\/article>/g) || [];
       assert.equal(articles.length, 7);
       for (const article of articles) {
+        assert.equal((article.match(/<a\b/g) || []).length, 1, 'One link per session card');
         for (const [, href] of article.matchAll(/href="([^"]*)"/g)) assert.ok(href.startsWith(`/${locale}${page}/`));
       }
       if (page === 'pricing')
@@ -388,7 +404,7 @@ test(
       assert.ok(service.includes('id="privacy"'));
       assert.ok(service.includes(`href="/${prefix}pricing/couples-intimate#packages"`));
       const pricing = await read(`${prefix}pricing/couples-intimate/index.html`);
-      const comparison = pricing.split('<nav data-package-comparison')[1].split('</nav>')[0];
+      const comparison = comparisonMarkup(pricing);
       const ids = [...comparison.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
       assert.deepEqual(ids, ['premium', 'classic', 'basic']);
       for (const id of ids) assert.ok(pricing.includes(`id="${id}"`));
@@ -438,7 +454,7 @@ test(
       const [intro, packages] = pricing.split('<main')[1].split('id="packages"');
       assert.ok(intro.includes(`href="/${prefix}gallery/couples-intimate"`));
       assert.ok(packages.split('<article')[0].includes(`href="${session}#privacy"`));
-      const comparison = packages.split('<nav data-package-comparison')[1].split('</nav>')[0];
+      const comparison = comparisonMarkup(packages);
       assert.match(comparison.split('href="#classic"')[1].split('</a>')[0], /<em\b/);
       for (const id of ['basic', 'classic', 'premium']) {
         const card = packages.split(`id="${id}"`)[1].split('</article>')[0];

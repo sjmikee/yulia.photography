@@ -1,4 +1,12 @@
 import { type Locale, translatedPath } from './routes';
+const hebrewTopics: Record<string, string> = {
+  tips: 'טיפים',
+  photo: 'צילום',
+  family: 'משפחה',
+  couples: 'זוגיות',
+  single: 'בוק אישי',
+  portrait: 'פורטרטים',
+};
 const taxonomy: Record<string, string> = {
   tips: 'Советы',
   photo: 'Фотография',
@@ -8,7 +16,8 @@ const taxonomy: Record<string, string> = {
   portrait: 'Портрет',
 };
 export const blogLabels = {
-  taxonomy: (slug: string) => {
+  taxonomy: (slug: string, locale: Locale = 'ru') => {
+    if (locale === 'he') return hebrewTopics[slug] ?? slug;
     if (!taxonomy[slug]) throw new Error(`Missing Russian article topic: ${slug}`);
     return taxonomy[slug];
   },

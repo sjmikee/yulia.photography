@@ -42,7 +42,7 @@ export const personalPackages: PhotoshootPackage[] = [
     price: PRICES['בוק-אישי'][3],
     duration: 'כשעתיים',
     photos: `לפחות ${personalPackageFacts[2].photosFrom}–${personalPackageFacts[2].photosTo}`,
-    fit: 'אוסף רחב יותר עם מקום להחלפת לבוש',
+    fit: 'לפורטרט מקצועי ולתמונות אישיות באותו מפגש',
     extra: 'עד שתי תלבושות והפסקות לפי הצורך',
   },
 ];
@@ -71,9 +71,8 @@ export const personalJourney: PhotoshootJourney = {
     { id: 'gallery', href: personalLinks.gallery, label: 'גלריית הבוק האישי' },
   ],
   contact: {
-    title: 'התמונה הבאה שלך מתחילה בשיחה',
-    description:
-      'איזו תמונה היית רוצה שתהיה לך? אפשר לשלוח השראה מהגלריה או לספר למה התמונות מיועדות. יחד נהפוך את הרעיון לסשן עם אופי משלך.',
+    title: 'למה התמונות מיועדות?',
+    description: 'כתבו לי איפה תרצו להשתמש בתמונות. אם זה לאתר, אפשר לשלוח קישור לעמוד שבו הן יופיעו.',
     action: {
       text: 'לשאלות ובדיקת תאריך בוואטסאפ',
       href: personalWhatsApp(),
@@ -130,7 +129,7 @@ export function getPersonal(locale: import('~/i18n/routes').Locale) {
     {
       title: 'Премиальный',
       duration: 'Около двух часов',
-      fit: 'Большая коллекция кадров и время для смены образа',
+      fit: 'Для деловых и личных портретов за одну встречу',
       extra: 'До двух образов и перерывы по необходимости',
     },
   ];
@@ -166,9 +165,9 @@ export function getPersonal(locale: import('~/i18n/routes').Locale) {
       { id: 'gallery', href: '/ru' + personalLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Ваш новый портрет начинается с разговора',
+      title: 'Для чего вам нужны портреты?',
       description:
-        'Какие фотографии вам хотелось бы получить? Пришлите вдохновение из галереи или расскажите, для чего нужны снимки. Вместе превратим идею в съёмку с вашим характером.',
+        'Расскажите, где вы хотите использовать фотографии. Если это сайт, можно прислать ссылку на страницу, где будет портрет.',
       action: {
         text: 'Задать вопрос и узнать даты в WhatsApp',
         href: whatsapp(),

@@ -32,7 +32,7 @@ function setup({ top = true, whatsapp = false, reduced = false } = {}) {
       events[name] = { fn, signal: options.signal };
     },
     matchMedia() {
-      return { matches: reduced };
+      return { matches: reduced, addEventListener() {} };
     },
     scrollTo(options) {
       this.lastScroll = options;
@@ -41,7 +41,12 @@ function setup({ top = true, whatsapp = false, reduced = false } = {}) {
   const context = {
     window,
     AbortController,
-    document: { getElementById: (id) => elements[id], querySelector: () => ({}), addEventListener() {} },
+    document: {
+      getElementById: (id) => elements[id],
+      querySelector: () => ({}),
+      querySelectorAll: () => [],
+      addEventListener() {},
+    },
     IntersectionObserver: class {
       constructor(fn) {
         this.fn = fn;

@@ -62,7 +62,6 @@ const session_type = FAMILY_PRICE_KEY;
     fees={labels.outdoorRental + ' ' + t('premiumSupplement', familyExtraChildPrice)}
     title={t('packagesTitle')}
     subtitle=""
-    tagline={t('packagesTagline')}
     prices={[
       {
         title: t('premiumName'),
@@ -111,7 +110,6 @@ const session_type = FAMILY_PRICE_KEY;
 
   <Steps
     title={t('processTitle')}
-    tagline={t('processTagline')}
     isReversed={locale === 'he'}
     items={[
       {
@@ -138,14 +136,6 @@ const session_type = FAMILY_PRICE_KEY;
         title: t('stepDelivery'),
         icon: 'tabler:number-6',
       },
-      {
-        title: t('stepEnjoy'),
-        icon: 'tabler:number-7',
-      },
-      {
-        title: t('stepTag'),
-        icon: 'tabler:number-8',
-      },
     ]}
   />
 
@@ -153,7 +143,6 @@ const session_type = FAMILY_PRICE_KEY;
 
   <FAQs
     title={t('faqTitle')}
-    subtitle={t('faqSubtitle')}
     columns={1}
     items={[
       {

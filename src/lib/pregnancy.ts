@@ -26,7 +26,7 @@ export const pregnancyPackages: PhotoshootPackage[] = [
     price: PRICES['הריון'][1],
     duration: '45 דקות',
     photos: `לפחות ${pregnancyPackageFacts[0].photosFrom}–${pregnancyPackageFacts[0].photosTo}`,
-    fit: 'מזכרת ממוקדת, בקצב נעים',
+    fit: 'למי שמעדיפה מפגש קצר',
     extra: '',
   },
   {
@@ -44,7 +44,7 @@ export const pregnancyPackages: PhotoshootPackage[] = [
     price: PRICES['הריון'][3],
     duration: 'כשעתיים',
     photos: `לפחות ${pregnancyPackageFacts[2].photosFrom}–${pregnancyPackageFacts[2].photosTo}`,
-    fit: 'יותר זמן לביטוי אישי ולשינוי הלבוש',
+    fit: 'זמן לתמונות שלך לבד וביחד עם המשפחה',
     extra: 'עד שתי תלבושות והפסקות לפי הצורך',
   },
 ];
@@ -76,9 +76,8 @@ export const pregnancyJourney: PhotoshootJourney = {
     { id: 'gallery', href: pregnancyLinks.gallery, label: 'גלריית צילומי הריון' },
   ],
   contact: {
-    title: 'נתכנן רגע שהוא כולו שלך?',
-    description:
-      'כתבי לי באיזה שבוע את, מי מצטרף ואיזה סגנון אהבת. נבחר יחד מקום, חבילה ותאריך. את לא צריכה לדעת להצטלם — בשביל זה אני כאן.',
+    title: 'באיזה שבוע תרצי להצטלם?',
+    description: 'כתבי לי באיזה שבוע את עכשיו ומי מצטרף אלייך. אציע תאריכים ומקום שנוח להגיע אליו.',
     action: { text: 'בואי נבדוק תאריך', href: pregnancyWhatsApp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
     phone: { href: 'tel:+972525836940', label: 'מעדיפה לדבר? 052-5836940' },
   },
@@ -112,7 +111,7 @@ export function getPregnancy(locale: Locale) {
     {
       title: 'Знакомство',
       duration: '45 минут',
-      fit: 'Небольшая коллекция памятных кадров в спокойном темпе',
+      fit: 'Для тех, кто предпочитает короткую съёмку',
       extra: '',
     },
     {
@@ -124,7 +123,7 @@ export function getPregnancy(locale: Locale) {
     {
       title: 'Премиальный',
       duration: 'Около двух часов',
-      fit: 'Больше времени для самовыражения и смены образа',
+      fit: 'Время для личных и семейных портретов',
       extra: 'До двух образов и перерывы по необходимости',
     },
   ];
@@ -159,9 +158,9 @@ export function getPregnancy(locale: Locale) {
       { id: 'gallery', href: '/ru' + pregnancyLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Запланируем время только для вас?',
+      title: 'На какой неделе вы хотели бы сняться?',
       description:
-        'Напишите, какой у вас срок беременности, кто придёт на съёмку и какой стиль понравился. Вместе выберем место, пакет и дату. Уметь позировать не нужно — я помогу.',
+        'Напишите, какой у вас сейчас срок и кто придёт с вами. Предложу даты и место, куда удобно добраться.',
       action: { text: 'Давайте выберем дату', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
       phone: { href: pregnancyJourney.contact.phone.href, label: 'Удобнее позвонить? 052-5836940' },
     },

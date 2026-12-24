@@ -16,9 +16,7 @@ const [couplesImage] = selectPhotos(getCouplesGalleryImages(locale), [
 const [personal] = selectPhotos(getPersonalGalleryImages(locale), [
   'בחורה_עם_מששקפי_שמש_עומדת_מאחורי_חלון_עם_סורגים_צילומי_תדמית.jpg',
 ]);
-const [feminine] = selectPhotos(getFeminineGallery(locale).images, [
-  'בחורה_יושבת_על_הרצפה_בתוך_מבנה_נטוש_אור_שמש_נכנס_מהחלון_צילומי_תדמית.jpg',
-]);
+const [feminine] = selectPhotos(getFeminineGallery(locale).images, ['Hela-73.jpg']);
 const pregnancy = getPregnancyGalleryImages(locale)[pregnancyGallerySelection.indexOf('Zehava&Idan-23.jpg')];
 if (!pregnancy) throw new Error('Missing pregnancy card photograph');
 const t = overviewMessages('services', locale);
@@ -51,7 +49,7 @@ const breadcrumbs = [{ url: link('/services'), name: t('breadcrumbName') }];
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <ServiceCard
         href={link('/services/feminine-photography')}
-        image={{ src: feminine.image, alt: feminine.alt, position: '75% center' }}
+        image={{ src: feminine.image, alt: feminine.alt, position: '50% 27%' }}
       >
         <Fragment slot="title">{t('feminineTitle')}</Fragment>
         <Fragment slot="subtitle"> {t('feminineDescription')} </Fragment>
