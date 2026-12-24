@@ -2,7 +2,6 @@
 import { session } from '~/lib/sessions/feminine';
 import socialPreview from '~/assets/feminine_gallery/feminine_pricing.jpg';
 import { enquiryPhotos, presentation } from './presentation';
-import PublicationNote from '~/components/photoshoots/PublicationNote.astro';
 import Photographer from '~/components/photoshoots/Photographer.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
@@ -91,27 +90,19 @@ const breadcrumbs = [
       />
     </section>
     <div class="mx-auto max-w-4xl px-5">
-      {extras.publication && <PublicationNote {...extras.publication} />}{
-        extras.photographer && <Photographer {...extras.photographer} />
-      }
+      {extras.photographer && <Photographer {...extras.photographer} />}
     </div>
-    <section id="privacy" class="mx-auto max-w-3xl scroll-mt-28 space-y-3 px-5 !py-6">
-      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('privacyTitle')}</h2>
-      <p>{t('publicationBody')}</p>
-      <p>{t('locationPrivacy')}</p>
-      <a class="inline-block py-2 underline underline-offset-4" href={link('/privacy')}>{t('policyLink')}</a>
-    </section>
+    <div id="guidance" class="mx-auto max-w-3xl scroll-mt-28 px-5 py-5">
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('guidanceTitle')}</h2>
+      <p class="mt-3 leading-relaxed">{t('guidanceBody')}</p>
+      <p class="mt-3 leading-relaxed">{t('sensualBody')}</p>
+    </div>
     <ClientReview reviewer={session.reviewer} />
     <section class="mx-auto max-w-5xl !py-7 px-5 text-center">
       <h2 class="mb-5 text-balance text-2xl font-medium md:text-3xl">{t('galleryTitle')}</h2>
       <Gallery layout="story" images={showcase} />
       <a class="mt-3 inline-block py-2 font-medium underline underline-offset-4" href={gallery}>{t('galleryAction')}</a>
     </section>
-    <div id="guidance" class="mx-auto max-w-3xl scroll-mt-28 px-5">
-      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('differenceTitle')}</h2>
-      <p class="mt-3 leading-relaxed">{t('boudoirBody')}</p>
-      <p class="mt-3 leading-relaxed">{t('boundariesBody')}</p>
-    </div>
     <ImageSection image={location.image} alt={location.alt} imageFirst={false}>
       <h2 id="preparation" class="scroll-mt-28 text-balance text-2xl font-medium md:text-3xl">{t('clothingTitle')}</h2>
       <p>{t('clothingBody')}</p>
@@ -124,6 +115,15 @@ const breadcrumbs = [
       <h2 class="text-2xl font-medium">{t('priceTitle')}</h2>
       <p class="mx-auto max-w-xl text-pretty">{t('planningBody')}</p>
       <Button variant="primary" href={pricing}>{priceLabel}</Button>
+      {
+        extras.publication && (
+          <p role="note" class="text-sm">
+            <a class="underline underline-offset-4" href="#privacy">
+              {extras.publication.label}
+            </a>
+          </p>
+        )
+      }
     </section>
     <FAQs
       title={t('faqTitle')}
@@ -135,6 +135,13 @@ const breadcrumbs = [
         { title: t('deliveryQuestion'), description: t('deliveryBody') },
       ]}
     />
+    <aside id="privacy" class="mx-auto max-w-3xl scroll-mt-28 space-y-2 px-5 py-4 text-sm">
+      <h2 class="font-medium">{t('privacyTitle')}</h2>
+      <p>
+        {t('publicationBody')}
+        <a class="underline underline-offset-4" href={link('/privacy')}>{t('policyLink')}</a>
+      </p>
+    </aside>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },

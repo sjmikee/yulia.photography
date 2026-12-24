@@ -2,7 +2,6 @@
 import { session } from '~/lib/sessions/feminine';
 import socialPreview from '~/assets/feminine_gallery/feminine_pricing.jpg';
 import { enquiryPhotos, presentation } from './presentation';
-import PublicationNote from '~/components/photoshoots/PublicationNote.astro';
 import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { feminineMessages } from '~/i18n/feminine';
@@ -24,7 +23,7 @@ const pricing = link(feminineLinks.pricing + '#packages');
 const priceLabel = t('pricingLink', femininePackages[0].price);
 // IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
 const photos = getFeminineGallery(locale).images;
-const sequence = selectFemininePhotos(photos, [1, 4, 6, 5, 2, 7, 9, 3, 13, 12, 11, 10, 14, 8, 15, 16]);
+const sequence = selectFemininePhotos(photos, [4, 1, 6, 8, 5, 2, 9, 3, 13, 12, 11, 10, 7, 14, 15, 16]);
 if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
   throw new Error('Incomplete feminine gallery sequence');
 const feminineGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
@@ -71,7 +70,6 @@ const galleryJourney = {
         >
       </nav>
       <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
-      <div class="mt-2">{extras.publication && <PublicationNote {...extras.publication} />}</div>
     </div>
     <Gallery eager layout="story" images={feminineGalleryImages} breakAfter={session.gallery.invitationAfter}>
       <GalleryInvitation
@@ -86,7 +84,7 @@ const galleryJourney = {
       />
     </Gallery>
     <div class="mt-6 text-center"><Button variant="primary" href={pricing}>{priceLabel}</Button></div>
-    {extras.photographer && <Photographer {...extras.photographer} />}
+    {extras.photographer && <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />}
   </section>
   <Breadcrumbs
     items={[
@@ -97,6 +95,15 @@ const galleryJourney = {
   />
 
   <Journey journey={galleryJourney} current="gallery" cta />
+  {
+    extras.publication && (
+      <p role="note" class="px-5 pb-6 text-center text-sm">
+        <a class="underline underline-offset-4" href={extras.publication.href}>
+          {extras.publication.label}
+        </a>
+      </p>
+    )
+  }
 </Layout>
 
 <style>

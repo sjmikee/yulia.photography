@@ -87,7 +87,13 @@ const breadcrumbs = [
         >
       </PricingHero>
     </div>
-    <div class="px-5">{extras.photographer && <Photographer {...extras.photographer} />}</div>
+    <div class="px-5">
+      {
+        extras.photographer && (
+          <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />
+        )
+      }
+    </div>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -98,7 +104,6 @@ const breadcrumbs = [
     <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 !pt-5 pb-12">
       <h2 class="mb-4 text-center text-balance text-2xl font-medium md:text-3xl">{t('packagesTitle')}</h2>
 
-      <div class="mb-4">{extras.publication && <PublicationNote {...extras.publication} />}</div>
       {session.packageComparison && <PackageComparison label={t('comparisonLabel')} rows={comparison} />}
       <PricingCards
         currency="₪"
@@ -110,7 +115,15 @@ const breadcrumbs = [
       >
         <div slot="targetNote" class="space-y-2 text-sm">
           <p>{t('fees')}</p>
-          {extras.publication && <PublicationNote {...extras.publication} />}
+          {
+            extras.publication && (
+              <p role="note">
+                <a class="underline underline-offset-4" href={extras.publication.href}>
+                  {extras.publication.label}
+                </a>
+              </p>
+            )
+          }
         </div>
       </PricingCards>
     </section>
@@ -130,6 +143,7 @@ const breadcrumbs = [
       <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('bookingTitle')}</h2>
       <p>{t('planningBody')}{' '}<strong>{t('depositBody')}</strong></p>
       <p>{t('changesBody')}</p>
+      {extras.publication && <PublicationNote {...extras.publication} />}
       <h3 class="pt-3 text-xl font-medium">{t('extrasTitle')}</h3>
       <p>{t('exclusionsBody')}</p>
     </section>
@@ -137,12 +151,13 @@ const breadcrumbs = [
       title={t('faqTitle')}
       columns={2}
       items={[
-        { title: t('studioQuestion'), description: t('studioAnswer') },
+        {
+          title: t('quantityQuestion'),
+          description: t('quantityAnswer', ...session.packages.map((p) => p.photosFrom)),
+        },
         { title: t('guidanceQuestion'), description: t('guidanceAnswer') },
-        { title: t('clothingQuestion'), description: t('clothingAnswer') },
         { title: t('locationQuestion'), description: t('locationAnswer') },
         { title: t('deliveryQuestion'), description: t('deliveryAnswer') },
-        { title: t('depositQuestion'), description: t('depositAnswer') },
       ]}
     />
     <Journey journey={feminineJourney} current="pricing" cta />

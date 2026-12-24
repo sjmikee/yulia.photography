@@ -11,9 +11,8 @@ export const feminineLinks = {
   gallery: translatedRoutes.feminineGallery,
 };
 
-export const feminineWhatsApp = (
-  message = 'היי יוליה, אני מתעניינת בצילומי נשיות. אפשר לדבר על מה ללבוש ועל מי יראה את התמונות?'
-) => `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
+export const feminineWhatsApp = (message = 'היי יוליה, בא לי לעשות צילומי נשיות בשביל עצמי. אפשר לדבר על זה?') =>
+  `https://wa.me/972525836940?text=${encodeURIComponent(message)}`;
 
 export const femininePackageFacts = session.packages;
 
@@ -43,8 +42,9 @@ export const feminineJourney: PhotoshootJourney = {
     { id: 'gallery', href: feminineLinks.gallery, label: 'גלריית צילומי נשיות' },
   ],
   contact: {
-    title: 'מה היית רוצה לברר לפני שקובעות?',
-    description: 'אפשר להתחיל בשאלה אחת, על בגד שאת מתלבטת לגביו או על פרסום התמונות. גם אם עוד אין לך תאריך.',
+    title: 'איך בא לך לראות את עצמך?',
+    description:
+      'אולי כבר דמיינת את התמונה. ואולי כל מה שאת יודעת זה שבא לך להרגיש יפה ולעשות משהו בשביל עצמך. אפשר להתחיל בדיוק משם.',
     action: {
       text: 'לכתוב ליוליה בוואטסאפ',
       href: feminineWhatsApp(),
@@ -89,7 +89,7 @@ export function getFeminine(locale: Locale) {
       facts: feminineFacts,
     };
   const whatsapp = (
-    message = 'Здравствуйте, Юлия! Я думаю о женской фотосессии. Можно обсудить, что надеть и кто увидит снимки?'
+    message = 'Здравствуйте, Юлия! Хочу устроить себе женскую фотосессию. Можем обсудить, какой она будет?'
   ) => feminineWhatsApp(message);
   const { packages, cards } = offers(ru, whatsapp);
   const journey: PhotoshootJourney = {
@@ -100,8 +100,9 @@ export function getFeminine(locale: Locale) {
       { id: 'gallery', href: '/ru' + feminineLinks.gallery, label: 'Галерея' },
     ],
     contact: {
-      title: 'Что вы хотели бы уточнить до записи?',
-      description: 'Можно начать с одного вопроса об одежде или публикации снимков, даже если вы пока не выбрали дату.',
+      title: 'Какой вы хотите увидеть себя на фотографиях?',
+      description:
+        'Может, вы уже представляете этот портрет. А может, пока просто хочется почувствовать себя красивой и сделать что-то для себя. Давайте поговорим.',
       action: { text: 'Написать Юлии в WhatsApp', href: whatsapp(), target: '_blank', icon: 'tabler:brand-whatsapp' },
       phone: { href: feminineJourney.contact.phone.href, label: 'Удобнее позвонить? 052-5836940' },
     },
