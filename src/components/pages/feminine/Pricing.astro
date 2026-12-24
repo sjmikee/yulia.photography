@@ -13,7 +13,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import PricingHero from '~/components/photoshoots/PricingHero.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
-import Button from '~/components/ui/Button.astro';
 import PricingCards from '~/components/ui/PricingCards.astro';
 import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
 import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
@@ -134,14 +133,6 @@ const breadcrumbs = [
       <p>{t('changesBody')}</p>
       <h3 class="pt-3 text-xl font-medium">{t('extrasTitle')}</h3>
       <p>{t('exclusionsBody')}</p>
-      <Button
-        variant="link"
-        class="inline-flex items-center gap-2 py-2 font-medium underline underline-offset-4"
-        icon="tabler:brand-whatsapp"
-        href={feminineWhatsApp(t('studioMessage'))}
-        target="_blank"
-        data-lead-source="feminine-pricing-studio">{t('studioAction')}</Button
-      >
     </section>
     <FAQs
       title={t('faqTitle')}
