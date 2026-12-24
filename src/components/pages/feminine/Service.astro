@@ -115,15 +115,6 @@ const breadcrumbs = [
       <h2 class="text-2xl font-medium">{t('priceTitle')}</h2>
       <p class="mx-auto max-w-xl text-pretty">{t('planningBody')}</p>
       <Button variant="primary" href={pricing}>{priceLabel}</Button>
-      {
-        extras.publication && (
-          <p role="note" class="text-sm">
-            <a class="underline underline-offset-4" href="#privacy">
-              {extras.publication.label}
-            </a>
-          </p>
-        )
-      }
     </section>
     <FAQs
       title={t('faqTitle')}
@@ -135,13 +126,6 @@ const breadcrumbs = [
         { title: t('deliveryQuestion'), description: t('deliveryBody') },
       ]}
     />
-    <aside id="privacy" class="mx-auto max-w-3xl scroll-mt-28 space-y-2 px-5 py-4 text-sm">
-      <h2 class="font-medium">{t('privacyTitle')}</h2>
-      <p>
-        {t('publicationBody')}
-        <a class="underline underline-offset-4" href={link('/privacy')}>{t('policyLink')}</a>
-      </p>
-    </aside>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },

@@ -9,11 +9,6 @@ export function presentation(locale: Locale) {
   const t = feminineMessages('service', locale);
   return {
     photographer: session.photographer && { byline: t('byline'), introduction: t('introduction') },
-    publication: session.publicationNote && {
-      summary: t('publicationSummary'),
-      label: t('privacyLink'),
-      href: translatedPath(feminineLinks.service + '#privacy', locale)!,
-    },
   };
 }
 

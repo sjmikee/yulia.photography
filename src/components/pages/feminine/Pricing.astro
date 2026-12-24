@@ -2,7 +2,6 @@
 import { session } from '~/lib/sessions/feminine';
 import socialPreview from '~/assets/feminine_gallery/feminine_pricing.jpg';
 import { presentation } from './presentation';
-import PublicationNote from '~/components/photoshoots/PublicationNote.astro';
 import Photographer from '~/components/photoshoots/Photographer.astro';
 import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
@@ -113,18 +112,7 @@ const breadcrumbs = [
         inclusions={t('inclusionsBody')}
         fees={t('fees')}
       >
-        <div slot="targetNote" class="space-y-2 text-sm">
-          <p>{t('fees')}</p>
-          {
-            extras.publication && (
-              <p role="note">
-                <a class="underline underline-offset-4" href={extras.publication.href}>
-                  {extras.publication.label}
-                </a>
-              </p>
-            )
-          }
-        </div>
+        <p slot="targetNote" class="text-sm">{t('fees')}</p>
       </PricingCards>
     </section>
     <section class="mx-auto max-w-3xl space-y-3 px-4 !py-5 text-center">
@@ -143,7 +131,6 @@ const breadcrumbs = [
       <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('bookingTitle')}</h2>
       <p>{t('planningBody')}{' '}<strong>{t('depositBody')}</strong></p>
       <p>{t('changesBody')}</p>
-      {extras.publication && <PublicationNote {...extras.publication} />}
       <h3 class="pt-3 text-xl font-medium">{t('extrasTitle')}</h3>
       <p>{t('exclusionsBody')}</p>
     </section>
