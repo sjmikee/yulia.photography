@@ -1,3 +1,4 @@
+import { feminineLinks, getFeminine } from './feminine';
 import { couplesLinks, getCouples } from './couples';
 import { basePath, localeFromPath, type Locale } from '~/i18n/routes';
 import { getIntimate, intimateLinks } from './couples-intimate';
@@ -11,6 +12,7 @@ interface SessionRoutes {
 const sessions: SessionRoutes[] = [
   { links: couplesLinks, localize: getCouples },
   { links: intimateLinks, localize: getIntimate },
+  { links: feminineLinks, localize: getFeminine },
 ];
 
 export function sessionFor(pathname: string) {
