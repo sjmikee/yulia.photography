@@ -8,7 +8,7 @@
 
 | Priority | Observed visitor experience | Decision and success signal |
 |---|---|---|
-| 1 | Family pricing shows an extra-child fee in the intro but no starting price or in-content hero action. At 390×844, the first package price on screen was ₪1,300. | State the actual ₪700 entry point, the included household and the surcharge. Keep the ₪1,300 package first. Offer an immediate family-specific availability inquiry. Count qualified family chats. |
+| 1 | Family pricing shows an extra-child fee in the intro but no starting price or in-content hero action. At 390×844, the first package price on screen was ₪1,300. | State the ₪1,000 entry point, the included household and the surcharge. Keep the ₪1,600 package first. Offer an immediate family-specific availability inquiry. Count qualified family chats. |
 | 1 | All seven pages already have service- and tier-specific WhatsApp links on the full cards. On couples, intimate and personal, package placements are tagged. Family, first-year, pregnancy and feminine had zero explicitly tagged WhatsApp links inside main on the live Hebrew pricing page. The global Hebrew floating message loses the service even on a specific pricing URL. | Fill the attribution gaps and retain the service in floating/header inquiries. Keep one-tap links and existing package identifiers. Measure chats with a known service and a concrete next step. |
 | 2 | The pricing hub lists a starting price within three of its seven descriptions. Homepage cards already display the price and separate service and pricing links for every service. | Bring that clarity to the pricing hub. Leave the homepage hierarchy intact and use it as the design reference. |
 | 2 | The four galleries begin with the images. On the couples gallery the pricing options come after the entire gallery and introductory content. The personal article offers a feminine price link but no price link for its main subject. Two family advice articles have no in-content price link. | Give people who have seen enough a short route to the relevant price. Preserve browsing for visitors who want to keep looking. |
@@ -23,13 +23,13 @@ Values below are a review fixture. Runtime values come from the existing package
 
 | Pricing suffix | Component folder · package source | Prices ₪ | Fully edited photos | What matters at decision time |
 |---|---|---|---|---|
-| couples | couples · `src/lib/couples.ts` | 1000 / 800 / 600 | 50–70 / 40–50 / 30–40 | Premium includes up to two outfits. Classic gives the couple time to settle in. |
-| couples-intimate | intimate · `src/lib/couples-intimate.ts` | 1200 / 900 / 700 | 35–50 / 20–35 / 15–20 | Level of intimacy and clothing are the couple's choice at every tier. A private conversation is a valid first action. |
-| personal | personal · `src/lib/personal.ts` | 1000 / 800 / 600 | 50–70 / 40–50 / 30–40 | Keep the separate gift inquiry and the solo portfolio destination. |
-| feminine | feminine · `src/lib/feminine.ts` | 1200 / 900 / 700 | 35–45 / 25–35 / 20–25 | Link the actual feminine gallery. Studio is quoted separately. |
-| pregnancy | pregnancy · `src/lib/pregnancy.ts` | 1200 / 900 / 700 | 50–70 / 40–50 / 30–40 | Show outdoor basis, studio extra and existing per-child supplement. Do not reuse the family allowance. |
-| family | family · `src/components/pages/family/Pricing.astro`, `src/lib/family.ts` | 1300 / 900 / 700 | 50–70 / 40–50 / 30–40 | Up to two adults and two children. Each additional child is ₪100. |
-| first-year | first-year · `src/components/pages/first-year/Pricing.astro`, `src/lib/first-year.ts` | 1200 / 900 / 700 | 50–70 / 40–50 / 30–40 | Existing page explains cake and set design are arranged separately if requested. Keep this close to the pricing choice. |
+| couples | couples · `src/lib/couples.ts` | 1300 / 1100 / 900 | 50–70 / 40–50 / 30–40 | Premium includes up to two outfits. Classic gives the couple time to settle in. |
+| couples-intimate | intimate · `src/lib/couples-intimate.ts` | 1500 / 1200 / 1000 | 35–50 / 20–35 / 15–20 | Level of intimacy and clothing are the couple's choice at every tier. A private conversation is a valid first action. |
+| personal | personal · `src/lib/personal.ts` | 1300 / 1100 / 900 | 50–70 / 40–50 / 30–40 | Keep the separate gift inquiry and the solo portfolio destination. |
+| feminine | feminine · `src/lib/feminine.ts` | 1500 / 1200 / 1000 | 35–45 / 25–35 / 20–25 | Link the actual feminine gallery. Studio is quoted separately. |
+| pregnancy | pregnancy · `src/lib/pregnancy.ts` | 1500 / 1200 / 1000 | 50–70 / 40–50 / 30–40 | Show outdoor basis, studio extra and existing per-child supplement. Do not reuse the family allowance. |
+| family | family · `src/components/pages/family/Pricing.astro`, `src/lib/family.ts` | 1600 / 1200 / 1000 | 50–70 / 40–50 / 30–40 | Up to two adults and two children. Each additional child is ₪100. |
+| first-year | first-year · `src/components/pages/first-year/Pricing.astro`, `src/lib/first-year.ts` | 1500 / 1200 / 1000 | 50–70 / 40–50 / 30–40 | Existing page explains cake and set design are arranged separately if requested. Keep this close to the pricing choice. |
 
 Public links use `/pricing/<suffix>` and `/ru/pricing/<suffix>`. Service slugs generally append `-photography`, except intimate is `intimate-couples-photography`. The only standalone galleries in this checkout are `/gallery/couples`, `/gallery/couples-intimate`, `/gallery/solo`, `/gallery/feminine` and `/gallery/pregnancy`, plus Russian counterparts. Use locale-aware links. In case of drift, check the current pages and data before applying this fixture.
 
@@ -129,8 +129,8 @@ Run build-dependent tests **after a fresh build**. Run the SEO script for change
 
 | Start | Action | Required observable result |
 |---|---|---|
-| HE organic couples pricing | Compare → Classic WhatsApp | Premium is first, Classic shows ₪800, outgoing link names couples and Classic; each real tap emits once on a production host. |
-| RU family pricing | Compare → Basic | Family base is ₪700 and allowance/surcharge are visible in Russian. Anchor and package-specific RU message match. |
+| HE organic couples pricing | Compare → Classic WhatsApp | Premium is first, Classic shows ₪1,100, outgoing link names couples and Classic; each real tap emits once on a production host. |
+| RU family pricing | Compare → Basic | Family base is ₪1,000 and allowance/surcharge are visible in Russian. Anchor and package-specific RU message match. |
 | HE pregnancy and feminine | Open card CTA and inspect decoded links | Two different services; pregnancy's child charge stays service-specific. Both have distinct package placement labels. |
 | Intimate pricing | Use hero consultation, then inspect Premium | Hero allows a conversation without selecting a tier; premium retains distinct intimate image range and correct target. |
 | Homepage, services hub, gallery/solo, couples gallery | Follow an in-content pricing path | Correct service and locale; two couples choices are distinguishable; photos still open/close with focus restored. |

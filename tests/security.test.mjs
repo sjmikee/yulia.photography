@@ -273,7 +273,9 @@ await test('public price lookup requires an invitation and ignores arbitrary pho
   state.expires_at = new Date(Date.now() + 86400000).toISOString();
   const response = await invoke(`phone=0509999999&token=${token}`);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).phone, '0501234567');
+  const preview = await response.json();
+  assert.equal(preview.phone, '0501234567');
+  assert.equal(preview.price, '500', 'Keep the price saved with the booking');
   assert.deepEqual(state.queries.at(-1).values, [invitationId, 42, '0501234567']);
 });
 
@@ -399,6 +401,7 @@ await test('Russian price preview selects the signed language, duration and publ
     assert.equal(data.locale, 'ru');
     assert.equal(data.contract_version, '1');
     assert.equal(data.duration_label, 'От одного до двух часов');
+    assert.equal(data.price, '500', 'Keep the price saved with the booking');
     assert.equal(
       data.template,
       conf === '1' ? '/contract_template_ru_fillable.pdf' : '/contract_template_conf_ru_fillable.pdf'

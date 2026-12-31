@@ -38,13 +38,13 @@ Language switching currently uses full document navigation (`data-astro-reload`)
 
 Prices remain in the existing `PRICES` source. Pregnancy package identifiers, photo quantities, child supplement, and photographs are shared. Localized package presentation is returned by `getPregnancy(locale)`; existing Hebrew exports remain compatible with other pages. No database keys or business terms were changed.
 
-Public estimated durations remain distinct from the contract duration system. The owner resolved the family starting-price discrepancy: use the central family price everywhere (700 ILS starting price). The owner confirmed a homepage delivery promise of 14 business days in both languages. Contract wording remains a separate pending item.
+Public estimated durations remain distinct from the contract duration system. The owner resolved the family starting-price discrepancy: use the central family price everywhere. The owner confirmed a homepage delivery promise of 14 business days in both languages. Contract wording remains a separate pending item.
 
 The Russian gallery uses the existing 26-image selection with explicit Russian descriptions. Localized gallery labels travel on each component instance, avoiding stale language after client navigation. Rubik is already installed and supplies Cyrillic glyphs; font resources are used when the Russian font is applied. Hebrew continues to use Heebo.
 
 ## Couples milestone
 
-Pregnancy was reviewed by the owner. Couples is the second review unit: service, pricing and the shared 25-image couples gallery. Existing prices (600/800/1000 ILS), package IDs, quantities, booking terms and lead-source identifiers are preserved. `getCouples(locale)` provides localized packages, facts, offers and contact messages. Image descriptions are explicit and keyed by the existing filenames.
+Pregnancy was reviewed by the owner. Couples is the second review unit: service, pricing and the shared 25-image couples gallery. Prices come from `PRICES`. Package IDs, quantities, booking terms and lead-source identifiers are preserved. `getCouples(locale)` provides localized packages, facts, offers and contact messages. Image descriptions are explicit and keyed by the existing filenames.
 
 Russian navigation now groups pregnancy and couples. Intimate service/pricing links now lead to their Russian equivalents. The floating WhatsApp message follows the current photography type; switching language preserves the couples booking anchor as well as package anchors.
 
@@ -70,7 +70,7 @@ Validation includes 15 responsive checks at 320, 390, 768, 1024 and 1440 pixels,
 
 ## Family milestone
 
-The owner approved feminine/boudoir. Family service and pricing are translated using shared templates and existing photo assets. The old family hero referenced a missing file; it now uses the existing mother-and-child photo from `family_gallery`, with a mobile crop that keeps both faces visible. There is no existing standalone family gallery, so no gallery route was invented. The Hebrew service page previously advertised 600 ILS; the owner explicitly approved using the central family price everywhere. Both languages now use 700 ILS from `PRICES`, with packages at 700/900/1300 ILS.
+The owner approved feminine/boudoir. Family service and pricing are translated using shared templates and existing photo assets. The old family hero referenced a missing file; it now uses the existing mother-and-child photo from `family_gallery`, with a mobile crop that keeps both faces visible. There is no existing standalone family gallery, so no gallery route was invented. The Hebrew service page previously advertised 600 ILS; the owner explicitly approved using the central family price everywhere. Both languages use the family tiers from `PRICES`.
 
 The two-adult/two-child inclusion and 100 ILS extra-child charge are preserved. The extra-child amount is shared between translated prose and cards. FAQs, booking steps, image descriptions and package-specific WhatsApp inquiries are translated. Pregnancy crosslinks remain Russian; first-year pricing now links to its Russian translation. The shared bottom contact component accepts translated content while retaining its Hebrew defaults elsewhere.
 
@@ -80,7 +80,7 @@ Validation covers both pages at five viewport widths, mobile navigation, both la
 
 The owner approved family. First-birthday service and pricing now share localized templates, with Russian copy, metadata, photo descriptions, reviews, FAQs, booking steps and package-specific WhatsApp inquiries. Existing photographs are retained; there is no standalone first-year gallery. The landscape hero retains its aspect ratio and uses a mobile crop around the child.
 
-Prices remain sourced from the central list (700/900/1200 ILS). Durations, photo quantities, studio surcharge, cake/decor exclusions, delivery and booking terms are preserved. Family crosslinks now work in Russian in both directions. All photography categories are now in Russian navigation; indexing remains disabled pending the complete-site release review.
+Prices remain sourced from the central list (`PRICES`). Durations, photo quantities, studio surcharge, cake/decor exclusions, delivery and booking terms are preserved. Family crosslinks now work in Russian in both directions. All photography categories are now in Russian navigation; indexing remains disabled pending the complete-site release review.
 
 ## Homepage milestone
 
@@ -96,7 +96,7 @@ About and Contact now use shared Hebrew/Russian templates at `/about`, `/contact
 
 ## Service and pricing overview milestone
 
-The service and pricing overviews now share localized templates at `/services`, `/pricing`, `/ru/services` and `/ru/pricing`. All seven categories are linked in both languages. The missing family pricing card is added, using the central 700 ILS starting price, and the broken family service image is replaced with the existing family photo used on the service page. Pregnancy and feminine starting prices still come from `PRICES`. Card action text and accessible link labels, image descriptions, breadcrumbs, metadata and the pricing WhatsApp inquiry are localized. Russian navigation and footer include both overviews. Browser checks cover both pages at five viewport widths (320–1440 pixels), all seven category cards and images, the family starting price, accessible link labels, breadcrumbs, language switching and mobile navigation.
+The service and pricing overviews now share localized templates at `/services`, `/pricing`, `/ru/services` and `/ru/pricing`. All seven categories are linked in both languages. The missing family pricing card is added, using the central family starting price, and the broken family service image is replaced with the existing family photo used on the service page. Pregnancy and feminine starting prices still come from `PRICES`. Card action text and accessible link labels, image descriptions, breadcrumbs, metadata and the pricing WhatsApp inquiry are localized. Russian navigation and footer include both overviews. Browser checks cover both pages at five viewport widths (320–1440 pixels), all seven category cards and images, the family starting price, accessible link labels, breadcrumbs, language switching and mobile navigation.
 
 ## Completed-page link audit
 
