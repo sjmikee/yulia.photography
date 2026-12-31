@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, access } from 'node:fs/promises';
 import { test } from 'node:test';
+import { PRICES } from '../src/lib/pricing.ts';
 const root = new URL('../dist/client/', import.meta.url);
 let built = true;
 try {
@@ -8,6 +9,7 @@ try {
 } catch {
   built = false;
 }
+const visibleText = (html) => html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const tag = (html, name, attribute, value) =>
   (html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) || []).find((t) => t.includes(`${attribute}="${value}"`)) || '';
@@ -124,11 +126,10 @@ test(
     for (const locale of ['', 'ru/']) {
       const service = await read(`${locale}services/family-photography/index.html`);
       const pricing = await read(`${locale}pricing/family/index.html`);
-      const visible = (html) => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
       assert.ok(tag(service, 'img', 'fetchpriority', 'high'), 'Family hero must render an image');
-      assert.match(visible(service), /700/);
-      assert.doesNotMatch(visible(service), /600/);
-      for (const amount of [700, 900, 1300]) assert.ok(visible(pricing).includes(String(amount)));
+      assert.ok(visibleText(service).includes(String(PRICES['משפחה'][1])));
+      assert.doesNotMatch(visibleText(service), /\b(?:600|700)\b/);
+      for (const amount of Object.values(PRICES['משפחה'])) assert.ok(visibleText(pricing).includes(String(amount)));
     }
   }
 );
@@ -141,8 +142,8 @@ test(
       const service = await read(locale + 'services/first-year-photography/index.html');
       const pricing = await read(locale + 'pricing/first-year/index.html');
       assert.ok(tag(service, 'img', 'fetchpriority', 'high'));
-      assert.match(service.replace(/<[^>]+>/g, ' '), /700/);
-      for (const amount of [700, 900, 1200]) assert.ok(pricing.includes(String(amount)));
+      assert.ok(visibleText(service).includes(String(PRICES['שנה'][1])));
+      for (const amount of Object.values(PRICES['שנה'])) assert.ok(visibleText(pricing).includes(String(amount)));
       assert.ok(service.includes('href="/' + locale + 'pricing/first-year"'));
       assert.ok(pricing.includes('href="/' + locale + 'services/family-photography"'));
     }
@@ -193,9 +194,8 @@ test('overview pages expose all seven categories in each language', { skip: !bui
         for (const [, href] of article.matchAll(/href="([^"]*)"/g)) assert.ok(href.startsWith(`/${locale}${page}/`));
       }
       if (page === 'pricing')
-        assert.match(
-          articles.find((a) => a.includes('/pricing/family')),
-          /700/
+        assert.ok(
+          visibleText(articles.find((a) => a.includes('/pricing/family'))).includes(String(PRICES['משפחה'][1]))
         );
     }
   }

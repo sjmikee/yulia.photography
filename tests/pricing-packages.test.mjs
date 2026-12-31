@@ -1,13 +1,23 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { PRICES } from '../src/lib/pricing.ts';
+import publicTitles from '../src/lib/marketing/public-titles.json' with { type: 'json' };
 
 const root = new URL('../dist/client/', import.meta.url);
 const illustrated = ['feminine', 'couples-intimate', 'couples', 'personal', 'pregnancy'];
-const categories = [...illustrated, 'family', 'first-year'];
+const categories = {
+  feminine: 'נשיות',
+  'couples-intimate': 'זוגיות-אינטימי',
+  couples: 'זוגיות',
+  personal: 'בוק-אישי',
+  pregnancy: 'הריון',
+  family: 'משפחה',
+  'first-year': 'שנה',
+};
 
 for (const prefix of ['', 'ru/']) {
-  for (const category of categories) {
+  for (const [category, priceKey] of Object.entries(categories)) {
     const route = prefix + 'pricing/' + category;
     test(
       route + ' exposes three ordered offers and one shared summary',
@@ -43,6 +53,17 @@ for (const prefix of ['', 'ru/']) {
           return Number(offer.match(/class="package-price"[^>]*>\s*<span[^>]*>(\d+)/)?.[1]);
         });
         assert.ok(prices[0] > prices[1] && prices[1] > prices[2]);
+        assert.deepEqual(prices, Object.values(PRICES[priceKey]).reverse());
+        const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+        if (category !== 'family') {
+          const amounts = category === 'couples-intimate' ? [prices[2]] : [...prices].reverse();
+          assert.deepEqual(description?.match(/\d{3,}/g)?.map(Number), amounts);
+        }
+        const title = html.match(/<title>(.*?)<\/title>/s)?.[1].trim();
+        if (['pregnancy', 'feminine', 'first-year'].includes(category)) {
+          assert.ok(title.includes(prices[2] + ' ₪'));
+          assert.ok(publicTitles.includes(title), 'Price-bearing title missing from marketing dashboard: ' + title);
+        }
       }
     );
   }

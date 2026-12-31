@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { PRICES } from '../src/lib/pricing.ts';
+import { packageDurationHours } from '../src/lib/session-duration.ts';
 
 async function endpoint(path, dependencies) {
   const text = await readFile(new URL(`../src/pages/api/${path}.ts`, import.meta.url), 'utf8');
@@ -53,16 +55,16 @@ test('booking insertion returns 404 for absent clients and uses authoritative pr
         return result;
       },
     },
-    '../../lib/pricing': { PRICES: { family: { 1: 900 } } },
-    '../../lib/session-duration': { packageDurationHours: () => 2 },
+    '../../lib/pricing': { PRICES },
+    '../../lib/session-duration': { packageDurationHours },
   });
-  const invoke = () => {
+  const invoke = (session_type = 'משפחה', package_type = '1', additional_price = '50') => {
     const body = new FormData();
     for (const [key, value] of Object.entries({
       client_id: '7',
-      session_type: 'family',
-      package_type: '1',
-      additional_price: '50',
+      session_type,
+      package_type,
+      additional_price,
       price: '1',
     }))
       body.set(key, value);
@@ -76,5 +78,18 @@ test('booking insertion returns 404 for absent clients and uses authoritative pr
   assert.equal(response.headers.get('location'), '/clients/7#session-42');
   assert.equal(queries.length, 2);
   assert.ok(queries[1].text.includes('FROM clients WHERE id ='));
-  assert.deepEqual(queries[1].values, ['family', 1, 950, 950, '{"duration":"2"}', 7]);
+  assert.deepEqual(queries[1].values, ['משפחה', 1, 1050, 1050, '{"duration":"2"}', 7]);
+
+  for (const [type, tier, expected] of [
+    ['תדמית', 2, 1100],
+    ['אירוע', 4, 2300],
+    ['אירוע', 5, 4300],
+    ['אירוע', 6, 6200],
+    ['ללא-מחיר', 1, 0],
+  ]) {
+    const before = queries.length;
+    await invoke(type, String(tier), '0');
+    assert.equal(queries.length, before + 1);
+    assert.deepEqual(queries.at(-1).values.slice(0, 4), [type, tier, expected, expected]);
+  }
 });
