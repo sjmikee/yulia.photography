@@ -54,7 +54,7 @@ for (const prefix of ['', 'ru/']) {
         });
         assert.ok(prices[0] > prices[1] && prices[1] > prices[2]);
         assert.deepEqual(prices, Object.values(PRICES[priceKey]).reverse());
-        const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+        const description = html.match(/<meta\b(?=[^>]*\bname="description")[^>]*\bcontent="([^"]+)"/)?.[1];
         if (category !== 'family') {
           const amounts = category === 'couples-intimate' ? [prices[2]] : [...prices].reverse();
           assert.deepEqual(description?.match(/\d{3,}/g)?.map(Number), amounts);
