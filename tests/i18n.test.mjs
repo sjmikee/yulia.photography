@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { clientReviews } from '../src/i18n/client-reviews.ts';
 const source = await readFile(new URL('../src/i18n/routes.ts', import.meta.url), 'utf8');
 async function loadRoutes(source) {
   const { outputText } = ts.transpileModule(source, {
@@ -10,6 +11,14 @@ async function loadRoutes(source) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 }
 const routes = await loadRoutes(source);
+
+test('every reviewer has a nonempty display name without Hebrew characters on Russian pages', () => {
+  for (const [id, review] of Object.entries(clientReviews)) {
+    const name = review.ruName ?? review.name;
+    assert.ok(name.trim(), id);
+    assert.doesNotMatch(name, /[\u0590-\u05ff]/, id);
+  }
+});
 
 test('only complete registered page pairs receive Russian URLs; private paths and assets never do', () => {
   for (const path of Object.values(routes.translatedRoutes)) {

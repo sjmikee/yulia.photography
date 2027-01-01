@@ -104,6 +104,7 @@ export const clientReviews = {
   },
   cristina: {
     name: 'כריסטינה לסנוי',
+    ruName: 'Кристина',
     rating: 5,
     session: 'family',
     original: 'he',
