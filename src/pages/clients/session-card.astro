@@ -11,7 +11,7 @@ try {
 } catch {
   return new Response('Invalid session', { status: 400 });
 }
-let record;
+let record: Record<string, unknown> | undefined;
 try {
   [record] = await sql`SELECT row_to_json(s) AS session,
     json_build_object('id', c.id, 'name', c.name, 'phone', c.phone, 'email', c.email) AS client,

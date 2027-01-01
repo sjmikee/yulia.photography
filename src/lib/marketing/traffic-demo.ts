@@ -53,7 +53,7 @@ export function trafficDemo(p: Period, zone: string) {
       ['/pricing/couples', '/gallery/couples', '/contact'],
     ],
     ['channels', 'ערוצי הגעה', 'ערוץ', 'ביקורים', ['Organic Search', 'Organic Social', 'Direct', 'Referral']],
-  ] as const)
+  ] satisfies [string, string, string, string, string[]][])
     panel.tables.push(
       table(
         key,

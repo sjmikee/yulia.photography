@@ -73,6 +73,20 @@ function setup(method = 'POST') {
   };
   return { edit, navigate, events, form, field, confirmations: () => confirmations };
 }
+
+test('leaving the page prompts only when the form has unsaved edits', () => {
+  const { edit, events, field } = setup();
+  const prompts = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    events.beforeunload(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(prompts(), false);
+  edit();
+  assert.equal(prompts(), true);
+  field.value = 'Original';
+  assert.equal(prompts(), false);
+});
 test('unsaved edits block navigation; successful save clears the guard', () => {
   const app = setup();
   app.edit();

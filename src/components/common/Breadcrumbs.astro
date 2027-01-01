@@ -2,11 +2,10 @@
 import { localeFromPath } from '~/i18n/routes';
 import { ui } from '~/i18n/ui';
 const labels = ui(localeFromPath(Astro.url.pathname));
-/**
- * Breadcrumbs component
- * Props:
- * - items: Array<{ label: string; href?: string }>
- */
+
+interface Props {
+  items?: Array<{ label: string; href?: string }>;
+}
 
 const { items = [] } = Astro.props;
 ---

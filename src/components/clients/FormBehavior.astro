@@ -199,10 +199,7 @@
     }
   });
   window.addEventListener('beforeunload', (event) => {
-    if (dirty()) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
+    if (dirty()) event.preventDefault();
   });
   window.addEventListener('pageshow', () => {
     document.querySelectorAll<HTMLFormElement>('form').forEach((form) => {

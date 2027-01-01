@@ -3,6 +3,7 @@ export const prerender = false;
 import Layout from '../../../layouts/ClientLayout.astro';
 import Panel from '../../../components/marketing/Panel.astro';
 import { websiteTraffic } from '../../../lib/marketing/website-traffic';
+import type { Panel as TrafficPanel } from '../../../lib/marketing/model';
 import { setting } from '../../../lib/marketing/ga-client';
 import DateFilter from '../../../components/marketing/DateFilter.astro';
 import { dayIn, periodFor, previous } from '../../../lib/marketing/dates';
@@ -13,7 +14,7 @@ q.set('preset', selected);
 const demo = import.meta.env.DEV && !process.env.VERCEL && import.meta.env.MARKETING_DEMO === '1';
 const zone = demo ? 'Asia/Jerusalem' : setting('MARKETING_GA_TIMEZONE') || 'Asia/Jerusalem';
 let includesToday = false,
-  data,
+  data: TrafficPanel | undefined,
   invalid = false;
 try {
   const now = new Date();

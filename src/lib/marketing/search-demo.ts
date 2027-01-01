@@ -43,7 +43,7 @@ export function searchDemo(p: Period, zone = 'America/Los_Angeles') {
     ['query', 'מה חיפשו', ['צילומי זוגיות בטבע', 'חבילת צילומי הריון']],
     ['country', 'מדינות', ['isr', 'usa']],
     ['device', 'מכשירים', ['MOBILE', 'DESKTOP']],
-  ] as const) {
+  ] satisfies [string, string, string[]][]) {
     panel.tables.push({
       key,
       title,
