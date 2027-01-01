@@ -302,7 +302,7 @@ import { UI } from 'astrowind:config';
       observe(whatsapp, document.querySelector('#footer'), 0);
       observe(top, document.querySelector('#footer'), 0);
       const updateAll = () => { update(whatsapp); update(top); };
-      if (document.querySelector('[data-package-comparison]')) {
+      if (document.querySelector('[data-package-comparison], .home-page')) {
         const inline = new IntersectionObserver((entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) visibleEnquiries.add(entry.target);

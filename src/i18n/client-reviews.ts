@@ -27,6 +27,7 @@ export const clientReviews = {
   },
   hila: {
     name: 'הלה מנשה',
+    ruName: 'Хила Менаше',
     rating: 5,
     session: 'feminine',
     original: 'he',

@@ -9,34 +9,39 @@ import { getPermalink } from '~/utils/permalinks';
 
 export interface Props {
   post: Post;
+  compact?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, compact } = Astro.props;
 const image = await findImage(post.image);
+const sizes = compact ? '(min-width: 1024px) 230px, (min-width: 768px) 45vw, 88px' : '(max-width: 900px) 400px, 900px';
 
 const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : '';
 ---
 
 <article
-  class="blog-card mb-6 transition intersect-once intersect-quarter motion-safe:opacity-0 motion-safe:intersect:animate-fade"
+  class:list={[
+    'blog-card mb-6 transition intersect-once intersect-quarter motion-safe:opacity-0 motion-safe:intersect:animate-fade',
+    { compact },
+  ]}
 >
   <div class="relative md:h-64 bg-gray-400 dark:bg-slate-700 rounded-sm shadow-lg mb-6">
     {
       image &&
         (link ? (
-          <a href={link}>
+          <a href={link} tabindex={compact ? -1 : undefined} aria-hidden={compact || undefined}>
             <Image
               src={image}
               class="w-full md:h-full rounded-sm shadow-lg bg-gray-400 dark:bg-slate-700"
               widths={[400, 900]}
               width={400}
-              sizes="(max-width: 900px) 400px, 900px"
+              sizes={sizes}
               alt={post.title}
               aspectRatio="16:9"
               layout="cover"
               loading="lazy"
               decoding="async"
-              objectPosition="right"
+              objectPosition={compact ? 'right 35%' : 'right'}
             />
           </a>
         ) : (
@@ -45,13 +50,13 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
             class="w-full md:h-full rounded-sm shadow-lg bg-gray-400 dark:bg-slate-700"
             widths={[400, 900]}
             width={400}
-            sizes="(max-width: 900px) 400px, 900px"
+            sizes={sizes}
             alt={post.title}
             aspectRatio="16:9"
             layout="cover"
             loading="lazy"
             decoding="async"
-            objectPosition="right"
+            objectPosition={compact ? 'right 35%' : 'right'}
           />
         ))
     }
@@ -72,5 +77,38 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
     }
   </h3>
 
-  <p class="text-muted dark:text-slate-400 text-lg">{post.excerpt}</p>
+  {!compact && <p class="text-muted dark:text-slate-400 text-lg">{post.excerpt}</p>}
 </article>
+
+<style>
+  .compact h3 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  .compact > div {
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+  }
+  .compact :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 767px) {
+    .compact {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0;
+    }
+    .compact > div {
+      flex: 0 0 88px;
+      margin-bottom: 0;
+    }
+    .compact h3 {
+      font-size: 1rem;
+      margin: 0;
+    }
+  }
+</style>
