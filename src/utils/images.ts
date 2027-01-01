@@ -5,7 +5,12 @@ import type { MetaDataOpenGraph as OpenGraph } from '~/types';
 const load = async function () {
   let images: Record<string, () => Promise<unknown>> | undefined = undefined;
   try {
-    images = import.meta.glob('~/assets/**/*.{jpeg,jpg,png,tiff,webp,gif,svg,JPEG,JPG,PNG,TIFF,WEBP,GIF,SVG}');
+    // Favicons and logos are imported directly by their components.
+    images = import.meta.glob([
+      '~/assets/**/*.{jpeg,jpg,png,tiff,webp,gif,svg,JPEG,JPG,PNG,TIFF,WEBP,GIF,SVG}',
+      '!~/assets/favicons/**',
+      '!~/assets/images/yk_logo_*.png',
+    ]);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     // continue regardless of error

@@ -1,0 +1,2 @@
+# Expose Astro dependencies for pnpm users.
+shamefullyHoist: true

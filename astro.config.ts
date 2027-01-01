@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { defineConfig, fontProviders } from 'astro/config';
+import heeboRanges from '@fontsource-variable/heebo/unicode.json';
 
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
@@ -30,10 +31,20 @@ export default defineConfig({
 
   fonts: [
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.local(),
       name: 'Heebo',
-      weights: [400, 500, 'bold'],
-      subsets: ['hebrew', 'latin'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2'],
+            unicodeRange: [heeboRanges.hebrew],
+          },
+          {
+            src: ['@fontsource-variable/heebo/files/heebo-latin-wght-normal.woff2'],
+            unicodeRange: [heeboRanges.latin],
+          },
+        ],
+      },
       cssVariable: '--font-heebo',
     },
   ],
