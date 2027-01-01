@@ -8,23 +8,23 @@ Reviewed public search results for צילומי הריון מחיר חבילות
 
 ## Competitor findings
 
-| Page | Observed content | Application to these pages |
-| --- | --- | --- |
-| [Liron Aloni maternity pricing](https://www.lironstudio.com/pregnentpricing) | An ₪800 studio offer specifies one hour, edited-photo count, clothing/accessories and a separate outdoor supplement. | Answer the price question immediately and distinguish inclusions from extras. |
-| [Efrat Saar maternity pricing](https://www.efratsaar.com/maternitypricelist) | ₪1,450 and ₪1,750 packages specify duration, participants, basic versus full editing, delivery and geographic limits. | Make package selection, child supplements and delivery timing easy to understand. This is a content benchmark outside the core local area. |
+| Page                                                                                                       | Observed content                                                                                                               | Application to these pages                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Liron Aloni maternity pricing](https://www.lironstudio.com/pregnentpricing)                               | An ₪800 studio offer specifies one hour, edited-photo count, clothing/accessories and a separate outdoor supplement.           | Answer the price question immediately and distinguish inclusions from extras.                                                                               |
+| [Efrat Saar maternity pricing](https://www.efratsaar.com/maternitypricelist)                               | ₪1,450 and ₪1,750 packages specify duration, participants, basic versus full editing, delivery and geographic limits.          | Make package selection, child supplements and delivery timing easy to understand. This is a content benchmark outside the core local area.                  |
 | [Studio Or: first birthday versus cake smash](https://www.studioor.co.il/post/צילומי-גיל-שנה-או-סמאש-קייק) | Explains the two experiences; lists ₪1,100 birthday and ₪1,380 cake-smash studio packages, with a separate outdoor supplement. | Address cake-smash intent without inventing a cake package. Explain the natural/family session and ask visitors to clarify special requests before booking. |
-| [Maayan Druyan: Holon](https://maayandruyan.com/locations/holon) | Local location guidance, work samples, service links and questions about logistics. | Use supported Holon/central-Israel context and link to existing work; avoid invented studio addresses or travel promises. |
+| [Maayan Druyan: Holon](https://maayandruyan.com/locations/holon)                                           | Local location guidance, work samples, service links and questions about logistics.                                            | Use supported Holon/central-Israel context and link to existing work; avoid invented studio addresses or travel promises.                                   |
 
 These observations suggest opportunities to improve usefulness and intent alignment. They do not establish why a competitor ranks or prove that matching a content feature will cause a ranking increase.
 
 ## Search intent and page ownership
 
-| URL | Primary intent | Supporting Hebrew phrases |
-| --- | --- | --- |
-| `/pricing/pregnancy` | Price and package comparison | צילומי הריון מחיר, מחירון צילומי הריון, חבילות צילומי הריון, מחיר צילומי הריון בחולון |
-| `/pricing/first-year` | First-birthday price and package comparison | צילומי גיל שנה מחיר, מחירון צילומי גיל שנה, צילומי יום הולדת שנה, צילומי גיל שנה במרכז |
-| `/services/pregnancy-photography` | Experience and portfolio | צילומי הריון, צילומי הריון בטבע, צילומי הריון בים |
-| `/services/first-year-photography` | Experience and preparation | צילומי גיל שנה, צילומי יום הולדת ראשון |
+| URL                                | Primary intent                              | Supporting Hebrew phrases                                                              |
+| ---------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `/pricing/pregnancy`               | Price and package comparison                | צילומי הריון מחיר, מחירון צילומי הריון, חבילות צילומי הריון, מחיר צילומי הריון בחולון  |
+| `/pricing/first-year`              | First-birthday price and package comparison | צילומי גיל שנה מחיר, מחירון צילומי גיל שנה, צילומי יום הולדת שנה, צילומי גיל שנה במרכז |
+| `/services/pregnancy-photography`  | Experience and portfolio                    | צילומי הריון, צילומי הריון בטבע, צילומי הריון בים                                      |
+| `/services/first-year-photography` | Experience and preparation                  | צילומי גיל שנה, צילומי יום הולדת ראשון                                                 |
 
 Cake-smash terminology is explanatory, not a claim that an unverified service is sold. No search-volume or keyword-difficulty figures were available. The service/pricing separation is an intent strategy, not a confirmed diagnosis of keyword cannibalization.
 

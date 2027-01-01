@@ -1,21 +1,22 @@
 ---
+
 ---
 
 <!-- Google Tag Manager -->
 <script is:inline>
-window.addEventListener('load', function() {
+  window.addEventListener('load', function () {
     if (!['yulia.photography', 'www.yulia.photography'].includes(window.location.hostname)) return;
     if (/^\/(?:ru\/)?(?:clients(?:\/|$)|(?:contract|thank_you)\/?$)/.test(window.location.pathname)) return;
-    (function(w,d,s,l,i){
-        w[l]=w[l]||[];
-        w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
-        const f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),
-            dl=l!='dataLayer'?'&l='+l:'';
-        j.async=true;
-        j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-        f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-PNSPZVVG');
-});
+    (function (w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      const f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l != 'dataLayer' ? '&l=' + l : '';
+      j.async = true;
+      j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-PNSPZVVG');
+  });
 </script>
 <!-- End Google Tag Manager -->

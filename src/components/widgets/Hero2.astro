@@ -85,13 +85,13 @@ const {
             )
           }
           {
-          tagline && (
-            <p
-              class="text-base text-secondary dark:text-blue-200 font-bold tracking-wide uppercase intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
-              set:html={tagline}
-            />
-          )
-        }
+            tagline && (
+              <p
+                class="text-base text-secondary dark:text-blue-200 font-bold tracking-wide uppercase intersect-once motion-safe:intersect:animate-fade motion-safe:opacity-0 intersect-quarter"
+                set:html={tagline}
+              />
+            )
+          }
         </div>
         {content && <Fragment set:html={content} />}
       </div>

@@ -12,12 +12,12 @@
 
 ## Indexing sample
 
-| URL | Inspection result | Action |
-| --- | --- | --- |
-| `/pricing/pregnancy` | Indexed; Google's canonical matches the inspected URL; crawl successful September 26 | No indexing request necessary |
-| `/services/pregnancy-photography` | Unknown to Google; live test passed | Indexing request accepted October 11 |
-| `/ru/services/pregnancy-photography` | Unknown to Google; live test passed | Indexing request accepted October 11 |
-| `/ru/pricing/pregnancy` | Unknown to Google | Google's request-time live validation completed; indexing request accepted October 12 |
+| URL                                  | Inspection result                                                                    | Action                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `/pricing/pregnancy`                 | Indexed; Google's canonical matches the inspected URL; crawl successful September 26 | No indexing request necessary                                                         |
+| `/services/pregnancy-photography`    | Unknown to Google; live test passed                                                  | Indexing request accepted October 11                                                  |
+| `/ru/services/pregnancy-photography` | Unknown to Google; live test passed                                                  | Indexing request accepted October 11                                                  |
+| `/ru/pricing/pregnancy`              | Unknown to Google                                                                    | Google's request-time live validation completed; indexing request accepted October 12 |
 
 The live homepages and these four service/pricing pages returned HTTP 200, permitted indexing, declared their own canonical, and supplied reciprocal Hebrew/Russian and x-default alternate links. All six URLs appear in the live 60-URL sitemap. No technical blocker was found in this sample. Indexing requests do not guarantee inclusion or ranking, and this was not an inspection of every site URL.
 
@@ -35,12 +35,12 @@ The live homepages and these four service/pricing pages returned HTTP 200, permi
 
 Four Event-scoped custom dimensions were created and verified October 12:
 
-| Reporting name | Event parameter |
-| --- | --- |
-| Photography service | `service` |
-| Page language | `page_language` |
-| Contact method | `contact_method` |
-| Button location | `button_location` |
+| Reporting name      | Event parameter   |
+| ------------------- | ----------------- |
+| Photography service | `service`         |
+| Page language       | `page_language`   |
+| Contact method      | `contact_method`  |
+| Button location     | `button_location` |
 
 `contact_click` is intentionally not marked as a key event or called a booking. Existing GTM contact events remain unchanged for historical continuity; do not add their counts to `contact_click`, since the same action can be represented in both event families. Use only `contact_click` for the new detailed contact report.
 

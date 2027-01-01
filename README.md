@@ -30,6 +30,3 @@ You can create an optimized production build with:
 ```shell
 npm run build
 ```
-
-
-

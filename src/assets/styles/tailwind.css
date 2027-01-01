@@ -21,9 +21,9 @@
 }
 
 @theme inline {
-    --font-sans: var(--site-font);
-    --font-serif: var(--site-font);
-    --font-heading: var(--site-font);
+  --font-sans: var(--site-font);
+  --font-serif: var(--site-font);
+  --font-heading: var(--site-font);
 }
 
 @utility bg-page {
@@ -137,19 +137,23 @@
 
 @media (max-width: 768px) {
   #staticHeroDesktop {
-      display: none;
+    display: none;
   }
 
   #staticHeroMobile {
-      display: block;
+    display: block;
   }
 }
 
-:root { --site-font: var(--font-heebo); }
-:root[lang="ru"] { --site-font: "Rubik Variable", Arial, sans-serif; }
+:root {
+  --site-font: var(--font-heebo);
+}
+:root[lang='ru'] {
+  --site-font: 'Rubik Variable', Arial, sans-serif;
+}
 
 /* Russian headings can contain words wider than a narrow phone viewport. */
-:root[lang="ru"] :is(h1, h2, h3) {
+:root[lang='ru'] :is(h1, h2, h3) {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
