@@ -1,21 +1,38 @@
 ---
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
+import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
+import { session } from '~/lib/sessions/personal';
+import { enquiryPhotos, presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { personalMessages } from '~/i18n/personal';
-import { getPersonal } from '~/lib/personal';
-const locale = localeFromPath(Astro.url.pathname);
-const t = personalMessages('gallery', locale);
-const link = (path: string) => translatedPath(path, locale) ?? path;
-const { packages: personalPackages, journey: personalJourney } = getPersonal(locale);
-const personalGalleryImages = getPersonalGalleryImages(locale);
-const hero = personalGalleryImages[0];
+import { personalLinks, getPersonal } from '~/lib/personal';
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Gallery from '~/components/photoshoots/Gallery.astro';
 import Journey from '~/components/photoshoots/Journey.astro';
-import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
 import Button from '~/components/ui/Button.astro';
-import { getPersonalGalleryImages } from '~/lib/personal-gallery';
+import GalleryInvitation from '~/components/photoshoots/GalleryInvitation.astro';
+import { getPersonalGalleryImages, selectPersonalPhotos } from '~/lib/personal-gallery';
+
+const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
+const service = personalMessages('service', locale);
+const t = personalMessages('gallery', locale);
+const link = (path: string) => translatedPath(path, locale) ?? path;
+const { packages: personalPackages, journey, whatsapp } = getPersonal(locale);
+const pricing = link(personalLinks.pricing + '#packages');
+const priceLabel = t('pricingLink', personalPackages[0].price);
+// IDs belong to the exports. Reordering this page must not change enquiry links or hub images.
+const photos = getPersonalGalleryImages(locale);
+const sequence = selectPersonalPhotos(
+  photos,
+  [1, 20, 3, 2, 7, 16, 5, 4, 10, 11, 8, 17, 18, 9, 13, 12, 6, 15, 22, 23, 19, 14, 21, 25, 24]
+);
+if (sequence.length !== photos.length || new Set(sequence).size !== photos.length)
+  throw new Error('Incomplete personal gallery sequence');
+const personalGalleryImages = enquiryPhotos(sequence, locale, Astro.site, 'gallery', whatsapp);
+
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -23,63 +40,98 @@ const metadata = {
   openGraph: {
     images: [
       {
-        url: `~/assets/solo_gallery/${hero.filename}`,
-        width: hero.image.width,
-        height: hero.image.height,
-        alt: hero.alt,
+        url: `~/assets/solo_gallery/${photos[0].filename}`,
+        width: photos[0].image.width,
+        height: photos[0].image.height,
+        alt: photos[0].alt,
       },
     ],
   },
 };
 const breadcrumbs = [
-  { url: link('/services/personal-photography'), name: t('serviceLabel') },
-  { url: link('/gallery/solo'), name: t('pageLabel') },
+  { url: link(personalLinks.service), name: t('serviceLabel') },
+  { url: link(personalLinks.gallery), name: t('pageLabel') },
 ];
+const galleryJourney = {
+  ...journey,
+  contact: {
+    ...journey.contact,
+    title: t('contactTitle'),
+    description: t('contactBody'),
+    action: { ...journey.contact.action, text: t('contactAction'), href: whatsapp(t('whatsappMessage')) },
+  },
+};
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <LeadTracking service="personal">
-    <section class="gallery-heading"><h1 class="text-4xl font-bold md:text-5xl">{t('title')}</h1></section>
-    <section class="mx-auto max-w-6xl px-4 py-8" aria-label={t('galleryLabel')}>
-      <p class="mb-5 text-center text-sm">{t('galleryHint')}</p>
-      <Gallery eager images={personalGalleryImages} />
+    <section class="personal-gallery mx-auto max-w-6xl px-4 max-md:!pt-5 py-8" aria-label={t('galleryLabel')}>
+      <div class="mb-5 text-center">
+        {extras.photographer && <p class="mb-2 text-sm max-[360px]:text-xs font-medium">{service('byline')}</p>}
+        <h1 class="text-balance text-3xl font-medium md:text-5xl">{t('title')}</h1>
+        <nav
+          aria-label={journey.label}
+          class="mt-3 flex flex-wrap justify-center gap-x-6 max-[360px]:gap-x-3 max-[360px]:text-sm font-medium"
+        >
+          <a class="py-2 text-accent underline underline-offset-4" href={pricing}>{priceLabel}</a>
+          <a class="py-2 underline underline-offset-4" href={link(personalLinks.service + '#guidance')}
+            >{t('serviceLink')}</a
+          >
+        </nav>
+        <p class="mx-auto mt-2 max-w-xl text-pretty">{t('introduction')}</p>
+      </div>
+      <Gallery eager layout="story" images={personalGalleryImages} breakAfter={session.gallery.invitationAfter}>
+        <GalleryInvitation
+          slot="interlude"
+          title={t('invitationTitle')}
+          body={t('invitationBody')}
+          pricing={pricing}
+          pricingLabel={priceLabel}
+          whatsapp={whatsapp(t('invitationMessage'))}
+          messageLabel={t('invitationAction')}
+          source={session.id + '-gallery-mid'}
+        />
+      </Gallery>
+      <div class="mt-6 text-center"><Button variant="primary" href={pricing}>{priceLabel}</Button></div>
+      <div class="mt-4 text-center">
+        <a class="underline underline-offset-4" href={link(personalLinks.service + '#preparation')}
+          >{t('preparationLink')}</a
+        >
+      </div>
+      {
+        extras.photographer && (
+          <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />
+        )
+      }
     </section>
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-12 text-center">
-      <p class="font-semibold text-accent">{t('byline')}</p>
-
-      <p class="text-xl leading-relaxed">{t('introduction')}</p>
-      <p>{t('guidanceIntro')}</p>
-      <Button href={link('/pricing/personal')}>{t('pricesPrefix')}{personalPackages[0].price} {t('currency')}</Button>
-    </section>
-
+    <ClientReview reviewer="daniel" />
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
-        { label: t('serviceBreadcrumb'), href: link('/services/personal-photography') },
+        { label: t('serviceBreadcrumb'), href: link(personalLinks.service) },
         { label: t('pageBreadcrumb') },
       ]}
     />
-    <Journey journey={personalJourney} current="gallery" />
 
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-12 text-center">
-      <h2 class="text-3xl font-bold">{t('reassuranceTitle')}</h2>
-      <p>{t('reassuranceBody')}</p>
-      <Button href={link('/services/personal-photography')}>{t('serviceLink')}</Button>
-    </section>
-    <ClientReview reviewer="daniel" />
-    <Journey journey={personalJourney} current="gallery" cta />
+    <Journey journey={galleryJourney} current="gallery" cta />
   </LeadTracking>
 </Layout>
 
 <style>
-  .gallery-heading {
-    padding: 2rem 1.5rem 0.5rem;
-    text-align: center;
-    max-width: 1000px;
-    margin: auto;
+  @media (min-width: 768px) {
+    .personal-gallery :global(.story > a) {
+      /* Keep pairs of landscapes together so only the closing export spans a full row. */
+      flex-basis: calc(var(--ratio) * 27.5%);
+      min-width: 0;
+    }
+    .personal-gallery :global(.story > a:last-child) {
+      flex-basis: 100%;
+    }
   }
-  .gallery-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.2;
+  @media (max-width: 767px) {
+    .personal-gallery :global(.story > a > img) {
+      height: 100%;
+      object-fit: cover;
+    }
   }
 </style>

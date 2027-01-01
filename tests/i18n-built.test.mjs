@@ -508,3 +508,34 @@ test(
     }
   }
 );
+
+test(
+  'personal portrait enquiries reference the same solo gallery export in both languages',
+  { skip: !built },
+  async () => {
+    const originals = new Map();
+    for (const prefix of ['', 'ru/']) {
+      const gallery = '/' + prefix + 'gallery/solo';
+      for (const [source, path] of [
+        ['gallery', 'gallery/solo'],
+        ['service', 'services/personal-photography'],
+      ]) {
+        const page = await read(prefix + path + '/index.html');
+        assert.ok(page.includes('href="/' + prefix + 'pricing/personal#packages"'));
+        const photos = page.match(/<a\b[^>]*data-pswp-width[^>]*>/g) ?? [];
+        assert.equal(photos.length, source === 'gallery' ? 25 : 4);
+        for (const photo of photos) {
+          const anchor = photo.match(/\bid="(photo-\d+)"/)[1];
+          const asset = photo.match(/\bhref="([^"]+)"/)[1];
+          if (!prefix && source === 'gallery') originals.set(anchor, asset);
+          assert.equal(originals.get(anchor), asset, anchor);
+          assert.ok(photo.includes('data-enquiry-source="personal-' + source + '-photo"'));
+          const draft = new URL(photo.match(/data-enquiry-url="([^"]+)"/)[1]).searchParams.get('text');
+          assert.match(draft, prefix ? /[а-я]/i : /[א-ת]/);
+          assert.ok(draft.endsWith('https://yulia.photography' + gallery + '#' + anchor));
+        }
+        assert.equal(originals.size, 25);
+      }
+    }
+  }
+);
