@@ -15,12 +15,15 @@ const packageComparison = (html) =>
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const tag = (html, name, attribute, value) =>
   (html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) || []).find((t) => t.includes(`${attribute}="${value}"`)) || '';
-for (const path of [
+const articleSlugs = [
   'how-to-choose-family-photographer',
   'natural-couple-photos',
   'how-to-prepare-kids-to-family-photoshot',
   'why-everbody-needs-a-personal-photoshot',
   'prepare-to-family-photoshot',
+];
+for (const path of [
+  ...articleSlugs,
   'privacy',
   'terms',
   'services',
@@ -241,11 +244,11 @@ test('Russian page links stay in Russian wherever a translation exists', { skip:
 });
 
 test('Russian articles, topic pages and homepage previews stay in their language', { skip: !built }, async () => {
-  const { readdir } = await import('node:fs/promises');
-  const slugs = (await readdir(new URL('../src/data/post/ru/', import.meta.url))).map((name) =>
-    name.replace(/\.mdx$/, '')
-  );
-  assert.equal(slugs.length, 5);
+  const entries = await readdir(new URL('../src/data/post/ru/', import.meta.url), { withFileTypes: true });
+  const slugs = entries
+    .filter((entry) => entry.isFile() && /\.mdx?$/.test(entry.name))
+    .map((entry) => entry.name.replace(/\.mdx?$/, ''));
+  assert.deepEqual(slugs.sort(), [...articleSlugs].sort());
   const topics = [
     'articles',
     'category/tips',

@@ -14,7 +14,7 @@ const routes = await loadRoutes(source);
 
 test('every reviewer has a nonempty display name without Hebrew characters on Russian pages', () => {
   for (const [id, review] of Object.entries(clientReviews)) {
-    const name = review.ruName ?? review.name;
+    const name = 'ruName' in review ? review.ruName : review.name;
     assert.ok(name.trim(), id);
     assert.doesNotMatch(name, /[\u0590-\u05ff]/, id);
   }
