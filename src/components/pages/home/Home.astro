@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
-import { localeFromPath, translatedPath } from '~/i18n/routes';
+import { localeFromPath, translatedPath, translatedRoutes } from '~/i18n/routes';
 import { homeMessages } from '~/i18n/home';
 import { overviewMessages } from '~/i18n/overview';
 import { getHomepageImages } from '~/lib/homepage-gallery';
@@ -31,55 +31,43 @@ const whatsapp = `https://wa.me/972525836940?text=${encodeURIComponent(t('whatsa
 const sessions = [
   {
     key: 'feminine',
-    slug: 'feminine-photography',
-    priceSlug: 'feminine',
     image: photos.feminine[2].image,
     price: PRICES['נשיות'][1],
   },
   {
     key: 'couples',
-    slug: 'couples-photography',
-    priceSlug: 'couples',
     image: photos.couples[0].image,
     price: PRICES['זוגיות'][1],
   },
   {
     key: 'intimate',
-    slug: 'intimate-couples-photography',
-    priceSlug: 'couples-intimate',
     image: intimate.image,
     price: PRICES['זוגיות-אינטימי'][1],
   },
   {
     key: 'personal',
-    slug: 'personal-photography',
-    priceSlug: 'personal',
     image: photos.personal[0].image,
     price: PRICES['בוק-אישי'][1],
   },
   {
     key: 'pregnancy',
-    slug: 'pregnancy-photography',
-    priceSlug: 'pregnancy',
     image: photos.pregnancy[0].image,
     price: PRICES['הריון'][1],
   },
-  { key: 'family', slug: 'family-photography', priceSlug: 'family', image: family, price: PRICES['משפחה'][1] },
+  { key: 'family', image: family, price: PRICES['משפחה'][1] },
   {
     key: 'firstYear',
-    slug: 'first-year-photography',
-    priceSlug: 'first-year',
     image: firstYear,
     price: PRICES['שנה'][1],
   },
 ] as const;
 const work = [
-  { photo: photos.couples[2], href: '/gallery/couples', title: t('couplesGallery') },
-  { photo: photos.feminine[0], href: '/gallery/feminine', title: t('feminineGallery') },
-  { photo: photos.personal[3], href: '/gallery/solo', title: t('personalGallery') },
-  { photo: photos.pregnancy[2], href: '/gallery/pregnancy', title: t('pregnancyGallery') },
+  { photo: photos.couples[2], href: translatedRoutes.couplesGallery, title: t('couplesGallery') },
+  { photo: photos.feminine[0], href: translatedRoutes.feminineGallery, title: t('feminineGallery') },
+  { photo: photos.personal[3], href: translatedRoutes.personalGallery, title: t('personalGallery') },
+  { photo: photos.pregnancy[2], href: translatedRoutes.pregnancyGallery, title: t('pregnancyGallery') },
 ];
-const faqKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const faqKeys = ['experience', 'location', 'duration', 'clothing', 'guests', 'weather'] as const;
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription'),
@@ -124,13 +112,21 @@ const metadata = {
     <section id="sessions" class="home-section" aria-labelledby="sessions-title">
       <div class="section-intro art-reveal">
         <h2 id="sessions-title">{t('sessionsTitle')}</h2>
-        <p>{t('sessionsIntro')}</p>
+        <div>
+          <p>{t('sessionsIntro')}</p>
+          <a class="text-link gallery-shortcut" href="#galleries">{t('browseGallery')}</a>
+        </div>
       </div>
       <div class="session-grid">
         {
           sessions.map((session, index) => (
             <article class:list={['session art-reveal', { 'session-featured': index < 3 }]}>
-              <a href={link(`/services/${session.slug}`)} class="session-photo" tabindex="-1" aria-hidden="true">
+              <a
+                href={link(translatedRoutes[`${session.key}Service`])}
+                class="session-photo"
+                tabindex="-1"
+                aria-hidden="true"
+              >
                 <Image
                   src={session.image}
                   style={session.key === 'family' ? 'object-position: 85% center' : undefined}
@@ -142,22 +138,22 @@ const metadata = {
               </a>
               <div class="session-heading">
                 <h3>
-                  <a href={link(`/services/${session.slug}`)}>{s(`${session.key}Title`)}</a>
+                  <a href={link(translatedRoutes[`${session.key}Service`])}>{s(`${session.key}Title`)}</a>
                 </h3>
                 <span>{t('fromPrice', session.price)}</span>
               </div>
-              <p>{s(`${session.key}Description`)}</p>
+              <p>{t(`${session.key}Description`)}</p>
               <div class="session-links">
                 <a
                   class="text-link"
-                  href={link(`/services/${session.slug}`)}
+                  href={link(translatedRoutes[`${session.key}Service`])}
                   aria-label={`${t('details')}: ${s(`${session.key}Title`)}`}
                 >
                   {t('details')}
                 </a>
                 <a
                   class="text-link"
-                  href={link(`/pricing/${session.priceSlug}`)}
+                  href={link(translatedRoutes[`${session.key}Pricing`])}
                   aria-label={`${t('prices')}: ${s(`${session.key}Title`)}`}
                 >
                   {t('prices')}
@@ -184,7 +180,7 @@ const metadata = {
       </div>
     </section>
 
-    <section class="home-section" aria-labelledby="work-title">
+    <section id="galleries" class="home-section" aria-labelledby="work-title">
       <div class="section-intro art-reveal"><h2 id="work-title">{t('workTitle')}</h2><p>{t('workIntro')}</p></div>
       <div class="selected-work">
         {
@@ -227,15 +223,15 @@ const metadata = {
     <Reviews />
     <FAQs
       title={t('faqTitle')}
-      subtitle={t('faqSubtitle')}
-      items={faqKeys.map((n) => ({ title: t(`faq${n}Question`), description: t(`faq${n}Answer`) }))}
+      items={faqKeys.map((key) => ({ title: t(`${key}Question`), description: t(`${key}Answer`) }))}
     />
-    <BlogLatestPosts title={t('articlesTitle')} information={t('articlesDescription')} count={3} />
+    <BlogLatestPosts title={t('articlesTitle')} compact />
     <ContactSection
       id="bottomCallToAction"
       title={t('ctaTitle')}
-      description={t('ctaSubtitle')}
-      action={{ href: whatsapp, target: '_blank', icon: 'tabler:brand-whatsapp', text: t('inquire') }}
+      description={t('contactInvite')}
+      action={{ href: whatsapp, target: '_blank', icon: 'tabler:brand-whatsapp', text: t('contactAction') }}
+      phone={{ href: 'tel:+972525836940', label: t('call') }}
     />
   </art-portfolio>
 </Layout>
@@ -365,6 +361,12 @@ const metadata = {
     color: var(--aw-color-text-muted);
     line-height: 1.85;
   }
+  .gallery-shortcut {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.5rem;
+  }
   #sessions-title {
     color: var(--aw-color-accent);
   }
@@ -424,21 +426,26 @@ const metadata = {
     color: var(--aw-color-accent);
   }
   .session-heading span {
-    font-size: 0.85rem;
-    color: var(--aw-color-text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
   }
   .session p {
-    font-size: 0.9rem;
-    line-height: 1.8;
-    margin: 0.8rem 0 1rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    margin: 0.6rem 0 0.5rem;
     color: var(--aw-color-text-muted);
   }
   .session-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.2rem;
+    gap: 0 1.2rem;
     margin-top: auto;
-    font-size: 0.85rem;
+    font-size: 0.95rem;
+  }
+  .session-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .session-links a:first-child {
     color: var(--aw-color-accent);
@@ -571,7 +578,8 @@ const metadata = {
       grid-column: span 12;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      column-gap: 2rem;
+      column-gap: 1rem;
+      align-content: center;
     }
     .session:last-child .session-photo {
       grid-row: span 3;
@@ -640,14 +648,15 @@ const metadata = {
       gap: 3rem 1rem;
     }
     .session-heading h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
+      line-height: 1.35;
     }
     .session p {
-      font-size: 0.85rem;
+      font-size: 0.95rem;
     }
     .session-links {
-      gap: 0.75rem;
-      font-size: 0.8rem;
+      column-gap: 0.75rem;
+      font-size: 0.9rem;
     }
     .home-about {
       grid-template-columns: 1fr;
@@ -680,10 +689,22 @@ const metadata = {
       margin-top: 3rem;
     }
     .selected-work span {
-      font-size: 0.85rem;
+      font-size: 0.95rem;
+    }
+    /* Keep floating actions in one row below the reading area on phones. */
+    :global(body:has(.home-page) :is(#whatsapp, #scrollToTop)) {
+      right: auto;
+      inset-inline-end: 0.75rem;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      width: 44px;
+      height: 44px;
+      padding: 0.5rem;
+    }
+    :global(body:has(.home-page) #scrollToTop) {
+      inset-inline-end: calc(1.25rem + 44px);
     }
   }
-  @media (max-width: 379px) {
+  @media (max-width: 359px) {
     .session-grid {
       grid-template-columns: 1fr;
     }
@@ -699,6 +720,8 @@ const metadata = {
     .session-photo img {
       aspect-ratio: 5/4;
     }
+  }
+  @media (max-width: 379px) {
     .home-hero {
       min-height: 840px;
     }

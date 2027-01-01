@@ -7,9 +7,10 @@ const script = source.slice(
   source.indexOf('  window.clientButtonsObserver?.cleanup?.();'),
   source.lastIndexOf('</script>')
 );
-function setup({ top = true, whatsapp = false, reduced = false } = {}) {
+function setup({ top = true, whatsapp = false, reduced = false, home = false } = {}) {
   const events = {};
   const observers = [];
+  const inlineLink = {};
   const elements = {};
   const make = () => ({
     dataset: {},
@@ -31,8 +32,8 @@ function setup({ top = true, whatsapp = false, reduced = false } = {}) {
     addEventListener(name, fn, options) {
       events[name] = { fn, signal: options.signal };
     },
-    matchMedia() {
-      return { matches: reduced };
+    matchMedia(query) {
+      return { matches: query.includes('max-width') ? home : reduced, addEventListener() {} };
     },
     scrollTo(options) {
       this.lastScroll = options;
@@ -41,20 +42,30 @@ function setup({ top = true, whatsapp = false, reduced = false } = {}) {
   const context = {
     window,
     AbortController,
-    document: { getElementById: (id) => elements[id], querySelector: () => ({}), addEventListener() {} },
+    document: {
+      getElementById: (id) => elements[id],
+      querySelector: (selector) => {
+        if (selector.startsWith('#')) return {};
+        return home && selector.includes('.home-page') ? {} : null;
+      },
+      querySelectorAll: () => (home ? [inlineLink] : []),
+      addEventListener() {},
+    },
     IntersectionObserver: class {
       constructor(fn) {
         this.fn = fn;
         observers.push(this);
       }
-      observe() {}
+      observe(target) {
+        this.target = target;
+      }
       disconnect() {
         this.disconnected = true;
       }
     },
   };
   vm.runInNewContext(script, context);
-  return { context, window, elements, events, observers };
+  return { context, window, elements, events, observers, inlineLink };
 }
 test('pages without shared controls safely initialize', () => {
   setup({ top: false });
@@ -83,4 +94,18 @@ test('scroll respects reduced motion and navigation cleans up old handlers', () 
   const normal = setup();
   normal.elements.scrollToTop.events.click.fn();
   assert.equal(normal.window.lastScroll.behavior, 'smooth');
+});
+
+test('on a phone the homepage contact link takes priority over both floating controls', () => {
+  const app = setup({ home: true, whatsapp: true });
+  const observer = app.observers.find(({ target }) => target === app.inlineLink);
+  app.window.scrollY = 500;
+  app.events.scroll.fn();
+  for (const isIntersecting of [true, false]) {
+    observer.fn([{ target: app.inlineLink, isIntersecting }]);
+    for (const button of [app.elements.whatsapp, app.elements.scrollToTop]) {
+      assert.equal(button.attributes['aria-hidden'], String(isIntersecting));
+      assert.equal(button.tabIndex, isIntersecting ? -1 : 0);
+    }
+  }
 });

@@ -19,6 +19,7 @@ export interface Props extends Widget {
   linkUrl?: string | URL;
   information?: string;
   count?: number;
+  compact?: boolean;
 }
 
 const {
@@ -27,6 +28,7 @@ const {
   linkUrl = blogLink(getBlogPermalink(), locale),
   information = await Astro.slots.render('information'),
   count = 4,
+  compact = false,
 
   id,
   isDark = false,
@@ -63,7 +65,7 @@ const posts = APP_BLOG.isEnabled ? await findLatestPosts({ count, locale }) : []
         {information && <p class="text-muted dark:text-slate-400 lg:text-sm lg:max-w-md" set:html={information} />}
       </div>
 
-      <Grid posts={posts} />
+      <Grid posts={posts} compact={compact} />
     </WidgetWrapper>
   ) : (
     <Fragment />

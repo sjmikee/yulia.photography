@@ -62,7 +62,9 @@ import WidgetWrapper from '../ui/WidgetWrapper.astro';
           {clientReviews.hila[locale]}
         </p>
         <footer class="mt-4 font-bold">
-          <bdi>{clientReviews.hila.name}</bdi> · {sessionLabels.feminine[locale]}
+          <bdi>{locale === 'ru' ? clientReviews.hila.ruName : clientReviews.hila.name}</bdi> · {
+            sessionLabels.feminine[locale]
+          }
           {locale === 'ru' && <small class="block font-normal">{t('translated')}</small>}
         </footer>
       </blockquote>
