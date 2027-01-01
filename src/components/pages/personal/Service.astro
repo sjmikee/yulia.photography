@@ -1,10 +1,25 @@
 ---
-import { selectPhotos } from '~/lib/select-photos';
+import { session } from '~/lib/sessions/personal';
+import { enquiryPhotos, presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { personalMessages } from '~/i18n/personal';
-import { getPersonal } from '~/lib/personal';
+import { personalLinks, getPersonal } from '~/lib/personal';
+import { Image } from 'astro:assets';
+import Layout from '~/layouts/PageLayout.astro';
+import Button from '~/components/ui/Button.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import ImageSection from '~/components/photoshoots/ImageSection.astro';
+import Journey from '~/components/photoshoots/Journey.astro';
+import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
+import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
+import Gallery from '~/components/photoshoots/Gallery.astro';
+import FAQs from '~/components/widgets/FAQs.astro';
+import { getPersonalGalleryImages, selectPersonalPhotos } from '~/lib/personal-gallery';
+
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const t = personalMessages('service', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -12,28 +27,12 @@ const {
   journey: personalJourney,
   service: personalService,
   whatsapp: personalWhatsApp,
-  facts: personalFacts,
 } = getPersonal(locale);
-const personalGalleryImages = getPersonalGalleryImages(locale);
-const hero = personalGalleryImages[0];
-const showcase = selectPhotos(personalGalleryImages, [
-  'א_פנים_של_גבר_שעומד_בין_עלים_של_שיח_בוק_אישי.jpg',
-  'בחורה_יושבת_בכיתה_צילום_אישי.jpg',
-  'צילומי_פורטרט_בחור_יושב_בכיתה.jpg',
-]);
-const personalFeaturedImages = personalGalleryImages.slice(0, 3);
-import { Image } from 'astro:assets';
-import Layout from '~/layouts/PageLayout.astro';
-import Button from '~/components/ui/Button.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import ImageSection from '~/components/photoshoots/ImageSection.astro';
-import Journey from '~/components/photoshoots/Journey.astro';
-import SessionFacts from '~/components/photoshoots/SessionFacts.astro';
-import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
-import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
-import Gallery from '~/components/photoshoots/Gallery.astro';
-import FAQs from '~/components/widgets/FAQs.astro';
-import { getPersonalGalleryImages } from '~/lib/personal-gallery';
+const [hero, location, ...preview] = selectPersonalPhotos(getPersonalGalleryImages(locale), session.photos.service);
+const showcase = enquiryPhotos(preview, locale, Astro.site, 'service', personalWhatsApp);
+const pricing = link(personalLinks.pricing + '#packages');
+const gallery = link(personalLinks.gallery);
+const priceLabel = t('pricingAction', personalPackages[0].price);
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', personalPackages[0].price),
@@ -51,47 +50,104 @@ const metadata = {
 };
 const breadcrumbs = [
   { url: link('/services'), name: t('servicesLabel') },
-  { url: link('/services/personal-photography'), name: t('serviceLabel') },
+  { url: link(personalLinks.service), name: t('serviceLabel') },
 ];
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={personalService} />
   <LeadTracking service="personal">
-    <section class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-4 max-md:!pt-4 md:grid-cols-2 md:gap-12 md:py-12">
+    <section class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-4 max-md:!py-4 md:grid-cols-2 md:gap-12">
       <div>
-        <p class="mb-3 font-semibold text-accent">{t('byline')}</p>
-        <h1 class="mb-5 text-4xl font-bold leading-tight md:text-5xl">
-          {t('heroTitle')}<br /><span class="text-accent">{t('heroAccent')}</span>
+        <p class="mb-3 text-sm max-[360px]:text-xs font-medium">{t('byline')}</p>
+        <h1 class="text-balance text-3xl max-[360px]:text-2xl font-medium leading-tight md:text-5xl">
+          {t('heroTitle')}
         </h1>
-        <p class="mb-5 text-xl leading-relaxed">{t('heroIntro')}</p>
-        <p class="mb-6">
-          {t('guidanceIntro')}
-          <strong>{t('startingPricePrefix')}{personalPackages[0].price} {t('currencySentence')}</strong>
+        <p class="mt-4 text-pretty text-lg max-[360px]:mt-2 max-[360px]:text-base leading-relaxed md:text-xl">
+          {t('heroIntro')}
         </p>
-        <div class="flex flex-wrap gap-3">
-          <Button
-            class="w-full"
-            variant="primary"
-            href={personalWhatsApp()}
-            target="_blank"
-            icon="tabler:brand-whatsapp"
-            data-lead-source="personal-service-hero">{t('dateAction')}</Button
-          >
-          <Button class="w-full" href={link('/pricing/personal')}>{t('pricingAction')}</Button>
+        <div class="mt-5 max-[360px]:mt-3 grid grid-cols-[1.3fr_1fr] gap-2">
+          <Button variant="primary" class="!px-2 max-[400px]:!text-sm" href={pricing}>{priceLabel}</Button>
+          <Button class="!px-2 max-[400px]:!text-sm" href={gallery}>{t('galleryShortcut')}</Button>
         </div>
-        <p class="mt-5 text-sm">{t('preparationNote')}</p>
+        <Button
+          variant="link"
+          class="inline-flex items-center py-3 gap-2 underline underline-offset-4"
+          href={personalWhatsApp()}
+          target="_blank"
+          data-lead-source="personal-service-hero"
+          icon="tabler:brand-whatsapp">{t('dateAction')}</Button
+        >
       </div>
       <Image
         src={hero.image}
         alt={hero.alt}
-        widths={[400, 640, 900, 1200]}
-        sizes="(min-width: 768px) 50vw, 100vw"
+        widths={[360, 540, 720, 960, 1200, 1600]}
+        sizes="(min-width:1152px) 550px, (min-width:768px) 48vw, calc(100vw - 2rem)"
         loading="eager"
         fetchpriority="high"
-        class="order-first md:order-none aspect-[3/2] md:aspect-[4/5] w-full rounded-2xl object-cover object-[center_14%] md:object-center"
+        class="order-first w-full rounded-2xl aspect-[3/2] object-cover object-[50%_18%] md:object-top md:order-none md:aspect-[4/5]"
       />
     </section>
+    <div id="guidance" class="mx-auto max-w-4xl scroll-mt-28 px-5">
+      {extras.photographer && <Photographer {...extras.photographer} />}
+    </div>
+    <div class="mx-auto max-w-3xl px-5 pt-3">
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('guidanceTitle')}</h2>
+      <p class="mt-3 leading-relaxed">{t('guidanceBody')}</p>
+      <a href="#preparation" class="mt-2 inline-block py-2 font-medium underline underline-offset-4"
+        >{t('preparationLink')}</a
+      >
+    </div>
+    <ClientReview reviewer="idan" />
+    <section class="mx-auto max-w-5xl !py-7 px-5 text-center">
+      <h2 class="mb-5 text-balance text-2xl font-medium md:text-3xl">{t('galleryTitle')}</h2>
+      <Gallery layout="story" images={showcase} />
+      <a class="mt-3 inline-block py-2 font-medium underline underline-offset-4" href={gallery}>{t('galleryAction')}</a>
+    </section>
+    <ImageSection image={location.image} alt={location.alt} imageFirst={false}>
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('audienceTitle')}</h2>
+      <h3 class="text-xl font-medium">{t('profileTitle')}</h3>
+      <p>{t('profileBody')}</p>
+      <h3 class="text-xl font-medium">{t('professionalTitle')}</h3>
+      <p>{t('professionalBody')}</p>
+      <h3 class="text-xl font-medium">{t('personalTitle')}</h3>
+      <p>{t('personalBody')}</p>
+    </ImageSection>
+    <ClientReview reviewer="tali" id="artist-review" />
+    <section id="preparation" class="mx-auto max-w-3xl space-y-4 scroll-mt-28 !py-6 px-5">
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('locationTitle')}</h2>
+      <p>{t('locationBody')}</p>
+      <p>{t('clothingBody')}</p>
+      <p>{t('studioBody')}</p>
+    </section>
+    <section class="mx-auto max-w-4xl space-y-4 !py-6 px-5 text-center">
+      <h2 class="text-2xl font-medium md:text-3xl">{t('priceSummaryTitle')}</h2>
+      <p class="mx-auto max-w-xl text-pretty">
+        {
+          t(
+            'planningBody',
+            personalPackages[0].duration,
+            `\u2066${personalPackages[0].photos}\u2069`,
+            personalPackages[0].price
+          )
+        }
+      </p>
+      <Button variant="primary" href={pricing}>{priceLabel}</Button>
+    </section>
+    <FAQs
+      title={t('faqTitle')}
+      items={[
+        { title: t('experienceQuestion'), description: t('experienceAnswer') },
+        { title: t('profileQuestion'), description: t('profileAnswer') },
+        { title: t('giftQuestion'), description: t('giftAnswer') },
+        { title: t('deliveryQuestion'), description: t('deliveryBody') },
+        { title: t('feminineQuestion'), description: t('feminineAnswer') },
+      ]}
+    />
+    <p class="mx-auto max-w-3xl px-5 text-center">
+      <a class="underline underline-offset-4" href={link('/services/feminine-photography')}>{t('feminineLink')}</a>
+    </p>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -99,93 +155,6 @@ const breadcrumbs = [
         { label: t('serviceBreadcrumb') },
       ]}
     />
-    <Journey journey={personalJourney} current="service" />
-    <SessionFacts title={t('factsTitle')} facts={personalFacts} />
-    <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
-      <p>{t('galleryIntro')}</p>
-      <Gallery images={showcase} />
-      <Button href={link('/gallery/solo')}>{t('galleryAction')}</Button>
-    </section>
-    <ImageSection image={personalFeaturedImages[2].image} alt={personalFeaturedImages[2].alt}>
-      <h2 class="text-3xl font-bold">{t('posingTitle')}</h2>
-      <p>{t('posingBody')}</p>
-      <p>{t('guidanceBody')}</p>
-      <p><a href={link('/about')} class="underline">{t('aboutLink')}</a></p>
-    </ImageSection>
-    <ClientReview reviewer="idan" />
-    <section class="mx-auto max-w-5xl px-4 py-12">
-      <h2 class="mb-8 text-3xl font-bold">{t('audienceTitle')}</h2>
-      <div class="grid gap-6 md:grid-cols-3">
-        <article class="rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-          <h3 class="mb-3 text-xl font-bold">{t('personalTitle')}</h3><p>{t('personalBody')}</p>
-        </article>
-        <article class="rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-          <h3 class="mb-3 text-xl font-bold">{t('profileTitle')}</h3><p>{t('profileBody')}</p>
-        </article>
-        <article class="rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-          <h3 class="mb-3 text-xl font-bold">{t('professionalTitle')}</h3><p>{t('professionalBody')}</p>
-        </article>
-      </div>
-    </section>
-    <ClientReview id="artist-review" reviewer="tali" />
-    <ImageSection image={personalFeaturedImages[1].image} alt={personalFeaturedImages[1].alt} imageFirst={false}>
-      <h2 class="text-3xl font-bold">{t('locationTitle')}</h2>
-      <p>{t('locationBody')}</p>
-      <p>{t('studioBody')}</p>
-      <p>{t('clothingBody')}</p>
-    </ImageSection>
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-12">
-      <h2 class="text-3xl font-bold">{t('processTitle')}</h2>
-      <ol class="list-decimal space-y-4 ps-6">
-        <li>
-          <strong>{t('planningTitle')}</strong>
-          {t('planningBody')}
-        </li>
-        <li><strong>{t('shootTitle')}</strong> {t('shootBody')}</li>
-        <li>
-          <strong>{t('deliveryTitle')}</strong>
-          {t('deliveryBody')}
-        </li>
-      </ol>
-      <Button href={link('/pricing/personal')}
-        >{t('pricesPrefix')}{personalPackages.map((p) => p.price).join(', ')} {t('pricesSuffix')}</Button
-      >
-    </section>
-    <FAQs
-      title={t('faqTitle')}
-      columns={2}
-      items={[
-        {
-          title: t('experienceQuestion'),
-          description: t('experienceAnswer'),
-        },
-        {
-          title: t('audienceQuestion'),
-          description: t('audienceAnswer'),
-        },
-        {
-          title: t('profileQuestion'),
-          description: t('profileAnswer'),
-        },
-        {
-          title: t('feminineQuestion'),
-          description: t('feminineAnswer'),
-        },
-        {
-          title: t('giftQuestion'),
-          description: t('giftAnswer'),
-        },
-        {
-          title: t('priceQuestion'),
-          description: t('priceAnswer', personalPackages.map((p) => p.price).join(', ')),
-        },
-      ]}
-    />
-    <p class="mx-auto max-w-4xl px-4 text-center">
-      {t('femininePrompt')}
-      <a class="underline" href={link('/services/feminine-photography')}>{t('feminineLink')}</a>.
-    </p>
     <Journey journey={personalJourney} current="service" cta />
   </LeadTracking>
 </Layout>

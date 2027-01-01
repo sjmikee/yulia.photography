@@ -1,10 +1,26 @@
 ---
-import { selectPhotos } from '~/lib/select-photos';
+import Button from '~/components/ui/Button.astro';
+import { session } from '~/lib/sessions/personal';
+import { presentation } from './presentation';
+import Photographer from '~/components/photoshoots/Photographer.astro';
+import ReviewJumpLink from '~/components/photoshoots/ReviewJumpLink.astro';
 import ClientReview from '~/components/photoshoots/ClientReview.astro';
 import { localeFromPath, translatedPath } from '~/i18n/routes';
 import { personalMessages } from '~/i18n/personal';
-import { getPersonal } from '~/lib/personal';
+import { personalLinks, getPersonal } from '~/lib/personal';
+import PackageComparison from '~/components/photoshoots/PackageComparison.astro';
+import Layout from '~/layouts/PageLayout.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import PricingHero from '~/components/photoshoots/PricingHero.astro';
+import Journey from '~/components/photoshoots/Journey.astro';
+import PricingCards from '~/components/ui/PricingCards.astro';
+import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
+import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
+import FAQs from '~/components/widgets/FAQs.astro';
+import { getPersonalGalleryImages, selectPersonalPhotos } from '~/lib/personal-gallery';
+
 const locale = localeFromPath(Astro.url.pathname);
+const extras = presentation(locale);
 const t = personalMessages('pricing', locale);
 const link = (path: string) => translatedPath(path, locale) ?? path;
 const {
@@ -14,26 +30,15 @@ const {
   whatsapp: personalWhatsApp,
   cards: personalPricingCards,
 } = getPersonal(locale);
-const personalGalleryImages = getPersonalGalleryImages(locale);
-const hero = personalGalleryImages[0];
-const personalFeaturedImages = selectPhotos(personalGalleryImages, [
-  'אור_שמש_נופל_על_בחורה_שעומדת_בתוך_מבנה_האור_עובר_דרך_תריסים_צילום_תדמית.jpg',
-  'בחור_עומד ליד_קיר_עץ_צילומים_אישיים.jpg',
-  'בחורה_עם_משקםי_שמש_מציצה_מתוך_צמיג_ישן_של_מכונית_בוק.jpg',
-]);
-import Layout from '~/layouts/PageLayout.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import PricingHero from '~/components/photoshoots/PricingHero.astro';
-import Journey from '~/components/photoshoots/Journey.astro';
-import PricingCards from '~/components/ui/PricingCards.astro';
-import ServiceSchema from '~/components/photoshoots/ServiceSchema.astro';
-import LeadTracking from '~/components/photoshoots/LeadTracking.astro';
-import Button from '~/components/ui/Button.astro';
-import FAQs from '~/components/widgets/FAQs.astro';
-import { getPersonalGalleryImages } from '~/lib/personal-gallery';
-const cover = personalGalleryImages.find((photo) => photo.filename === 'בחור_במשקפיים_צילומים_אישיים.jpg');
-if (!cover) throw new Error('Missing personal pricing photograph');
-
+const [cover, ...showcase] = selectPersonalPhotos(getPersonalGalleryImages(locale), session.photos.pricing);
+const comparison = personalPackages
+  .map((pkg, i) => ({
+    ...pkg,
+    fit: pkg.shortFit,
+    summary: t('summary', session.packages[i].minutes, `\u2066${pkg.photos}\u2069`),
+    ribbon: personalPricingCards.find((card) => card.id === pkg.id && card.hasRibbon)?.ribbonTitle,
+  }))
+  .reverse();
 const metadata = {
   title: t('metaTitle'),
   description: t('metaDescription', personalPackages.map((p) => p.price).join(', ')),
@@ -41,38 +46,63 @@ const metadata = {
   openGraph: {
     images: [
       {
-        url: `~/assets/solo_gallery/${hero.filename}`,
-        width: hero.image.width,
-        height: hero.image.height,
-        alt: hero.alt,
+        url: `~/assets/solo_gallery/${cover.filename}`,
+        width: cover.image.width,
+        height: cover.image.height,
+        alt: cover.alt,
       },
     ],
   },
 };
 const breadcrumbs = [
   { url: link('/pricing'), name: t('pricesLabel') },
-  { url: link('/pricing/personal'), name: t('pageLabel') },
+  { url: link(personalLinks.pricing), name: t('pageLabel') },
 ];
 ---
 
 <Layout metadata={metadata} richMetadata={metadata} breadcrumbs={breadcrumbs}>
   <ServiceSchema service={personalService} />
   <LeadTracking service="personal">
-    <PricingHero
-      photo={cover}
-      focus="36% 50%"
-      tagline={t('tagline')}
-      title={t('title')}
-      subtitle={t('subtitle', personalPackages[0].price)}
-      content={t('introduction')}
-      callToAction={{ text: t('compareAction'), href: '#packages' }}
-      callToAction2={{
-        text: t('dateAction'),
-        href: personalWhatsApp(),
-        target: '_blank',
-        'data-lead-source': 'personal-pricing-hero',
-      }}
-    />
+    <div class="personal-intro">
+      <PricingHero
+        photo={cover}
+        responsive={{
+          widths: [360, 540, 720, 900, 1080, 1500],
+          sizes: '(min-width: 1152px) 729px, (min-width: 768px) 63vw, calc(100vw - 2.5rem)',
+        }}
+        focus="31% 50%"
+        tagline={t('byline')}
+        title={t('heroTitle')}
+        subtitle={t(
+          'heroSubtitle',
+          personalPackages[0].price,
+          personalPackages[0].duration,
+          `\u2066${personalPackages[0].photos}\u2069`
+        )}
+        callToAction={{ text: t('compareAction'), href: '#packages', class: '!px-2 max-[420px]:!text-sm' }}
+        callToAction2={{
+          text: t('dateAction'),
+          class: '!px-2 max-[420px]:!text-sm',
+          href: personalWhatsApp(t('helpMessage')),
+          'data-lead-source': 'personal-pricing-hero',
+          target: '_blank',
+        }}
+      >
+        <ReviewJumpLink slot="afterSubtitle" reviewer={session.reviewer} />
+        <a
+          slot="afterActions"
+          class="mt-2 inline-block py-1 font-medium underline underline-offset-4"
+          href={link(personalLinks.gallery)}>{t('galleryShortcut')}</a
+        >
+      </PricingHero>
+    </div>
+    <div class="px-5">
+      {
+        extras.photographer && (
+          <Photographer byline={extras.photographer.byline} introduction={t('photographerIntro')} />
+        )
+      }
+    </div>
     <Breadcrumbs
       items={[
         { label: t('homeLabel'), href: link('/') },
@@ -80,61 +110,40 @@ const breadcrumbs = [
         { label: t('pageBreadcrumb') },
       ]}
     />
-    <Journey journey={personalJourney} current="pricing" />
-    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 py-12">
-      <h2 class="mb-4 text-center text-3xl font-bold">{t('packagesTitle')}</h2>
+    <section id="packages" class="scroll-mt-28 mx-auto max-w-6xl px-4 !pt-5 pb-12">
+      <h2 class="mb-4 text-center text-balance text-2xl font-medium md:text-3xl">{t('packagesTitle')}</h2>
 
+      {session.packageComparison && <PackageComparison label={t('comparisonLabel')} rows={comparison} />}
       <PricingCards
-        focus={['50% 16%', '50% 0%', '50% 24%']}
-        photos={personalFeaturedImages}
+        currency="₪"
+        photos={showcase}
+        focus={['50% 23%', '50% 3%', '50% 26%']}
         prices={personalPricingCards}
-      />
+        inclusions={t('inclusionsBody')}
+        fees={t('fees')}
+      >
+        <p slot="targetNote" class="text-sm">{t('fees')}</p>
+      </PricingCards>
     </section>
-    <ClientReview reviewer="ira" />
-
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('selectionTitle')}</h2>
-      <p>
-        <strong>{t('basicName')}</strong>
-        {t('basicBody')}
-        <strong>{t('classicName')}</strong>
-        {t('classicBody')}
-        <strong>{t('premiumName')}</strong>
-        {t('premiumBody')}
-      </p>
-      <p>{t('choiceBody')}</p>
-      <h2 class="text-2xl font-bold">{t('inclusionsTitle')}</h2>
-      <p>{t('inclusionsBody')}</p>
-      <p>{t('exclusionsBody')}</p>
-      <p>
-        <a class="font-semibold underline" href={link('/services/personal-photography')}>{t('serviceLink')}</a>
-      </p>
+    <p class="text-center px-4">
+      <a
+        class="inline-block py-2 font-medium underline underline-offset-4"
+        href={link(personalLinks.service + '#preparation')}>{t('serviceLink')}</a
+      >
+    </p>
+    <ClientReview reviewer={session.reviewer} />
+    <section id="booking" class="mx-auto max-w-4xl scroll-mt-28 space-y-4 px-4 !py-8">
+      <h2 class="text-balance text-2xl font-medium md:text-3xl">{t('bookingTitle')}</h2>
+      <p>{t('planningBody')}{' '}<strong>{t('depositBody')}</strong></p>
+      <p>{t('changesBody')}</p>
     </section>
-    <section id="booking" class="scroll-mt-28 mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('bookingTitle')}</h2>
-      <ol class="list-decimal space-y-4 ps-6">
-        <li><strong>{t('planningTitle')}</strong> {t('planningBody')}</li>
-        <li><strong>{t('depositTitle')}</strong> {t('depositBody')}</li>
-        <li>
-          <strong>{t('shootTitle')}</strong>
-          {t('shootBody')}
-        </li>
-      </ol>
-      <div class="rounded-2xl bg-gray-50 p-6 dark:bg-slate-800">
-        <h3 class="mb-3 text-xl font-bold">{t('changesTitle')}</h3><p>{t('changesBody')}</p>
-      </div>
-    </section>
-    <section class="mx-auto max-w-5xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('galleryTitle')}</h2>
-      <Button href={link('/gallery/solo')}>{t('galleryLink')}</Button>
-    </section>
-    <section class="mx-auto max-w-4xl space-y-5 px-4 py-10">
-      <h2 class="text-3xl font-bold">{t('giftTitle')}</h2>
+    <section class="mx-auto max-w-3xl space-y-3 px-5 !py-6 text-center">
+      <h2 class="text-2xl font-medium">{t('giftTitle')}</h2>
       <p>{t('giftBody')}</p>
       <Button
-        variant="primary"
         href={personalWhatsApp(t('giftMessage'))}
         target="_blank"
+        icon="tabler:brand-whatsapp"
         data-lead-source="personal-gift">{t('giftAction')}</Button
       >
     </section>
@@ -144,35 +153,36 @@ const breadcrumbs = [
       items={[
         {
           title: t('quantityQuestion'),
-          description: t(
-            'quantityAnswer',
-            personalPackages[0].photos,
-            personalPackages[1].photos,
-            personalPackages[2].photos
-          ),
+          description: t('quantityAnswer', ...session.packages.map((pkg) => pkg.photosFrom)),
         },
-        {
-          title: t('guidanceQuestion'),
-          description: t('guidanceAnswer'),
-        },
-        {
-          title: t('studioQuestion'),
-          description: t('studioAnswer'),
-        },
-        {
-          title: t('deliveryQuestion'),
-          description: t('deliveryAnswer'),
-        },
-        {
-          title: t('clothingQuestion'),
-          description: t('clothingAnswer'),
-        },
-        {
-          title: t('changesQuestion'),
-          description: t('changesAnswer'),
-        },
+        { title: t('guidanceQuestion'), description: t('guidanceAnswer') },
+        { title: t('studioQuestion'), description: t('studioAnswer') },
+        { title: t('clothingQuestion'), description: t('clothingAnswer') },
+        { title: t('deliveryQuestion'), description: t('deliveryAnswer') },
       ]}
     />
     <Journey journey={personalJourney} current="pricing" cta />
   </LeadTracking>
 </Layout>
+
+<style>
+  @media (max-width: 360px) {
+    .personal-intro :global(.pricing-hero) {
+      gap: 0.75rem;
+    }
+    .personal-intro :global(.intro-context) {
+      margin-bottom: 0.5rem;
+    }
+    .personal-intro :global(.page-introduction h1) {
+      font-size: 1.5rem;
+    }
+    .personal-intro :global(.intro-description) {
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+    .personal-intro :global(.intro-actions) {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

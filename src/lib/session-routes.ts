@@ -1,3 +1,4 @@
+import { personalLinks, getPersonal } from './personal';
 import { pregnancyLinks, getPregnancy } from './pregnancy';
 import { feminineLinks, getFeminine } from './feminine';
 import { couplesLinks, getCouples } from './couples';
@@ -11,6 +12,7 @@ interface SessionRoutes {
 
 // Add one entry per migrated session. Unregistered routes keep their existing controls.
 const sessions: SessionRoutes[] = [
+  { links: personalLinks, localize: getPersonal },
   { links: pregnancyLinks, localize: getPregnancy },
   { links: couplesLinks, localize: getCouples },
   { links: intimateLinks, localize: getIntimate },
